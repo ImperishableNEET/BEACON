@@ -73,6 +73,9 @@ if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen"):
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
 if len(sys.argv)>2 and sys.argv[2]=="topics":
+ ask("WHO IS THE KEEPER","RETIRED IN MAY")
+ ask("MORE","EVERY SUNDAY")
+ ask("TELL ME ABOUT THE KEEPER","EVERY SUNDAY")
  ask("FREE CHAT","OPEN CHANNEL")
  ask("TALK ABOUT DOGS","DOG")
  ask("TALK MORE ABOUT SPACE","LIGHT")
@@ -82,8 +85,14 @@ if len(sys.argv)>2 and sys.argv[2]=="topics":
  ask("TALK ABOUT DOGS AGAIN","DOG")
  ask("WHO IS THE KEEPER","LEFT IN MAY")
  ask("MORE","HIS VOICE")
+ ask("DID HE DIE","NEVER CHANGES")
+ ask("DO YOU MISS HIM","")
  ask("IS HE DEAD","NEVER CHANGES")
- ask("TALK ABOUT DOGS","DOG")
+ ask("DO YOU LOVE HIM","")
+ ask("IS HE DEAD","NEVER CHANGES")
+ ask("TALK ABOUT DOGS","")
+ ask("IS HE DEAD","")
+ assert b"NEVER CHANGES" not in show()[256:448]
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
 if len(sys.argv)>2 and sys.argv[2]=="world":

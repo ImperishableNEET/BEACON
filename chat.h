@@ -27,6 +27,7 @@ static unsigned logit(unsigned t){
 #define candidateAt(i,a) pairAt(a)
 #endif
 static u8 alternate,freeChat,lastCue,chatting,mode;
+static u8 keeperReference;
 static char noun[29],wordBuf[29];
 static token firstWord;
 static u8 keyword(char *s){
@@ -103,7 +104,7 @@ static u8 chatFollowup(void){
         same(line,"TELL ME MORE");
 }
 static void chat(void){
- u8 j=0,k,c=0,r,longest=0;
+ u8 j=0,k,c=0,r,longest=0,keeperNamed,keeperPronoun,keeperFate;
  if(chatting && chatFollowup()){
   if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
@@ -128,11 +129,15 @@ static void chat(void){
  if(has("LOST MY JOB"))c=CHAT_JOBLESS;
  if(has("ABOUT ME")||has("OF ME"))c=CHAT_IDENTITY;
  if(has("JET")){c=CHAT_JET;mode=0;}
- if(c==CHAT_KEEPER || (has("KEEPER") && (has("DEAD")||has("ALIVE")||has("DIED"))) ||
-    (chatting && lastCue==CHAT_KEEPER && (has("HE")||has("HIM")) &&
-     (!c||has("ALIVE")||has("DEAD")||has("DIED")))){
+ keeperNamed=has("KEEPER");
+ keeperPronoun=has("HE")||has("HIM");
+ keeperFate=has("DEAD")||has("ALIVE")||has("DIED")||has("DIE");
+ /* Keep the referent during pronoun follow-ups even when they use another cue. */
+ keeperReference=keeperNamed || (keeperReference && keeperPronoun);
+ if(c==CHAT_KEEPER || (keeperReference && keeperFate) ||
+    (keeperReference && keeperPronoun && lastCue==CHAT_KEEPER && !c)){
   c=CHAT_KEEPER;
-  mode=has("DEAD")||has("ALIVE")||has("DIED")?2:has("YOU")||has("HIM")?1:0;
+  mode=keeperFate?2:has("YOU")||has("HIM")?1:0;
  }
  if(!*noun)strcpy(noun,"THAT");
  if(!c && chatting && (has("THAT")||has("IT")||has("THEM")))c=lastCue;

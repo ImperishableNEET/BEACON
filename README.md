@@ -124,7 +124,7 @@ The browser test uses Pillow and Playwright Firefox. TEST_FIREFOX can point to a
 
 ## The Keeper
 
-Try WHO IS THE KEEPER, MORE and IS HE DEAD in Free Chat. Night Watch says he retired in May and still calls on Sundays. IRIS recognizes his voice. Whether he can hear her is an open question.
+Try WHO IS THE KEEPER, MORE and IS HE DEAD in Free Chat. Night Watch says he retired in May and still calls on Sundays.
 
 ## SA-1 training and evaluation
 
@@ -144,7 +144,7 @@ prepare.py separates whole conversation trees using SHA256 before vocabulary sel
 
 ## Animated night watch
 
-night.py draws the 16-frame coastal panorama using Pillow. The normal build embeds sea.bin into the unused block at physical offset 0x3E8000. The cartridge's vertical blank handler streams 2 KiB into the SNES background tiles every eight video frames. This continues during inference. Controller polling and tilemap uploads share the same interrupt. No browser rendering code supplies the scenery. Run python3 animation_test.py "$core" to capture Night-Watch.gif and check animation. The supplied assets are sufficient to rebuild the ROM.
+night.py projects a rotating cone of light over the coast. One revolution takes about 4.26 seconds on NTSC hardware. The vertical blank handler updates 384 bytes of lantern tiles every four video frames and 512 bytes of water and boat tiles every sixteen. sea.bin occupies 32 KiB at ROM offset 0x3E8000. coast.bin supplies 1,152 static bytes in bank 1 and coast.inc maps tiles to the screen. Two full-width cloud layers scroll across the sky at different speeds. clouds.bin uses 2,064 bytes of spare cue space and meteor.bin uses 1,536 bytes of bank 1 padding. A dedicated fixed-seed 16-bit pseudorandom generator varies the scenery independently of chat. Every 7.5 to 16 seconds, one village window and its reflection change. The two cloud layers accumulate fractional pixel offsets as the wind varies. The first shooting star appears around 30 seconds after boot, with subsequent gaps of about 43 to 112 seconds. Resetting the cartridge restarts the sequence. Animation continues during inference. Controller polling and tilemap uploads share the same interrupt. No browser rendering code supplies the scenery. Run python3 animation_test.py "$core" to capture Night-Watch.gif and check animation. The supplied assets are sufficient to rebuild the ROM.
 
 ## License
 

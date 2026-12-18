@@ -28,11 +28,21 @@ def asset(path,size):
 
 for address,path,size in [(0xe000,'tiles.bin',4096),(0xf000,'sea.attr',1024),(0xf400,'sea.pal',64)]:
  b[address:address+size]=asset(path,size)
+assert not any(b[0xf440:0xf8c0])
+b[0xf440:0xf8c0]=asset('coast.bin',1152)
+assert not any(b[0xf8c0:0xfec0])
+b[0xf8c0:0xfec0]=asset('meteor.bin',1536)
 b.extend(asset('world.bin',35*32768))
 b.extend(asset('chat.bin',91*32768))
 assert len(b)==4194304
+clouds=126*32768+0x3000
+assert not any(b[clouds:clouds+2064])
+b[clouds:clouds+2064]=asset('clouds.bin',2064)
 assert not any(b[125*32768:126*32768])
 b[125*32768:126*32768]=asset('sea.bin',32768)
+village=126*32768+0x3900
+assert not any(b[village:village+1024])
+b[village:village+1024]=asset('village.bin',1024)
 # DSP image occupies the unused tail of the first vocabulary block.
 spc=98*32768+0x6000
 audio=asset('audio.bin',0x2000)

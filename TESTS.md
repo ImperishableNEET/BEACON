@@ -8,6 +8,12 @@ The new topic adds 384 fitted values to the base model. The bsnes Mercury Accura
 
 Using PROBE=1 bash check.sh with 2,000 consecutive AM I REAL lines from a fresh start produced byte-identical output for v1.0.3 and the Keeper build. Eight replies were exactly I AM A LANGUAGE MODEL. This deterministic sequence does not establish a probability across arbitrary conversations.
 
+The follow-up regression checks the two common Keeper questions in Night Watch, the DIE wording in Free Chat, and whether IRIS keeps the referent through detours about missing or loving him. Switching to dogs clears the referent. The 2,000-line AM I REAL comparison also matched v1.0.4 byte for byte.
+
+## Panorama
+
+The beacon uses 64 angular steps and the boat uses 16 phases per revolution. The animation test checks the beacon during inference, cloud movement across the moon, a shooting star and the disappearance of its bright trail in bsnes Mercury Accuracy. The offline Firefox player passed the layout and audio checks.
+
 ## Generalization of the base model
 
 The downloaded archive supplied 72,567 nonempty English messages. The preprocessing split yielded 87,796 short training sentence candidates and 5,179 held-out candidates. In-vocabulary external examples contributed 254,864 next-token targets alongside 17,450 local targets. The 3,072-token model contains 1,978,496 learned scalar values. The deployed chat bank allocation also includes the decoding graph, aliases, precombined embeddings, legacy text and unused capacity.
@@ -117,7 +123,7 @@ All twelve replies matched the C reference. The elapsed frame counts measure inp
 
 bsnes-mercury accuracy recognized SA-1 and passed all four rescue targets, both endings, replay, controller typing, teaching, arithmetic-related input pages and seven verse comparisons. GCC sanitizer checks passed including 17,472 dictionary entries. Offline Firefox rendered the expected keyboard, mouse, arithmetic, Free Chat and Night Watch exchanges. Physical SA-1 timing, flash cartridge compatibility and reset behavior still need console testing.
 
-## Animated edition
+## Original animated edition
 
 The 16 panorama frames were confirmed in bsnes-mercury accuracy. The scene advanced during neural generation. Browser tests, four rescue outcomes, world tests and the main controller suite passed. One bsnes process segfaulted during concurrent neural tests. The isolated rerun passed all seven verse and twelve Free Chat comparisons. The cause of that process crash is unresolved. Frame counts in the previous sections refer to the pre-animation build. Physical console testing remains open.
 

@@ -64,6 +64,11 @@ with sync_playwright() as pw:
   p.keyboard.type(q)
   p.keyboard.press("Enter")
   assert a in reply()
+ for prompt,expected in [("who is the keeper","RETIRED IN MAY"),
+                         ("tell me about the keeper","EVERY SUNDAY")]:
+  p.keyboard.type(prompt)
+  p.keyboard.press("Enter")
+  assert expected in reply()
  p.get_by_role("button",name="123",exact=True).click()
  p.get_by_role("button",name="0",exact=True).click()
  p.get_by_role("button",name="ABC",exact=True).click()
@@ -76,10 +81,12 @@ with sync_playwright() as pw:
  p.keyboard.press("Enter")
  resp=reply()
  assert any(w in resp for w in ["SANG","MUSIC","SONG","TUNE"])
- for prompt,expected in [("keeper","LEFT IN MAY"),("is he dead","NEVER CHANGES")]:
+ for prompt,expected in [("keeper","LEFT IN MAY"),("did he die","NEVER CHANGES"),
+                         ("do you miss him",""),("is he dead","NEVER CHANGES")]:
   p.keyboard.type(prompt)
   p.keyboard.press("Enter")
-  assert expected in reply()
+  response=reply()
+  assert response and expected in response
  p.keyboard.type("night watch")
  p.keyboard.press("Enter")
  assert "BACK ON WATCH" in reply()

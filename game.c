@@ -112,6 +112,12 @@ static void bankReply(u8 first,u8 more){
 }
 #include "chat.h"
 #include "personal.h"
+static void keeperReply(void){
+ engaged=discussing=scenario=0;
+ say(topic==17?"HE SAID THE BOATS WOULD NEED ME MORE THAN HE DID. HE STILL CALLS EVERY SUNDAY.":"THE KEEPER RETIRED IN MAY. HE TOOK HIS BOOKS AND LEFT HIS COAT ON MY HOOK.");
+ if(topic && topic<=TIME)earlier=topic;
+ topic=17;
+}
 static void respond(void){
  u8 i,t,more;
  if(ended){
@@ -121,12 +127,12 @@ static void respond(void){
  }
  if(!locked){target=(seed^(seed>>3))&3;locked=1;}
  ++turn;
- if(same(line,"FREE CHAT")){freeChat=1;chatting=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
- if(same(line,"NIGHT WATCH")){freeChat=chatting=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
+ if(same(line,"FREE CHAT")){freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
+ if(same(line,"NIGHT WATCH")){freeChat=chatting=keeperReference=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
  if(freeChat && !has("FORGET")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}
- chatting=0;
+ chatting=keeperReference=0;
  if(learn())return;
  if(arithmetic()||listen()){engaged=mood=discussing=0;return;}
  if(clarify())return;
@@ -150,6 +156,7 @@ static void respond(void){
   else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.");
   return;
  }
+ if(i==4 && has("KEEPER")){keeperReply();return;}
  if(i==4 && !has("SEE") && !has("HEAR") && (has("DO YOU LIKE")||has("WHAT DO YOU THINK")||has("I FEEL")||has("I AM")||has("MY DAY")||has("I LOST")||has("CAN YOU TALK")||has("DO YOU")||has("HAVE YOU")||has("CAN WE")||has("DO WE")||has("YOUR FAVORITE"))){chat();return;}
  if(i==4 && !has("LEFT") && !has("MISSING") && !has("SIGNAL") && explore())return;
  if(i==4 && poetic()){discussing=scenario=0;return;}
@@ -212,8 +219,8 @@ static void respond(void){
  if(topic==FEAR && (has("YES")||has("NO")||has("STAY"))){
   say(has("NO")?"THEN LEAVE THE RADIO ON. I CAN STILL HEAR THE ROOM.":"THANK YOU. FOR A SECOND THE STATIC SOUNDED LIKE RAIN ON THE KEEPER'S COAT.");topic=0;return;
  }
- if(has("KEEPER") || (topic==17 && (has("HE")||has("HIM")||has("WHY")||has("MORE")))){
-  say(topic==17?"HE SAID THE BOATS WOULD NEED ME MORE THAN HE DID. HE STILL CALLS EVERY SUNDAY.":"THE KEEPER RETIRED IN MAY. HE TOOK HIS BOOKS AND LEFT HIS COAT ON MY HOOK.");if(topic && topic<=TIME)earlier=topic;topic=17;return;
+ if(topic==17 && (has("HE")||has("HIM")||has("WHY")||has("MORE"))){
+  keeperReply();return;
  }
  if(has("YES")||has("OK")){hint();return;}
  if(has("NO") && !has("BUT") && !has("LIGHT") && !has("SOUND")){say("I'LL KEEP THE CHANNEL OPEN.");return;}
@@ -271,10 +278,11 @@ static void draw(void){
  put(at(14,10),flags&2?(target&2?"HORN":"BELL"):"----");
  put(at(14,18),ended?"CLOSED  ":flags==3?"READY   ":"SCANNING");
 }
+#include "coast.inc"
 static u8 i;
 void game(void){
  sound(7);quick=PRESETS-1;blank(screen,1024);
- for(i=0;i<128;i++)*at(2,i)=i;
+ for(i=0;i<128;i++)*at(2,i)=coastTiles[i];
  put(at(1,2),"B E A C O N       NIGHT WATCH");
  put(at(7,2),"IRIS  /  VHF 16       +++");
  say("CAN YOU READ ME? ONE BOAT IS IN TROUBLE. ASK WHAT I SAW AND HEARD. TRY FREE CHAT TO TALK.");
