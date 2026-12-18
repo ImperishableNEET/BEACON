@@ -133,3 +133,7 @@ prepare.py separates whole conversation trees using SHA256 before vocabulary sel
 ## Animated night watch
 
 night.py draws the 16-frame coastal panorama using Pillow. The normal build embeds sea.bin into the unused block at physical offset 0x3E8000. The cartridge's vertical blank handler streams 2 KiB into the SNES background tiles every eight video frames. This continues during inference. Controller polling and tilemap uploads share the same interrupt. No browser rendering code supplies the scenery. Run python3 animation_test.py "$core" to capture Night-Watch.gif and check animation. The supplied assets are sufficient to rebuild the ROM.
+
+## License
+
+The original work by ImperishableNEET in this repository is available under the [MIT License](LICENSE). Third-party components and data retain their own licenses. See the notices for [Snes9x](web/vendor/LICENSE), [WordNet](WORDNET-LICENSE.txt) and [OpenAssistant](OASST-LICENSE). The bundled Snes9x browser player is for personal, noncommercial use.
