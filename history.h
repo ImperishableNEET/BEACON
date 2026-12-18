@@ -21,8 +21,8 @@ static void exchange(void){
    ++offset;
   }else offset=0;
   if(same(line,"HISTORY")||same(line,"WHAT DID I SAY")||same(line,"WHAT DID I ASK")){
-   answer[0]=0;add("YOU SAID, NEWEST FIRST/");
-   for(j=0;j<count;j++){add(questions[(head+2-j)%3]);add("/");}
+   answer[0]=0;add("YOU SAID, NEWEST FIRST\037");
+   for(j=0;j<count;j++){add(questions[(head+2-j)%3]);add("\037");}
    say(answer);return;
   }
   j=(head+2-offset)%3;

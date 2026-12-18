@@ -34,3 +34,4 @@ for i in range(4+(target^int(miss))):press(11)
 capture(130,lambda:press(3))
 assert (b'EMPTY WATER' if miss else b'ALL SAFE') in show()[256:448]
 print('audio passed')
+finish()

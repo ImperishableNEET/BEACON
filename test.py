@@ -1,3 +1,4 @@
+import os
 import ctypes as c,sys
 from PIL import Image
 l=c.CDLL(sys.argv[1])
@@ -23,6 +24,12 @@ class Game(c.Structure):_fields_=[('path',c.c_char_p),('data',c.c_char_p),('size
 rom=open('Beacon.sfc','rb').read()
 assert l.retro_load_game(c.byref(Game(b'Beacon.sfc',rom,len(rom),None)))
 l.retro_get_memory_data.restype=P
+def finish():
+ # These are single-ROM subprocesses. Skip bsnes shutdown callbacks,
+ # which can crash after the final successful frame in this core build.
+ sys.stdout.flush()
+ sys.stderr.flush()
+ os._exit(0)
 def run(n):
  for i in range(n):l.retro_run()
 def press(k):
@@ -64,7 +71,17 @@ if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen"):
   ask(q,"")
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")
- sys.exit()
+ finish()
+if len(sys.argv)>2 and sys.argv[2]=="topics":
+ ask("FREE CHAT","OPEN CHANNEL")
+ ask("TALK ABOUT DOGS","DOG")
+ ask("TALK MORE ABOUT SPACE","LIGHT")
+ assert b'DOG' not in show()[256:448]
+ ask("MORE?","")
+ assert b'DOG' not in show()[256:448]
+ ask("TALK ABOUT DOGS AGAIN","DOG")
+ ask("NIGHT WATCH","BACK ON WATCH")
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="world":
  ask("WHAT IS GRAVITY","MOON")
  ask("MORE","RELATIVITY")
@@ -84,12 +101,12 @@ if len(sys.argv)>2 and sys.argv[2]=="world":
  press(8)
  tables=["ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,","0123456789+-*/=()[]!@#$%&:;<>\"_ ","{}|~^"+chr(92)+chr(96)+"0123456789+-*/=()[]!?.,  "]
  assert show()[514:517]==bytes(ord(t[pos]) for t in tables),show()[514:517]
- sys.exit()
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="model":
  for title in ["HOPE","RAIN","DREAM","NIGHT","FRIEND","LONELY","ANOTHER"]:
   ask("POEM ABOUT "+title if title!="ANOTHER" else title,".")
   print("TEXT"," ".join(show()[256:448].decode().split()))
- sys.exit()
+ finish()
 if len(sys.argv)>2:
  run(int(sys.argv[2]))
  ask('NOT SOUND BUT LIGHT','LAMP')
@@ -112,7 +129,7 @@ if len(sys.argv)>2:
  for ch in ("BCDEFGHIJKLMNOPQRUVXYZ" if sys.argv[2]=="0" else ""):ask((ch+" ")*13+ch*2,"")
  ask('WHAT DID YOU SEE AND HEAR???','AND HEARD')
  ask('RESCUE '+['FINCH','TERN','GULL','SWAN'][target],'ALL SAFE')
- sys.exit()
+ finish()
 run(30);shot()
 assert b'CAN YOU READ' in show()
 for win in (True,False):
@@ -191,3 +208,4 @@ press(11)
 assert b"IS IT TERN" in show()[512:544]
 press(3)
 assert b"TERN" in show()[256:448]
+finish()

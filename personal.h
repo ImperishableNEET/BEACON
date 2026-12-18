@@ -15,7 +15,7 @@ static u8 listen(void){
   if(!*aim)say("TELL ME WHAT YOU WANT TO DO.");
   else{
    answer[0]=0;add("YOU WANT TO ");add(aim);
-   if(*reasonWhy){add("./YOUR REASON WAS/");add(reasonWhy);}
+   if(*reasonWhy){add(".\037YOUR REASON WAS\037");add(reasonWhy);}
    say(answer);concern=1;
   }
   return 1;
@@ -32,7 +32,7 @@ static u8 listen(void){
   join("IF YOU DID ",p," WHAT WOULD YOU GAIN? WHAT WOULD BE HARD TO UNDO?");return 1;
  }
  if((p=find("I THINK"))&&*p){
-  join("YOU SAID/ ",p,"/WHAT LED YOU TO THAT VIEW?");return 1;
+  join("YOU SAID\037 ",p,"\037WHAT LED YOU TO THAT VIEW?");return 1;
  }
  if((p=find("I MISS"))&&*p){
   join("WHAT DO YOU MISS MOST ABOUT ",p,"?");return 1;
@@ -44,7 +44,7 @@ static u8 listen(void){
   say("I LOOK UP WORDS AND TRACK OUR CONVERSATION. FOR POEMS I PREDICT WORDS WITH A SMALL NEURAL NETWORK.");return 1;
  }
  if(has("WHAT CAN YOU DO")){
-  say("TRY THESE/WHAT IS GRAVITY/MORE/TEACH JO IS MY FRIEND/POEM ABOUT NIGHT/17*23");return 1;
+  say("TRY THESE\037WHAT IS GRAVITY\037MORE\037TEACH JO IS MY FRIEND\037POEM ABOUT NIGHT\03717*23");return 1;
  }
  return 0;
 }

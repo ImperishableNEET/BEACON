@@ -22,6 +22,12 @@ int main(void){
  FILE *in=fopen("iris.bin","rb");assert(in && fread(model,1,sizeof model,in)==sizeof model);fclose(in);
  in=fopen("world.bin","rb");assert(in && fread(world,1,35*32768,in)==35*32768);fclose(in);
  in=fopen("chat.bin","rb");assert(in && fread(world+35*32768,1,91*32768,in)==91*32768);fclose(in);
+ in=fopen("replies.txt","rb");assert(in);
+ {char reply[129]; unsigned offset=97*32768UL+0x6000;
+  while(fgets(reply,sizeof reply,in)){
+   reply[strcspn(reply,"\r\n")]=0;strcpy((char*)world+offset,reply);offset+=128;
+  }
+ }fclose(in);
  unsigned b,f,k,j,h;
  char q[32];
  {unsigned count=0;

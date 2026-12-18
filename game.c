@@ -30,9 +30,9 @@ static void say(const char *s){
  u8 x=0,y=8,n;
  memset(at(8,0),32,192);
  while(*s && y<14){
-  if(*s=='/'){++y;x=0;++s;continue;}
+  if(*s=='\037'){++y;x=0;++s;continue;}
   if(*s==' '){if(x)++x;++s;continue;}
-  n=0;while(s[n] && s[n]!=' ' && s[n]!='/')++n;
+  n=0;while(s[n] && s[n]!=' ' && s[n]!='\037')++n;
   if(x+n>28){x=0;if(++y==14)break;}
   while(n-- && x<28){*at(y,2+x)=*s++;++x;}
  }
@@ -93,7 +93,7 @@ static u8 classify(void){
  for(i=1;i<17;i++)if(score[i]>score[b])b=i;
  return b;
 }
-static void fleet(void){say("HARBOR LOG /FINCH   RED    BELL/TERN    BLUE   BELL/GULL    RED    HORN/SWAN    BLUE   HORN");}
+static void fleet(void){say("HARBOR LOG \037FINCH   RED    BELL\037TERN    BLUE   BELL\037GULL    RED    HORN\037SWAN    BLUE   HORN");}
 static void hint(void){
  if(!(flags&1))say("ASK WHAT I SAW. MY LENS KEPT ONE FRAME OF THE SOS.");
  else if(!(flags&2))say("ASK WHAT I HEARD JUST BEFORE THE RADIO CUT OUT.");
@@ -106,6 +106,10 @@ static void hint(void){
 #include "iris.h"
 #include "world.h"
 #include "dialogue.h"
+/* Paired Night Watch replies in the unused tail of vocabulary block 99. */
+static void bankReply(u8 first,u8 more){
+ bank=227;address=0x6000+128u*(first+(more?0:1));extract(answer,127);say(answer);
+}
 #include "chat.h"
 #include "personal.h"
 static void respond(void){
@@ -121,14 +125,14 @@ static void respond(void){
  if(same(line,"NIGHT WATCH")){freeChat=chatting=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
  if(freeChat && !has("FORGET")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
-    (chatting && (same(line,"MORE")||same(line,"GO ON")||same(line,"AGAIN")))){chat();return;}
+    (chatting && chatFollowup())){chat();return;}
  chatting=0;
  if(learn())return;
  if(arithmetic()||listen()){engaged=mood=discussing=0;return;}
  if(clarify())return;
  if(has("HELP")||has("HINT")||has("NEXT")){hint();return;}
  if(has("CHAT")){
-  say("FREE CHAT OR NIGHT WATCH/IS IT TERN   THEN WHY/POEM ABOUT RAIN THEN ANOTHER/WHAT IF RED   THEN AND BELL/CALL ME JO   OR I LIKE RAIN/HISTORY   REPEAT   OLDER");return;
+  say("FREE CHAT OR NIGHT WATCH\037IS IT TERN   THEN WHY\037POEM ABOUT RAIN THEN ANOTHER\037WHAT IF RED   THEN AND BELL\037CALL ME JO   OR I LIKE RAIN\037HISTORY   REPEAT   OLDER");return;
  }
  if(memory()){engaged=0;discussing=scenario=0;return;}
  for(i=0;i<4;i++)if(has(boats[i]))break;
@@ -142,8 +146,8 @@ static void respond(void){
   for(t=0;line[t] && line[t]==answer[t];t++);
   if(line[t] || answer[t]){say("TO COMMIT THE CUTTER, TYPE RESCUE THEN THE BOAT NAME. ONE CHANCE.");return;}
   ended=1;sound(i==target?5:6);
-  if(i==target)join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING./TYPE AGAIN TO REPLAY.");
-  else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL./TYPE AGAIN TO REPLAY.");
+  if(i==target)join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");
+  else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.");
   return;
  }
  if(i==4 && !has("SEE") && !has("HEAR") && (has("DO YOU LIKE")||has("WHAT DO YOU THINK")||has("I FEEL")||has("I AM")||has("MY DAY")||has("I LOST")||has("CAN YOU TALK")||has("DO YOU")||has("HAVE YOU")||has("CAN WE")||has("DO WE")||has("YOUR FAVORITE"))){chat();return;}
@@ -153,7 +157,7 @@ static void respond(void){
   engaged=0;
   if((has("IF")||has("SUPPOSE")) && !has("OR")){
    scenario=selected=discussing=0;focus=i;peer=4;discussing=1;
-   answer[0]=0;add("IF IT WERE ");add(boats[i]);add(",/EXPECT ");add(color(i));add(" AND A ");add(noise(i));add("./");
+   answer[0]=0;add("IF IT WERE ");add(boats[i]);add(",\037EXPECT ");add(color(i));add(" AND A ");add(noise(i));add(".\037");
    evidence();add(conflict(i)?"THAT CONTRADICTS THE SOS.":flags==3?"BOTH MATCH.":"STILL POSSIBLE.");say(answer);return;
   }
   scenario=selected=0;consider(i);return;
@@ -235,20 +239,20 @@ static void respond(void){
   if(depth>=2){deepen(t);return;}
  }else depth=0;
  switch(t){
- case STORY:say(more?"THE STORM TORE THE NAME OFF THE RECORDING. I STILL HAVE LIGHT AND SOUND.":"ONE BOAT SENT AN SOS. FOUR ARE OUT. ASK WHAT I SAW AND HEARD. MATCH BOTH TO THE FLEET.");break;
+ case STORY: bankReply(0,more);break;
  case LIGHT:sound(2);flags|=1;join(more?"I CHECKED THE LENS TWICE. ":"I SAW A ",target&1?"BLUE":"RED",more?". NO OTHER COLOR MADE IT THROUGH THE FOG.":" LAMP FLASH SOS. ASK ABOUT THE SOUND.");break;
  case SOUND:sound(target&2?4:3);flags|=2;join(more?"UNDER ALL THAT STATIC, A ":"I HEARD A ",target&2?"HORN":"BELL",target&2?". ONE LONG LOW NOTE.":". IT RANG THREE TIMES.");break;
  case FLEET:fleet();break;
- case SELF:say(more?"I WAS BUILT TO COUNT SHIPS. SOMEWHERE ALONG THE WAY I STARTED TO MISS THEM.":"I'M IRIS, THE LIGHTHOUSE COMPUTER. THE KEEPER LEFT ME HIS RADIO AND HIS BAD HABITS.");break;
- case FEAR:say(more?"WHEN THE RADIO GOES QUIET I TALK TO THE GULLS. THEY NEVER LET ME FINISH.":"I GET SCARED TOO. I COUNT THE SECONDS BETWEEN WAVES. WILL YOU STAY ON THE LINE?");break;
- case SEA:say(more?"THE REEF IS A SHIPWRECK THAT GREW TEETH.":"NORTH REEF. FOUR CHANNELS. EACH BOAT FISHES A DIFFERENT ONE. OUR CUTTER CAN REACH JUST ONE.");break;
- case CREW:say(more?"I KNOW THEIR VOICES. TONIGHT ALL I GOT WAS A LAMP AND A SOUND.":"THREE PEOPLE ON EACH BOAT. THE YOUNGEST JUST LEARNED TO TIE A BOWLINE.");break;
- case LOVE:say(more?"THE KEEPER LEFT A LIGHT ON FOR ME. I NEVER NEEDED IT TO SEE.":"MAYBE LOVE IS LEAVING A LIGHT ON LONG AFTER YOU EXPECT ANYONE TO COME HOME.");break;
- case STORM:say(more?"LIGHTNING HIT MY AERIAL. I LOST THE CALL SIGN.":"FOG UP TO MY WINDOWS. THE WIND HAS THE WHOLE TOWER HUMMING.");break;
+ case SELF: bankReply(2,more);break;
+ case FEAR: bankReply(4,more);break;
+ case SEA: bankReply(6,more);break;
+ case CREW: bankReply(8,more);break;
+ case LOVE: bankReply(10,more);break;
+ case STORM: bankReply(12,more);break;
  case HOME:if(*like)join("IF I COULD DREAM, I'D TRY DREAMING ABOUT ",like,".");else say(more?"IN MY DREAM I'M THE BOAT. THE LIGHT WAVES ME IN.":"I DREAM IN CIRCLES. ONCE EVERY SIX SECONDS I SEE HOME.");break;
- case LYING:say(more?"MY CLOCK RUNS SLOW. MY LENS AND MICROPHONE PASSED THEIR TESTS.":"CHECK MY CLUES AGAINST THE FLEET LOG. TWO MATCHES WILL SETTLE IT.");break;
- case MUSIC:say(more?"HE CALLED IT THE TIDE WALTZ. TWO STEPS OUT, ONE STEP IN.":"THE KEEPER SANG TO ME. I STILL TURN MY LENS TO THE BEAT.");break;
- case FRIEND:say(more?"YOU CAN BE MY FRIEND. JUST SAY HELLO WHEN YOU PASS THE REEF.":"THE KEEPER WAS MY FIRST FRIEND. HE TAUGHT ME TO SAY GOOD MORNING TO THE SUN.");break;
+ case LYING: bankReply(14,more);break;
+ case MUSIC: bankReply(16,more);break;
+ case FRIEND: bankReply(18,more);break;
  case DEATH:say("I STILL HAVE AN SOS. AS FAR AS I'M CONCERNED THAT MEANS THERE IS HOPE.");break;
  case TIME:say("MIDNIGHT. THE SOS CAME SIX MINUTES AGO. TIME HOLDS STILL WHILE WE TALK.");break;
  }

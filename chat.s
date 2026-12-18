@@ -1,13 +1,11 @@
 .p816
-.export _makeHidden, _logit
+.export _makeHidden, _scoreBatch
 .import _context, _cue
-.segment "BSS"
-activation: .res 128
-score: .res 2
 .segment "CODE"
 .i8
 .a8
-; Rows are 128 bytes, 256 per LoROM bank. Scratch DP begins after cc65's runtime.
+; Model rows are 128 bytes. The pointer macro maps logical 32 KiB blocks
+; into the cartridge's 64 KiB SA-1 ROM windows.
 .macro pointer src, base, dest
  lda src+1
  clc
@@ -50,16 +48,32 @@ store:
  dey
  bpl loop
  rts
-_logit:
+; AX is the previous token. I-RAM $3200 holds up to 127 little-endian scores.
+_scoreBatch:
  sta $3002
  stx $3003
+ lda $0104
+ bne failed
+ lda $0102
+ sta $35
  lda #1
  sta $3000
 wait:
  lda $3000
- bne wait
- lda $3004
- ldx $3005
+ beq complete
+ lda $0102
+ sec
+ sbc $35
+ cmp #30
+ bcc wait
+ lda #$20
+ sta $2200
+ sta $0104
+failed:
+ lda #0
+ rts
+complete:
+ lda #1
  rts
 .export worker
 worker:
@@ -78,24 +92,81 @@ worker:
 poll:
  lda $00
  beq poll
- pointer $02,$d5,$08
+ ; Each logical adjacency block holds 128 fixed 256-byte lists.
+ ; The SA-1 sees pairs of these blocks in each 64 KiB ROM bank.
+ lda $02
+ asl
+ lda $03
+ rol
+ clc
+ adc #229
+ lsr
+ ora #$80
+ sta $0e
+ lda $02
+ and #$7f
+ bcc tableLow
+ ora #$80
+tableLow:
+ sta $0d
+ stz $0c
+ lda [$0c]
+ sta $0f
+ bne collectSetup
+ jmp batchDone
+collectSetup:
+ ; Build an index of nonzero activations once for the whole batch.
+ ldx #0
+ ldy #127
+collect:
+ lda $3100,y
+ beq nextActivation
+ tya
+ sta $3400,x
+ inx
+nextActivation:
+ dey
+ bpl collect
+ stx $14
+ ldx #0
+candidate:
+ txa
+ inc a
+ tay
+ lda [$0c],y
+ sta $10
+ sta $3300,x
+ iny
+ lda [$0c],y
+ sta $11
+ sta $3301,x
+ pointer $10,$d5,$08
  lda #2
  sta $2250
- ldy #127
+ stx $13
+ ldx $14
+ beq storeScore
 dot:
+ dex
+ ldy $3400,x
  lda $3100,y
- beq skip
  sta $2251
  stz $2252
  lda [$08],y
  sta $2253
  stz $2254
-skip:
- dey
- bpl dot
+ cpx #0
+ bne dot
+storeScore:
+ ldx $13
  lda $2306
- sta $04
+ sta $3200,x
+ inx
  lda $2307
- sta $05
+ sta $3200,x
+ inx
+ dec $0f
+ bne candidate
+batchDone:
  stz $00
- bra poll
+ jmp poll

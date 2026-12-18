@@ -8,23 +8,41 @@ ca65 infer.s
 ca65 chat.s
 ld65 -C rom.cfg boot.o game.o infer.o chat.o none.lib -o Beacon.sfc -m map.txt
 python3 - <<'PY'
-import struct
+import re, struct
+from pathlib import Path
+# Keep the linker report independent of the tool installation path.
+report=Path("map.txt")
+report.write_text("\n".join(
+ re.sub(r"^.*[/\\\\](none\.lib\()",r"\1",line).rstrip()
+ for line in report.read_text().splitlines()
+)+"\n")
 p='Beacon.sfc'
 b=bytearray(open(p,'rb').read())
 assert len(b)==65536
-for address,path in [(0xe000,'tiles.bin'),(0xf000,'sea.attr'),(0xf400,'sea.pal')]:
- data=open(path,'rb').read()
- b[address:address+len(data)]=data
-b.extend(open('world.bin','rb').read())
-b.extend(open("chat.bin","rb").read())
+def asset(path,size):
+ data=Path(path).read_bytes()
+ if len(data)!=size:
+  raise ValueError(f"{path}: expected {size} bytes, got {len(data)}")
+ return data
+
+for address,path,size in [(0xe000,'tiles.bin',4096),(0xf000,'sea.attr',1024),(0xf400,'sea.pal',64)]:
+ b[address:address+size]=asset(path,size)
+b.extend(asset('world.bin',35*32768))
+b.extend(asset('chat.bin',91*32768))
 assert len(b)==4194304
 assert not any(b[125*32768:126*32768])
-b[125*32768:126*32768]=open("sea.bin","rb").read()
+b[125*32768:126*32768]=asset('sea.bin',32768)
 # DSP image occupies the unused tail of the first vocabulary block.
 spc=98*32768+0x6000
-audio=open('audio.bin','rb').read()
-assert len(audio)==0x2000 and not any(b[spc:spc+len(audio)])
+audio=asset('audio.bin',0x2000)
+assert not any(b[spc:spc+len(audio)])
 b[spc:spc+len(audio)]=audio
+replies=open('replies.txt','rb').read().splitlines()
+assert all(0<len(line)<=127 for line in replies)
+dialogue=b''.join(line.ljust(128,b'\0') for line in replies)
+offset=99*32768+0x6000
+assert len(dialogue)<=0x2000 and not any(b[offset:offset+len(dialogue)])
+b[offset:offset+len(dialogue)]=dialogue
 s=sum(b)&65535
 b[32732:32736]=struct.pack('<HH',65535-s,s)
 open(p,'wb').write(b)

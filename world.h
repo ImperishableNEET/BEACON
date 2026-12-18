@@ -44,9 +44,9 @@ static void present(char *s){
  strcpy(subjectKey,s);engaged=1;asked=0;
  if(custom==1)say(definition);
  else if(custom==2){
-  answer[0]=0;add("YOU TOLD ME/");add(subjectKey);add(" IS ");add(definition);say(answer);
+  answer[0]=0;add("YOU TOLD ME\037");add(subjectKey);add(" IS ");add(definition);say(answer);
  }
- else join(subjectKey,"/ ",definition);
+ else join(subjectKey,"\037 ",definition);
 
 }
 static u8 searchTerm(char *s){
@@ -115,7 +115,7 @@ static u8 explore(void){
      strcpy(lookup,q+3);
      if(lookup[strlen(lookup)-1]=='?')lookup[strlen(lookup)-1]=0;
      if(*lookup && (same(lookup,related)||strstr(definition,lookup)))
-      join("THE WORDS ARE LINKED./",subjectKey,". ASK MORE.");
+      join("THE WORDS ARE LINKED.\037",subjectKey,". ASK MORE.");
     }
     return 1;
    }
@@ -133,7 +133,10 @@ static u8 arithmetic(void){
  op=*p++;while(*p==' ')++p;
  if(*p<'0'||*p>'9')return 0;
  while(*p>='0'&&*p<='9'){if(b>99)return 0;b=b*10+*p++-'0';}
- if(*p && *p!='?' && *p!='=')return 0;
+ while(*p==' ')++p;
+ if(*p=='?'||*p=='=')++p;
+ while(*p==' ')++p;
+ if(*p)return 0;
  if(op=='+')v=a+b;
  else if(op=='-'){neg=a<b;v=neg?b-a:a-b;}
  else if(op=='*'){

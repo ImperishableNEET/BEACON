@@ -105,4 +105,44 @@ with sync_playwright() as pw:
  p.keyboard.press("Home")
  p.keyboard.type("IRIS ")
  check("IRIS HELLO")
+ # All four accepted sends must reach the ROM. A fifth stays editable.
+ p.locator("#reset").click()
+ p.wait_for_function('!delay')
+ p.evaluate("""() => {
+   for (const message of ['CALL ME AL', 'CALL ME JO', 'CALL ME ED', 'CALL ME SAM']) {
+    edit(message); transmit();
+   }
+   edit('CALL ME BEA'); transmit();
+ }""")
+ assert p.locator('#send').is_disabled()
+ assert p.locator('#message').input_value()=='CALL ME BEA'
+ assert 'Queue full' in p.locator('#send-feedback').inner_text()
+ assert 'COPY THAT, SAM' in reply()
+ assert p.locator('#send').is_enabled()
+ p.keyboard.press('Enter')
+ assert 'COPY THAT, BEA' in reply()
+ p.keyboard.type('1+2=BOGUS')
+ p.keyboard.press('Enter')
+ assert '= 3' not in reply()
+ p.keyboard.type('1 + 2 =')
+ p.keyboard.press('Enter')
+ assert reply()=='= 3'
+ p.keyboard.type('I LIKE A/B')
+ p.keyboard.press('Enter')
+ assert 'A/B' in reply()
+ p.keyboard.type('HISTORY')
+ p.keyboard.press('Enter')
+ assert 'I LIKE A/B' in reply()
+ # Withhold a reply acknowledgement past the old fixed delay and verify
+ # that controller input for the next transmission stays in the queue.
+ p.evaluate("""() => {
+  window.realInputHasCleared=inputHasCleared;
+  inputHasCleared=()=>false;
+  edit('CALL ME RAE');transmit();edit('CALL ME KIT');transmit();
+ }""")
+ p.wait_for_function('replyWait>300')
+ assert p.locator('#status').inner_text()=='WAITING FOR RADIO'
+ assert p.evaluate('outstanding===2 && queue.includes(8)')
+ p.evaluate('inputHasCleared=window.realInputHasCleared')
+ assert 'COPY THAT, KIT' in reply()
  browser.close()

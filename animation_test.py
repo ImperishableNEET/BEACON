@@ -23,3 +23,4 @@ def run(n):
 ask("DO YOU LIKE MUSIC","TUNE")
 assert during<=frames and len(during)>4
 print('animation continued during generation')
+finish()

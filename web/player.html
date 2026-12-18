@@ -42,12 +42,14 @@ canvas{cursor:default;outline:none}
 #message::placeholder{color:#8aa6b6}
 #count{color:#98afbe;font:12px monospace}
 #send{flex:none;min-width:76px}
+#send:disabled{opacity:.58;cursor:wait}
+#send-feedback{color:#adcad6;font:12px system-ui;margin:0 0 10px;min-height:18px}
 #keyboard{display:grid;gap:6px}
 .keys{display:flex;gap:5px;justify-content:center}
 .keys button{min-width:0;flex:0 1 9.35%;padding:0;height:clamp(32px,5vh,46px);font:600 16px monospace;color:#d6f3ff;background:#163047;border:1px solid #2d5068;box-shadow:0 2px #04101b;touch-action:manipulation}
 .keys button:hover,.keys button:focus-visible{background:#346078}
 .keys .wide{flex:1;font:600 13px system-ui;color:#96e3d4}
-.keys .space{flex:2}.keys:last-child button:not(.wide){flex-basis:7}
+.keys .space{flex:2}.keys:last-child button:not(.wide){flex-basis:7%}
 #samples button{min-height:38px}
 @media(max-width:550px){#compose{flex-wrap:wrap}#field{flex-basis:100%}#message{font-size:16px}#send{width:100%}.keys{gap:3px}.keys button{height:40px}.keys .wide{font-size:11px}#editor{padding:8px}}
 .brand{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
@@ -61,7 +63,8 @@ canvas{cursor:default;outline:none}
 <section>
 <div id="deck"><div id="display"><canvas width="256" height="224" aria-label="BEACON game display"></canvas></div>
 <div id="editor">
-<div id="compose"><div id="field"><input id="message" aria-label="Message to IRIS" placeholder="Message IRIS..." autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><span id="count">0/28</span></div><button id="send">Send</button></div>
+<div id="compose"><div id="field"><input id="message" aria-label="Message to IRIS" placeholder="Message IRIS..." autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><span id="count">0/28</span></div><button id="send" disabled aria-describedby="send-feedback">Send</button></div>
+<div id="send-feedback" role="status">Starting the console</div>
 <div id="keyboard" aria-label="On-screen keyboard"></div>
 </div></div>
 <aside>
@@ -86,15 +89,18 @@ const rom=decode('@@ROM@@');
 const screenNode=document.querySelector('canvas'),ctx=screenNode.getContext('2d');
 const statusNode=document.querySelector('#status');
 const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,0123456789+-*/=()[]!@#$%&:;<>\"_ {}|~^\\`0123456789+-*/=()[]!?.,  ";
-let pageIndex=0;
 let cart,queue=[],delay=0;
-function pad(mask){
- if(queue.length<256){
-  queue.push(mask);
-  if(mask===3072)pageIndex=(pageIndex+1)%3;
-  else if((mask&1028)===1028)pageIndex=mask&16?1:mask&32?2:0;
- }
+let outstanding=0,replyWait=0;
+const maxOutstanding=4,sendButton=document.querySelector('#send');
+const sendFeedback=document.querySelector('#send-feedback');
+function updateSend(){
+ sendButton.disabled=!cart||outstanding>=maxOutstanding;
+ const message=!cart?'Starting the console':
+  outstanding>=maxOutstanding?'Queue full. Your draft stays here until you send it.':
+  outstanding?outstanding+' awaiting reply':'Ready to send';
+ if(sendFeedback.textContent!==message)sendFeedback.textContent=message;
 }
+function pad(mask){queue.push(mask)}
 function typeChar(ch){
  const i=letters.indexOf(ch.toUpperCase());
  if(i>=0)pad(1028|(i>=64?32:i>=32?16:0)|(i&3)|((i&12)<<6)|((i&16)<<7));
@@ -129,7 +135,9 @@ function insert(ch){
  focusInput();
 }
 function transmit(){
- if(!cart||queue.length>120)return;
+ if(!cart||outstanding>=maxOutstanding){updateSend();return;}
+ outstanding++;
+ updateSend();
  if(draft && sent.at(-1)!==draft)sent.push(draft);
  historyPos=sent.length;saved='';
  pad(8);pending=0;base='';edit('');focusInput();
@@ -148,12 +156,12 @@ input.onpaste=e=>{
   e.preventDefault();count.textContent='Too long';count.style.color='#ffd08a';
  }
 };
-document.querySelector('#send').onclick=transmit;
+sendButton.onclick=transmit;
 document.querySelector('#prev').onclick=()=>cycle(-1);
 document.querySelector('#next').onclick=()=>cycle(1);
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
- if(e.target.matches('button,summary') && ['Enter',' '].includes(e.key))return;
+ if(e.target.matches('button,summary,a[href]') && ['Enter',' '].includes(e.key))return;
  if(e.key==='Enter'){if(!e.repeat)transmit()}
  else if(e.key==='Escape'){edit('');focusInput()}
  else if(e.key==='PageUp'||e.key==='PageDown')cycle(e.key==='PageUp'?-1:1);
@@ -184,7 +192,7 @@ function keyboard(){
 keyboard();
 for(const msg of ['Free chat','Night watch','Talk about space','More','See and hear','Show fleet','Poem about rain','Again'])
  button(document.querySelector('#samples'),msg,()=>{edit(msg);focusInput()});
-document.querySelector('#reset').onclick=()=>{if(cart){queue=[];pending=0;base='';preset=-1;historyPos=0;sent=[];edit('');cart.reset();delay=30;focusInput()}};
+document.querySelector('#reset').onclick=()=>{if(cart){queue=[];pending=0;base='';preset=-1;historyPos=0;sent=[];outstanding=0;replyWait=0;edit('');cart.reset();delay=30;updateSend();focusInput()}};
 // The only audio source is the cartridge's interleaved Snes9x PCM stream.
 const sound=document.querySelector('#sound');
 let audioCtx,gain,nextTime=0,soundOn=true;
@@ -222,32 +230,42 @@ function playSamples(){
  const source=audioCtx.createBufferSource();
  source.buffer=buffer;source.connect(gain);source.start(nextTime);nextTime+=buffer.duration;
 }
+// The game clears its input and redraws the underscore when Start completes.
+// Keep queued controls pending if a reply takes longer than expected.
+function inputHasCleared(){
+ const {pixels,width,height}=cart.video();
+ if((width!==256 && width!==512)||height<135)return false;
+ const scale=width/256;
+ for(let y=127;y<135;y++)for(let x=24*scale;x<240*scale;x++)
+  if(pixels[(y*width+x)*4+1]>100)return false;
+ return pixels[(133*width+17*scale)*4+1]>100;
+}
 let last=0,lag=0;
 function draw(now){
  lag+=Math.min(80,now-last);last=now;
  while(lag>=1000/cart.fps){
   let mask=0;
-  if(delay){
-   delay--;
-   // Wait for the visible input line to clear before sending queued controls.
-   if(delay>30 && delay<294){
-    const {pixels,width}=cart.video();
-    if(width===256){
-     let empty=true;
-     for(let y=127;y<135 && empty;y++)for(let x=24;x<240;x++)
-      if(pixels[(y*width+x)*4+1]>100){empty=false;break}
-     if(empty && pixels[(133*width+17)*4+1]>100)delay=2;
-    }
+  if(replyWait){
+   replyWait++;
+   if(replyWait>=7 && inputHasCleared()){
+    outstanding--;
+    updateSend();
+    replyWait=0;
+    delay=2;
    }
-  }
-  else if(queue.length){if(queue.length===pending){
+  }else if(delay)delay--;
+  else if(queue.length){
+   if(queue.length===pending){
     pending--;
     const m=queue[0];
     if(m===4)base='';
     else if(m===1)base=base.slice(0,-1);
     else base+=letters[(m&16?32:m&32?64:0)+(m&3)+((m>>6)&12)+((m>>7)&16)];
    }
-   mask=queue.shift();delay=mask===8?300:2;}
+      mask=queue.shift();
+   if(mask===8){replyWait=1;delay=1}
+   else delay=2;
+  }
   cart.tick([mask]);playSamples();lag-=1000/cart.fps;
  }
  const {pixels,width,height}=cart.video();
@@ -255,8 +273,10 @@ function draw(now){
   if(screenNode.width!==width||screenNode.height!==height){screenNode.width=width;screenNode.height=height}
   ctx.putImageData(new ImageData(pixels,width,height),0,0);
  }
- statusNode.textContent=delay>30?'IRIS IS THINKING':queue.length>pending?'TRANSMITTING':'ON AIR';
+ const status=replyWait>300?'WAITING FOR RADIO':replyWait?'IRIS IS THINKING':
+  queue.length>pending?'TRANSMITTING':'ON AIR';
+ if(statusNode.textContent!==status)statusNode.textContent=status;
  requestAnimationFrame(draw);
 }
-SnesBase.load(rom).then(c=>{cart=c;delay=30;requestAnimationFrame(draw)}).catch(e=>statusNode.textContent=e.message);
+SnesBase.load(rom).then(c=>{cart=c;delay=30;updateSend();requestAnimationFrame(draw)}).catch(e=>{statusNode.textContent='OFFLINE';sendFeedback.textContent=e.message});
 </script></html>

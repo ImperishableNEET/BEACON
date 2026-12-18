@@ -4,11 +4,11 @@ static const char *color(u8 b){return b&1?"BLUE":"RED";}
 static const char *noise(u8 b){return b&2?"HORN":"BELL";}
 static u8 conflict(u8 b){return (target^b)&flags;}
 static void signature(u8 b){
- add(boats[b]);add("  ");add(color(b));add("  ");add(noise(b));add("/");
+ add(boats[b]);add("  ");add(color(b));add("  ");add(noise(b));add("\037");
 }
 static void evidence(void){
  add("SOS    ");add(flags&1?color(target):(const char*)"----");add("  ");
- add(flags&2?noise(target):(const char*)"----");add("/");
+ add(flags&2?noise(target):(const char*)"----");add("\037");
 }
 static void explain(u8 b){
  u8 diff=conflict(b);
@@ -29,7 +29,7 @@ static void comparePair(void){
 }
 static void candidates(void){
  u8 i;
- answer[0]=0;evidence();add("STILL POSSIBLE/");
+ answer[0]=0;evidence();add("STILL POSSIBLE\037");
  focus=peer=4;discussing=1;
  for(i=0;i<4;i++)if(!conflict(i)){
   signature(i);
@@ -54,7 +54,7 @@ static const char * const traits[]={"RED","BLUE","BELL","HORN"};
 static const u8 sets[]={5,10,3,12};
 static void listPool(void){
  u8 j;
- answer[0]=0;add("IN THAT SCENARIO/");
+ answer[0]=0;add("IN THAT SCENARIO\037");
  focus=peer=4;selected=0;
  for(j=0;j<4;j++)if(pool&(1<<j)){
   signature(j);
@@ -98,6 +98,6 @@ static u8 filterLog(void){
  scenario=discussing=0;
  if(has("RED")||has("BLUE"))flags|=1;
  if(has("HORN")||has("BELL"))flags|=2;
- answer[0]=0;add(m&(1<<target)?"THAT FITS MY RECORDING./":"THAT DOESN'T FIT./");
+ answer[0]=0;add(m&(1<<target)?"THAT FITS MY RECORDING.\037":"THAT DOESN'T FIT.\037");
  evidence();add(flags==3?"ASK WHO IS LEFT.":flags==1?"ASK ABOUT SOUND.":"ASK ABOUT COLOR.");say(answer);return 1;
 }

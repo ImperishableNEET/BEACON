@@ -120,3 +120,13 @@ Offline Playwright Firefox checked QWERTY keys, symbol switching, mouse input, r
 ## CC0 recorded audio
 
 The updated SA-1 ROM passed bsnes PCM checks for radio clicks, three distinct bell strikes, a sustained horn, both rescue outcomes and silence after each cue. The rescue suite covered all four targets and all 16 animation frames were present during inference. The verse comparison passed. The Free Chat comparison process crashed twice in bsnes, which had also happened before this audio revision. A direct rerun completed and all twelve replies matched the host reference. Offline Firefox passed the browser input suite and delivered the sampled clue to Web Audio. Physical SNES testing remains open.
+
+## Batched Free Chat inference and input handling
+
+The SA-1 scores the entire candidate list per token in one request. It gathers the nonzero hidden activations once, returns token and score pairs through I-RAM, and keeps their original order. The main CPU times out after 30 vblanks and holds the worker in reset if it stops responding.
+
+Across the same twelve bsnes Free Chat prompts, replies matched v1.0.1 exactly. Average time from Start to clearing the console input fell from 65.9 to 47.8 frames, a 27% reduction. These timings are emulator observations. The sample covers 12 prompts and does not measure physical hardware.
+
+Run python3 batch_test.py "$core" with the normal ROM build dependencies installed. It compiles a temporary probe, checks 496 individual scores and candidate order across 12 batches including empty and maximum-size lists, and forces a stopped worker to exercise the timeout. Run python3 test.py "$core" topics for explicit topic changes and bare follow-ups. The single-ROM bsnes test harness flushes its output and exits after all assertions pass to avoid a process shutdown crash observed after the final reply.
+
+Offline Firefox tested a burst of four transmissions, a fifth draft retained at capacity, and recovery after an acknowledgement delayed beyond the old fixed deadline. It also tested literal slashes in messages and history, complete calculator input, normal text editing and the switch between Night Watch and Free Chat.

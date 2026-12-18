@@ -10,6 +10,8 @@ An original Super Nintendo lighthouse rescue game by **ImperishableNEET**. Talk 
 
 Open Beacon.html offline in Firefox. Click Free chat and Send, or type FREE CHAT and press Enter. On a controller, press L three times from boot and Start. Send NIGHT WATCH to return to the rescue. TALK ABOUT followed by a topic also invokes the new decoder from Night Watch. Try DO YOU LIKE MUSIC, I LOST MY JOB, WHAT DO YOU THINK OF ME, MORE and TALK ABOUT XENON. Allow a second or two after sending. The browser queues input while the cartridge is working.
 
+The send button reports a full queue and keeps the current draft available for later. Say MORE or GO ON to follow the last topic. Include a new subject, as in TALK MORE ABOUT SPACE, to switch topics.
+
 In Free Chat ordinary messages go through a quantized feedforward neural language model. HISTORY, REPEAT, OLDER, FORGET ME and channel changes remain commands. The rescue game, taught facts, calculator, dictionary and separate verse generator are available in Night Watch. No host inference runs during play.
 
 ### Inside the chat model

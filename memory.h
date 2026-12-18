@@ -13,10 +13,10 @@ static void detail(char *p,char *dst,u8 limit){
 }
 static void recall(void){
  answer[0]=0;
- if(*name){add("YOU ARE ");add(name);add("./");}
- if(*like){add("YOU LIKE ");add(like);add("./");}
+ if(*name){add("YOU ARE ");add(name);add(".\037");}
+ if(*like){add("YOU LIKE ");add(like);add(".\037");}
  if(*reason){add("BECAUSE ");add(reason);add(". ");}
- if(*dislike){if(*reason)add("/");add("YOU DISLIKE ");add(dislike);add(".");}
+ if(*dislike){if(*reason)add("\037");add("YOU DISLIKE ");add(dislike);add(".");}
  say(*answer?answer:"I DON'T KNOW YOU YET. TRY CALL ME JO.");
 }
 static u8 memory(void){

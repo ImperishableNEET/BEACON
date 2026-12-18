@@ -3,7 +3,9 @@ typedef unsigned short token;
 token context[4],cue;
 #ifdef __CC65__
 extern void makeHidden(void);
-extern unsigned __fastcall__ logit(unsigned t);
+extern u8 __fastcall__ scoreBatch(token previous);
+#define scoreAt(i,t) (*(volatile unsigned*)(0x3200u+(i)))
+#define candidateAt(i,a) (*(volatile token*)(0x3300u+(i)))
 #else
 static u8 hvec[128];
 static void makeHidden(void){
@@ -19,6 +21,9 @@ static unsigned logit(unsigned t){
  for(i=0;i<128;i++)s+=hvec[i]*world[83*32768+128*t+i];
  return s;
 }
+#define scoreBatch(previous) 1
+#define scoreAt(i,t) logit(t)
+#define candidateAt(i,a) pairAt(a)
 #endif
 static u8 alternate,freeChat,lastCue,chatting,mode;
 static char noun[29],wordBuf[29];
@@ -34,20 +39,27 @@ static u8 keyword(char *s){
  }
  return 0;
 }
+#ifndef __CC65__
 static unsigned pairAt(unsigned a){return farRead(a)+256u*farRead(a+1);}
+#endif
 static void generate(u8 c){
  unsigned a,v,best,w,t;
- u8 j,n,k,used=0,extended=0;
+ u8 j,n,k,index,used=0,extended=0;
  cue=c-1+(mode==2?0x1d00:mode?128:0);lastCue=c;chatting=1;
  if(!rng)rng=12341;
  for(j=0;j<4;j++)context[j]=1;
  for(k=0;k<28;k++){
-  makeHidden();bank=229+(context[0]>>7);
+  makeHidden();
+  if(!scoreBatch(context[0])){say("IRIS LINK LOST. RESET CONSOLE.");return;}
+  bank=229+(context[0]>>7);
   a=(context[0]&127)*256u;
-  n=farRead(a++);best=0;w=0;
+  n=farRead(a++);best=0;w=0;index=0;
   while(n--){
-   t=pairAt(a);a+=2;
-   v=logit(t)+(unsigned)dice()/3;
+   t=candidateAt(index,a);
+#ifndef __CC65__
+   a+=2;
+#endif
+   v=scoreAt(index,t)+(unsigned)dice()/3;index+=2;
    if(!k && t==firstWord && v>60)v-=60;
    if(t==2 && !*noun)continue;
    if(k>2 && t==context[1] && context[0]==context[2])continue;
@@ -78,9 +90,14 @@ static void generate(u8 c){
  answer[used]=0;
  say(used?answer:"TELL ME MORE.");
 }
+static u8 chatFollowup(void){
+ return same(line,"MORE")||same(line,"AGAIN")||same(line,"GO ON")||
+        same(line,"MORE?")||same(line,"AGAIN?")||same(line,"GO ON?")||
+        same(line,"TELL ME MORE");
+}
 static void chat(void){
  u8 j=0,k,c=0,r,longest=0;
- if(chatting && (has("MORE")||has("AGAIN")||has("GO ON"))){
+ if(chatting && chatFollowup()){
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
  }
  mode=has("YOU")||has("YOUR")?1:has("MY")||has("I")?2:0;
@@ -95,7 +112,7 @@ static void chat(void){
     if(c && r!=c && !same(wordBuf,"LOVE") && !same(wordBuf,"YOU"))alternate=c;
     c=r;
    }
-   if(k>=longest && !same(wordBuf,"TALK") && !same(wordBuf,"GENERATE") && !same(wordBuf,"ABOUT")&&!same(wordBuf,"THINK")&&!same(wordBuf,"WHAT")){
+   if(k>=longest && !same(wordBuf,"TALK") && !same(wordBuf,"GENERATE") && !same(wordBuf,"ABOUT")&&!same(wordBuf,"THINK")&&!same(wordBuf,"WHAT") && !same(wordBuf,"MORE") && !same(wordBuf,"AGAIN")){
     longest=k;strcpy(noun,wordBuf);
    }
   }
