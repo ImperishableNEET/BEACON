@@ -12,7 +12,7 @@ import struct
 p='Beacon.sfc'
 b=bytearray(open(p,'rb').read())
 assert len(b)==65536
-for address,path in [(0xe000,'tiles.bin'),(0xf000,'sea.attr'),(0xf400,'sea.pal'),(0xf500,'audio.bin')]:
+for address,path in [(0xe000,'tiles.bin'),(0xf000,'sea.attr'),(0xf400,'sea.pal')]:
  data=open(path,'rb').read()
  b[address:address+len(data)]=data
 b.extend(open('world.bin','rb').read())
@@ -20,6 +20,11 @@ b.extend(open("chat.bin","rb").read())
 assert len(b)==4194304
 assert not any(b[125*32768:126*32768])
 b[125*32768:126*32768]=open("sea.bin","rb").read()
+# DSP image occupies the unused tail of the first vocabulary block.
+spc=98*32768+0x6000
+audio=open('audio.bin','rb').read()
+assert len(audio)==0x2000 and not any(b[spc:spc+len(audio)])
+b[spc:spc+len(audio)]=audio
 s=sum(b)&65535
 b[32732:32736]=struct.pack('<HH',65535-s,s)
 open(p,'wb').write(b)

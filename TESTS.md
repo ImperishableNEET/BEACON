@@ -116,3 +116,7 @@ The 16 panorama frames were confirmed in bsnes-mercury accuracy. The scene advan
 ## Browser control and audio revision
 
 Offline Playwright Firefox checked QWERTY keys, symbol switching, mouse input, rendered glyphs, insertion inside a word, clipboard paste, replacing selections, history recall, character limits, message editing during inference and the audio toggle. player_check.py checks key label fit at 360, 820 and 1280 pixels and measures the PCM supplied to Web Audio after interaction. browser_test.py exercises the message flow. The tests check digital output, not a physical speaker or SNES.
+
+## CC0 recorded audio
+
+The updated SA-1 ROM passed bsnes PCM checks for radio clicks, three distinct bell strikes, a sustained horn, both rescue outcomes and silence after each cue. The rescue suite covered all four targets and all 16 animation frames were present during inference. The verse comparison passed. The Free Chat comparison process crashed twice in bsnes, which had also happened before this audio revision. A direct rerun completed and all twelve replies matched the host reference. Offline Firefox passed the browser input suite and delivered the sampled clue to Web Audio. Physical SNES testing remains open.

@@ -15,108 +15,108 @@ infer.o:
 chat.o:
     CODE              Offs=005438  Size=0000FA  Align=00001  Fill=0000
     BSS               Offs=0007D1  Size=000082  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(_hextab.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(_hextab.o):
     RODATA            Offs=002305  Size=000010  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(add.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(add.o):
     CODE              Offs=005532  Size=00001C  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(addeqsp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(addeqsp.o):
     CODE              Offs=00554E  Size=000011  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(addysp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(addysp.o):
     CODE              Offs=00555F  Size=00000E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(aslax3.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(aslax3.o):
     CODE              Offs=00556D  Size=00000E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(aslax4.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(aslax4.o):
     CODE              Offs=00557B  Size=000011  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(bneg.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(bneg.o):
     CODE              Offs=00558C  Size=00000E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(compl.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(compl.o):
     CODE              Offs=00559A  Size=000009  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp1.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp1.o):
     CODE              Offs=0055A3  Size=000009  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp2.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp2.o):
     CODE              Offs=0055AC  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp3.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp3.o):
     CODE              Offs=0055B9  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp4.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp4.o):
     CODE              Offs=0055C6  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp5.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp5.o):
     CODE              Offs=0055D3  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp7.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp7.o):
     CODE              Offs=0055E0  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(decsp8.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(decsp8.o):
     CODE              Offs=0055ED  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(eq.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(eq.o):
     CODE              Offs=0055FA  Size=00000A  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(icmp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(icmp.o):
     CODE              Offs=005604  Size=00002E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp1.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp1.o):
     CODE              Offs=005632  Size=000007  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp2.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp2.o):
     CODE              Offs=005639  Size=000016  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp3.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp3.o):
     CODE              Offs=00564F  Size=000005  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp4.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp4.o):
     CODE              Offs=005654  Size=000005  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp5.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp5.o):
     CODE              Offs=005659  Size=000005  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp6.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp6.o):
     CODE              Offs=00565E  Size=000005  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(incsp8.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(incsp8.o):
     CODE              Offs=005663  Size=000005  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(itoa.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(itoa.o):
     CODE              Offs=005668  Size=000094  Align=00001  Fill=0000
     RODATA            Offs=002315  Size=000007  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(makebool.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(makebool.o):
     CODE              Offs=0056FC  Size=00002C  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(memcpy.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(memcpy.o):
     CODE              Offs=005728  Size=00003C  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(mul.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(mul.o):
     CODE              Offs=005764  Size=000045  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(mul8.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(mul8.o):
     CODE              Offs=0057A9  Size=00003A  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(mulax10.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(mulax10.o):
     CODE              Offs=0057E3  Size=000019  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(mulax3.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(mulax3.o):
     CODE              Offs=0057FC  Size=000011  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(popptr1.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(popptr1.o):
     CODE              Offs=00580D  Size=00000E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(pusha.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(pusha.o):
     CODE              Offs=00581B  Size=000016  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(pushax.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(pushax.o):
     CODE              Offs=005831  Size=00001A  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(pushwsp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(pushwsp.o):
     CODE              Offs=00584B  Size=00001C  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(shrax1.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(shrax1.o):
     CODE              Offs=005867  Size=000008  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(shrax3.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(shrax3.o):
     CODE              Offs=00586F  Size=00000E  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(shrax4.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(shrax4.o):
     CODE              Offs=00587D  Size=000011  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(staspidx.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(staspidx.o):
     CODE              Offs=00588E  Size=000016  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(staxsp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(staxsp.o):
     CODE              Offs=0058A4  Size=00000B  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(staxspi.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(staxspi.o):
     CODE              Offs=0058AF  Size=00001B  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(strchr.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(strchr.o):
     CODE              Offs=0058CA  Size=000027  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(strcpy.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(strcpy.o):
     CODE              Offs=0058F1  Size=00001F  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(strlen.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(strlen.o):
     CODE              Offs=005910  Size=000016  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(strncmp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(strncmp.o):
     CODE              Offs=005926  Size=000039  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(strstr.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(strstr.o):
     CODE              Offs=00595F  Size=000052  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(subeqsp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(subeqsp.o):
     CODE              Offs=0059B1  Size=000015  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(subysp.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(subysp.o):
     CODE              Offs=0059C6  Size=00000D  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(udiv.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(udiv.o):
     CODE              Offs=0059D3  Size=00004F  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(umod.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(umod.o):
     CODE              Offs=005A22  Size=000011  Align=00001  Fill=0000
-/tmp/beacon-audio/usr/share/cc65/lib/none.lib(zeropage.o):
+/tmp/beacon-cc0/usr/share/cc65/lib/none.lib(zeropage.o):
     ZEROPAGE          Offs=000000  Size=00001A  Align=00001  Fill=0000
 
 

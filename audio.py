@@ -1,10 +1,9 @@
-"""Assemble the Night Watch SPC700 program, instrument directory and BRR loops."""
-from math import sin, tau
+"""Assemble the Night Watch SPC700 program, cue table and recorded BRR samples."""
 from struct import pack
 from pathlib import Path
 
 # IPL loads at $0200. $0300 = DSP directory, $0400 = cue pointers.
-image = bytearray(0x800)
+image = bytearray(0x2000)
 pc = 0
 def emit(*data):
     global pc
@@ -57,49 +56,50 @@ emit(0xdd,0x60,0x84,0x12,0xc4,0x12,0x90,2,0xab,0x13) # pointer += y
 branch(0x2f,poll)
 assert pc<=256
 
-pc=0x120
-for n,harmonics in enumerate([[1,.10,.04],[1,.54,.29,.17,.11],[1,.16,.23,.07,.12,.03,.08]]):
-    address=0x200+pc
-    image[256+n*4:260+n*4]=pack('<HH',address,address)
-    wave=[sum(v*sin(tau*(k+1)*i/64) for k,v in enumerate(harmonics)) for i in range(64)]
-    samples=[round(7*v/max(wave))&15 for v in wave]
-    for i in range(0,64,16):
-        emit(0xb3 if i==48 else 0xb0)
-        for j in range(i,i+16,2):
-            emit(samples[j]*16+samples[j+1])
-assert pc<=0x200
 pc=0x220
 def cue(number):
     image[512+number*2:514+number*2]=pack('<H',0x200+pc)
-def note(channel,hz,volume,sample=0,adsr=(0xbf,0x14),pan=0):
-    pitch=round(hz*8.192)
-    for offset,v in enumerate([volume-pan,volume+pan,pitch&255,pitch>>8,sample,*adsr]):
-        emit(channel*16+offset,v)
-def play(mask,delay):
+
+def sample(channel, source, volume, pitch=0x400):
+    # Fixed gain envelope and 8 kHz playback at pitch $0400.
+    for offset, value in enumerate((volume, volume, pitch & 255, pitch >> 8, source, 0, 0, 127)):
+        emit(channel*16+offset,value)
+
+def play(mask, delay=0):
     emit(0x4c,mask,255,delay)
 
-cue(1) # radio key
-note(0,784,32,adsr=(0xff,0x1a))
-play(1,0)
-cue(2) # light
-note(1,587,39)
-play(2,10)
-note(2,880,36)
-play(4,0)
-cue(3) # three bell strikes with an inharmonic partial
-for i in range(3):
-    note(1,659,53,2,(0x9f,0x14),-5)
-    note(2,1380,16,0,(0xbf,0x16),4)
-    play(6,38 if i<2 else 0)
-cue(4) # two slightly detuned reeds
-note(3,147,45,1,(0x89,0xf0),-8)
-note(4,149,40,1,(0x88,0xf0),8)
-play(24,0)
-for number,freqs in [(5,[392,494,587,784]),(6,[330,247,196]),(7,[440,659])]:
-    cue(number)
-    for i,hz in enumerate(freqs):
-        note(i+1,hz,43,0,(0x9d,0x14),i*4-6)
-        play(2<<i,15 if i+1<len(freqs) else 0)
-assert pc<=len(image)==2048
-Path('audio.bin').write_bytes(image)
+cue(1) # Brief squelch on transmit.
+sample(0,0,36)
+play(1)
+cue(2) # Light clue. A pair of short radio clicks.
+sample(1,0,27,0x600)
+play(2,15)
+play(2)
+cue(3) # Three separate strikes of the same ship bell.
+sample(1,1,82)
+play(2,58)
+play(2,58)
+play(2)
+cue(4) # One long foghorn blast.
+sample(3,2,66)
+play(8)
+cue(5) # Successful rescue. Two bell strikes.
+sample(1,1,77)
+play(2,48)
+play(2)
+cue(6) # Missed rescue. A low horn.
+sample(3,2,50,0x350)
+play(8)
+cue(7) # Radio comes online.
+sample(0,0,26)
+play(1,16)
+play(1)
+for source, name in enumerate(('radio', 'bell', 'horn')):
+    address=0x200+pc
+    image[256+source*4:260+source*4]=pack('<HH',address,address)
+    data=Path('audio',name+'.brr').read_bytes()
+    assert len(data)%9==0 and data[-9]&3==1
+    emit(*data)
 
+assert pc<=0x2000
+Path('audio.bin').write_bytes(image)

@@ -28,5 +28,13 @@ with sync_playwright() as pw:
  p.wait_for_timeout(800)
  print(p.evaluate('({state:audioCtx.state,peak,played})'))
  assert p.evaluate('peak>0 && played>0')
+ # Measure a recorded clue through the browser audio path. A transmission
+ # click alone is shorter and much quieter than either recorded clue.
+ p.evaluate("peak=0; window.clueFrames=0; const snapshot=cart.audio.bind(cart); cart.audio=()=>{const pcm=snapshot(); if(pcm.some(v=>Math.abs(v)>3000))clueFrames++; return pcm;}")
+ p.keyboard.type("WHAT DID YOU HEAR")
+ p.keyboard.press("Enter")
+ p.wait_for_function("!queue.length && !delay")
+ p.wait_for_function("peak>.15 && clueFrames>=20")
+ print(p.evaluate('({cluePeak:peak,clueFrames})'))
  browser.close()
 

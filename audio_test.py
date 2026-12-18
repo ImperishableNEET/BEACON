@@ -22,9 +22,12 @@ levels=capture(160,lambda:press(3))
 status=show()[448:480]
 print(status)
 if b'BELL' in status:
- assert levels[0]>4000 and levels[4]>4000 and levels[8]>4000
+ # The same bell recording is retriggered at 580 ms intervals.
+ assert all(max(levels[i:i+2])>5000 for i in (0,5,11))
+ assert max(levels[4:6]) < max(levels[6:8])
+ assert max(levels[10:12]) < max(levels[12:14])
 else:
- assert b'HORN' in status and max(levels[8:12])>500
+ assert b'HORN' in status and max(levels[8:11])>500
 target=int(b'BLUE' in status)+2*int(b'HORN' in status)
 miss=len(sys.argv)>3 and sys.argv[3]=='miss'
 for i in range(4+(target^int(miss))):press(11)

@@ -47,7 +47,7 @@ apuready:
  bne apuready
  ldx #0
 apubyte:
- lda f:$01f500,x
+ lda f:$f16000,x
  sta $2141
  txa
  sta $2140
@@ -55,7 +55,7 @@ apuack:
  cmp $2140
  bne apuack
  inx
- cpx #$0800
+ cpx #$2000
  bne apubyte
  ldx #$0200
  stx $2142

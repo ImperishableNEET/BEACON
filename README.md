@@ -41,7 +41,7 @@ Open Beacon.html in Firefox. No server or installation is needed. Click in the m
 
 The browser shows the conversation area and replaces the cartridge's alphabet grid with an editable field. It sends standard controller combinations to the same ROM. No browser code writes game memory or generates IRIS's answers. The standalone cartridge retains its original controller keyboard.
 
-Browser sound starts after a click or keystroke. The Sound button mutes or restores the game's audio. The initial boot chime can pass before audio is enabled. Use Reset console after interacting to hear it. Try WHAT DID YOU HEAR for bell or horn sounds.
+Browser sound starts after a click or keystroke. The Sound button mutes or restores the game's audio. The startup radio clicks can pass before audio is enabled. Use Reset console after interacting to hear it. Try WHAT DID YOU HEAR for bell or horn sounds.
 
 The standalone page embeds the same cartridge, the SnesBase wrapper and the existing Snes9x WebAssembly core. The page only displays frames and sends controller input. Direct character entry uses Select + L plus the five bits B, Y, A, X and R in ascending order. The regular D-pad and button controls work unchanged. The emulator is for personal, noncommercial use. See web/vendor/LICENSE.
 
@@ -54,7 +54,7 @@ IRIS generates short reflective replies with a 163-token vocabulary including a 
 train.py builds 2,304 synthetic training examples and learns two matrices of 163 by 32 values. The recurrence uses a fixed seven-eighths decay. infer.s runs the quantized update and dot products using stock SNES multiplication registers. iris.h handles topic selection, theme reinforcement and sampling. Bank 01 holds both matrices, strings and grammar. No model files are needed outside the ROM.
 
 
-Copy Beacon.sfc to an SA-1 compatible flash cartridge and boot it on an NTSC Super Nintendo with a controller in port 1. A compatible SNES emulator works too. This is a headerless 4 MiB SA-1 image without persistent saves. The SPC700 plays original sound effects for radio transmissions, clues and rescue outcomes.
+Copy Beacon.sfc to an SA-1 compatible flash cartridge and boot it on an NTSC Super Nintendo with a controller in port 1. A compatible SNES emulator works too. This is a headerless 4 MiB SA-1 image without persistent saves. The SPC700 plays [CC0 recordings](audio/README.md) for radio transmissions, clues and rescue outcomes.
 
 A radio call has lost its boat name. Ask IRIS what she saw and heard. Compare the two signals with the fleet log. Send the one available cutter by transmitting RESCUE followed by a space and the boat name. The first transmission's timing selects the boat. After either ending use R and Start to replay.
 
