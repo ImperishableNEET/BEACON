@@ -80,6 +80,10 @@ if len(sys.argv)>2 and sys.argv[2]=="topics":
  ask("MORE?","")
  assert b'DOG' not in show()[256:448]
  ask("TALK ABOUT DOGS AGAIN","DOG")
+ ask("WHO IS THE KEEPER","LEFT IN MAY")
+ ask("MORE","HIS VOICE")
+ ask("IS HE DEAD","NEVER CHANGES")
+ ask("TALK ABOUT DOGS","DOG")
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
 if len(sys.argv)>2 and sys.argv[2]=="world":

@@ -2,7 +2,13 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes hidden activations. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
-## Generalization
+## Keeper regression
+
+The new topic adds 384 fitted values to the base model. The bsnes Mercury Accuracy topics test checked WHO IS THE KEEPER, MORE, IS HE DEAD and switching back to dogs. The offline Firefox player passed the Keeper and death-question checks. All seven verse and twelve general Free Chat outputs matched the host in verify.sh.
+
+Using PROBE=1 bash check.sh with 2,000 consecutive AM I REAL lines from a fresh start produced byte-identical output for v1.0.3 and the Keeper build. Eight replies were exactly I AM A LANGUAGE MODEL. This deterministic sequence does not establish a probability across arbitrary conversations.
+
+## Generalization of the base model
 
 The downloaded archive supplied 72,567 nonempty English messages. The preprocessing split yielded 87,796 short training sentence candidates and 5,179 held-out candidates. In-vocabulary external examples contributed 254,864 next-token targets alongside 17,450 local targets. The 3,072-token model contains 1,978,496 learned scalar values. The deployed chat bank allocation also includes the decoding graph, aliases, precombined embeddings, legacy text and unused capacity.
 

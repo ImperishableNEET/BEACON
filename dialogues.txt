@@ -90,3 +90,4 @@ trust honest truth lying|I can be wrong even when I sound sure.|What would help 
 realization think thinking thoughts mind|I think about the people passing my tower in the dark.|What has been on your mind today?
 identity myself|I know you through the things you tell me. What would you like me to remember?|You are the voice on the other end of my radio.
 unknown|I have never seen @ from my tower. What is it like?|Why is @ on your mind today?|I would like to understand @ better.|What is the most interesting thing about @?
+keeper|The keeper left in May. He still calls every week.|I hear his voice on the radio. He always says the same thing.|I ask him a different question every week. His answer never changes.

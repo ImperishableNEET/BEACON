@@ -4,6 +4,10 @@ An original Super Nintendo lighthouse rescue game by **ImperishableNEET**. Talk 
 
 [Download the offline browser player](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.html) · [Download the ROM](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.sfc) · [Test results](TESTS.md)
 
+**How much does the network contribute?** Given the correct preceding words, IRIS predicted **24.1%** of held-out tokens correctly versus **23.6%** for a bigram table that always chose the most frequent continuation of the previous token. That amounts to 55 extra correct predictions in 12,182 attempts. Counting words only, the scores were 13.5% and 12.6%. The [base-model evaluation](TESTS.md) covers 1,059 distinct in-vocabulary sentences and measures next-token prediction. It cannot tell us whether a reply makes sense.
+
+The writing carries much of the conversation. In an informal sample using prompts drawn from IRIS's own topics, roughly 95% of reply sentences matched an authored line, a synonym substitution or a template with a noun filled in. That estimate applies to that sample alone.
+
 ![BEACON browser player with QWERTY keyboard](player-preview.png)
 
 ## SA-1 Free Chat edition
@@ -16,7 +20,7 @@ In Free Chat ordinary messages go through a quantized feedforward neural languag
 
 ### Inside the chat model
 
-* learn_chat.py trains a four-word neural language model with 128 hidden units. It learns 1,978,496 scalar parameters, including topic and response-mode embeddings. A hand-coded parser maps 406 aliases to 94 cues, recognizes a few phrases and selects a response mode. It can copy a word from the message into a predicted placeholder. Follow-ups carry a cue, not the entire transcript.
+* learn_chat.py trains a four-word neural language model with 128 hidden units. The base model learns 1,978,496 scalar parameters, including topic and response-mode embeddings. A hand-coded parser maps 407 aliases to 95 cues, recognizes a few phrases and selects a response mode. It can copy a word from the message into a predicted placeholder. Follow-ups carry a cue, not the entire transcript.
 * The exporter combines the mode and topic embeddings and quantizes the weights. chat.s adds five vectors, clips the activations and computes sparse dot products with the SNES hardware multiplier. chat.h scores allowed next tokens, including punctuation and end of sequence. The 3,072-token vocabulary includes control tokens. A learned bigram adjacency list excludes transitions absent from training. Some turns run a second decoding pass for a follow-up question.
 * The training material is small. The model can reproduce entire examples, mix up subjects or answer a different question. A generated reply is not a reliable factual source. See TESTS.md for exact matches and timing. In Night Watch use DEFINE for explicit dictionary queries.
 * The normal build uses the supplied chat.bin and chat_ids.h. After the corpus preparation below, optional retraining with python learn_chat.py uses Python and PyTorch (tested with 2.5.1 CPU), dialogues.txt, variants.txt and talk.txt. The same script packs legacy Night Watch follow-ups from stories.txt in unused space. training-lines.txt records training responses for overlap checks. Do not expect identical retraining across environments.
@@ -118,7 +122,13 @@ cases.sh runs eight independent emulator processes. test.py observes WRAM and dr
 
 The browser test uses Pillow and Playwright Firefox. TEST_FIREFOX can point to an installed Playwright Firefox executable. player.py bundles the page locally. Use the included iris.bin for reproducible builds. Optional retraining with python3 train.py requires PyTorch (tested on CPU with 2.5.1) and replaces iris.bin. Rebuild the ROM and HTML afterward.
 
+## The Keeper
+
+Try WHO IS THE KEEPER, MORE and IS HE DEAD in Free Chat. Night Watch says he retired in May and still calls on Sundays. IRIS recognizes his voice. Whether he can hear her is an open question.
+
 ## SA-1 training and evaluation
+
+The last row of dialogues.txt supplies three authored Keeper lines for introduction, memory and questions about his fate. Running `python fit_keeper.py` on the supplied model retrains only three 128-value cue vectors and regenerates keeper.inc and the Keeper transition lists in chat.bin. The lists occupy the upper half of block 89 within chat.bin. They tightly constrain the decoder to those lines. The base vocabulary, weights and candidate order remain frozen. Rebuild the ROM and player afterward. Full training with learn_chat.py runs this step automatically. evaluate.py measures the base decoder without the Keeper extension.
 
 Use Python 3.11 with CPU PyTorch 2.5.1. The provided weight files are sufficient for a normal build. For optional retraining, download the original uncurated OASST1 archive from https://huggingface.co/datasets/OpenAssistant/oasst1/resolve/main/2023-04-12_oasst_all.messages.jsonl.gz as corpus.gz (SHA256 2ff4aa8999c911ffec7972ddf70359f220b3da184b731f3649f68b1391e19341). OpenAssistant contributors, Apache 2.0, see OASST-LICENSE. The training transformation extracts English turns, normalizes case and punctuation, selects short sentences and restricts vocabulary. There is no added topic or profanity filter. The source can contain offensive or inaccurate text. The raw corpus and derived training lines are omitted from the distribution.
 

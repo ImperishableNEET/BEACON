@@ -1,4 +1,5 @@
 #include "chat_ids.h"
+#include "keeper.inc"
 typedef unsigned short token;
 token context[4],cue;
 #ifdef __CC65__
@@ -50,9 +51,15 @@ static void generate(u8 c){
  for(j=0;j<4;j++)context[j]=1;
  for(k=0;k<28;k++){
   makeHidden();
-  if(!scoreBatch(context[0])){say("IRIS LINK LOST. RESET CONSOLE.");return;}
-  bank=229+(context[0]>>7);
-  a=(context[0]&127)*256u;
+  t=context[0];
+  if(c==CHAT_KEEPER){
+   for(j=0;j<sizeof(keeperWords)/sizeof(token);j++)if(keeperWords[j]==t)break;
+   if(j==sizeof(keeperWords)/sizeof(token))break;
+   t=3264u+j; /* block 89, upper half */
+  }
+  if(!scoreBatch(t)){say("IRIS LINK LOST. RESET CONSOLE.");return;}
+  bank=229+(t>>7);
+  a=(t&127)*256u;
   n=farRead(a++);best=0;w=0;index=0;
   while(n--){
    t=candidateAt(index,a);
@@ -66,7 +73,7 @@ static void generate(u8 c){
    if(v>best){best=v;w=t;}
   }
   if(!w){
-   if(!extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
+   if(c!=CHAT_KEEPER && !extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
     extended=1;
     cue=0x1d00+(alternate?alternate:c)-1;
     for(j=0;j<4;j++)context[j]=1;
@@ -98,6 +105,7 @@ static u8 chatFollowup(void){
 static void chat(void){
  u8 j=0,k,c=0,r,longest=0;
  if(chatting && chatFollowup()){
+  if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
  }
  mode=has("YOU")||has("YOUR")?1:has("MY")||has("I")?2:0;
@@ -120,6 +128,12 @@ static void chat(void){
  if(has("LOST MY JOB"))c=CHAT_JOBLESS;
  if(has("ABOUT ME")||has("OF ME"))c=CHAT_IDENTITY;
  if(has("JET")){c=CHAT_JET;mode=0;}
+ if(c==CHAT_KEEPER || (has("KEEPER") && (has("DEAD")||has("ALIVE")||has("DIED"))) ||
+    (chatting && lastCue==CHAT_KEEPER && (has("HE")||has("HIM")) &&
+     (!c||has("ALIVE")||has("DEAD")||has("DIED")))){
+  c=CHAT_KEEPER;
+  mode=has("DEAD")||has("ALIVE")||has("DIED")?2:has("YOU")||has("HIM")?1:0;
+ }
  if(!*noun)strcpy(noun,"THAT");
  if(!c && chatting && (has("THAT")||has("IT")||has("THEM")))c=lastCue;
  if(!c){mode=0;c=has("THINK")?CHAT_OPINION:has("WHAT")||has("HOW")?CHAT_QUESTION:CHAT_UNKNOWN;}

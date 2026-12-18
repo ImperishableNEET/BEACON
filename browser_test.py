@@ -76,6 +76,10 @@ with sync_playwright() as pw:
  p.keyboard.press("Enter")
  resp=reply()
  assert any(w in resp for w in ["SANG","MUSIC","SONG","TUNE"])
+ for prompt,expected in [("keeper","LEFT IN MAY"),("is he dead","NEVER CHANGES")]:
+  p.keyboard.type(prompt)
+  p.keyboard.press("Enter")
+  assert expected in reply()
  p.keyboard.type("night watch")
  p.keyboard.press("Enter")
  assert "BACK ON WATCH" in reply()

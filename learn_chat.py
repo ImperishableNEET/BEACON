@@ -39,6 +39,7 @@ def encode(c,line,mode):
    hist=[t]+hist[:-1]
 for s in Path('dialogues.txt').read_text().upper().splitlines():
  if not s:continue
+ if s.startswith("KEEPER|"):continue  # Fitted separately after the base vocabulary is frozen.
  raw,*lines=s.split('|')
  keys=raw.split()
  for k in keys:aliases[k]=keys[0]
@@ -159,6 +160,8 @@ for k,t in aliases.items():
 for i,s in enumerate(Path('stories.txt').read_text().splitlines()):
  assert len(s)<126
  write(90*32768+24576+128*i,s.encode())
+from fit_keeper import fit
+fit(data,len(contexts),v)
 Path('chat.bin').write_bytes(data)
 Path('chat_ids.h').write_text(''.join('#define CHAT_'+k+' '+str(contexts.index(k)+1)+'\n' for k in ['UNKNOWN','QUESTION','OPINION','MORE','JOBLESS','IDENTITY','JET']))
 print('weights',E.numel()+W.numel()+A.numel(),'aliases',len(aliases),'edges',sum(map(len,edges.values())))
