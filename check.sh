@@ -44,7 +44,7 @@ int main(void){
  printf("%u indexed entries verified\n",count);
  }
  locked=1;
- if(getenv("PROBE")){char s[30];while(fgets(s,sizeof s,stdin)){s[strcspn(s,"\n")]=0;load(s);indexWords();chat();printf("%s | %s\n",s,answer);}return 0;}
+ if(getenv("PROBE")){char s[30];recurrentOnly=getenv("DEEP")!=NULL;while(fgets(s,sizeof s,stdin)){s[strcspn(s,"\n")]=0;load(s);indexWords();chat();printf("%s | %s\n",s,answer);}return 0;}
  for(h=0;h<4;h++)for(f=0;f<4;f++){
   target=h;flags=f;
   for(b=0;b<4;b++){

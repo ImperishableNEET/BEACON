@@ -200,6 +200,7 @@ done:
  stx $010d
  lda #$10
  sta $2107
+ jsl $01fec0
  lda #7
  sta $212c
  lda #$80
@@ -284,6 +285,9 @@ coast:
  beq updateCoast
  jmp finished
 updateCoast:
+ lda $0115
+ ora #7
+ sta $212c
  lda #$80
  sta $2115
  stz $2116
@@ -298,7 +302,14 @@ updateCoast:
  ; 64 phases, 384 bytes each. Multiply the aligned tick by 96.
  rep #$20
  .a16
+ lda $0115
+ and #$00ff
+ beq turning
+ lda #4
+ bra phaseReady
+turning:
  lda $0102
+phaseReady:
  and #$00fc
  asl
  asl

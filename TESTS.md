@@ -2,6 +2,34 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes hidden activations. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Recurrent build
+
+Compared against the immediately preceding local build with v1.0.5 model bytes and the Keeper follow-up fix. For that base file the SHA-256 is `ba92e6686317756a61e94f73373bc128ae2096de73e43e2d31c18936c5a5a477`.
+
+The teacher used a 192-unit GRU for five epochs. Ten student epochs combined 65% target loss with 35% temperature-scaled teacher loss. Quantization-aware training clips and rounds weights and history. All 87,796 external sentence candidates entered training, up from 23,254. Sequences were limited to 32 prediction steps. The 1,083 local rows include repetitions and aliases. The original vocabulary remains intact. Variable-length lists store 103,931 edges including Keeper entries. The directory, lists, new vocabulary, classifier and recurrent weights fit in the original 768 KiB transition region.
+
+### Prediction and conversation
+
+See the [prediction counts](README.md#how-much-does-the-neural-model-contribute). `benchmark_recurrent.py` uses the original neutral cues, correct prefixes and no sampling or stance routing. It adds the signed student dot product divided by four, rounded down. Removing the prompt component gave 3,067 hits, replacing the running history with just the current embedding gave 3,084, and using both gave 3,106. The expanded student lists admitted 6,665 word targets versus 6,363 in Free Chat. A tuning sweep reached 3,411 with expanded whole-word candidates and a much stronger student score, but free-running prose deteriorated. This set informed tuning and is not an independent final test.
+
+Run `python3 conversation_bench.py /path/to/previous/tree --show` under Linux with GCC. Ten cycles of 23 prompts use a continuous deterministic random stream per build. These are development probes. Keyword matches are rough checks that can miss good paraphrases or reward irrelevant echoes. The last three prompts also appear in student training.
+
+| Measure | Previous | Free Chat | Deep Chat |
+| --- | ---: | ---: | ---: |
+| Topical checks / 100 | 50 | 58 | 14 |
+| Unfamiliar noun retained / 40 | 39 | 35 | 0 |
+| Keeper thread and switching / 60 | 56 | 60 | 31 |
+| Distinct answers within a role/negation triple / 10 | 2 | 10 | 9 |
+| Unique replies / 230 | 86 | 79 | 196 |
+| Entire reply exactly matches a dialogues.txt line / 230 | 88 | 132 | 23 |
+| Repeated three-word sequence / 230 | 0 | 0 | 8 |
+
+The exact matches undercount reuse, including substitutions. Distinct wording does not prove comprehension. None of the 30 Free Chat replies to the father triple met the narrow expected-word checks. For example, the new model asks what the player wants to remember when they miss their father, asks for a favorite memory when he misses them, and invites elaboration after a denial. It did the same with GRANDMA, absent from stance training. The four-class readout uses hashed character trigrams and a confidence margin to adjust selected cues. It cannot parse arbitrary relationships. The prompt encoder preserves local order within trigrams but sums them across the line.
+
+On inspection the 12 standard Free Chat replies were grammatical in both builds. Deep Chat produced “THE PLANE IS THE PLANE.” for the jet question and “I AM NOT HAVE A FEW EXAMPLES…” for music. On bsnes Mercury Accuracy those 12 prompts took 574 frames total before and 1,026 now, or 47.8 versus 85.5 frames per reply including varying response lengths. Physical hardware remains untested.
+
+The topics test includes the Keeper detour and topic changes. The first-person consciousness cue retains the old sampling distribution. A fresh 20,000-prompt AM I REAL host run produced 82 occurrences of I AM A LANGUAGE MODEL. There is no inserted reply string. The offline Firefox suite exercises typing, mouse input, Send, mode changes and memory. Use `verify.sh` to compare seven verse, twelve Free Chat, nine stance and twelve Deep Chat replies byte for byte against the host decoder.
+
 ## Keeper regression
 
 The new topic adds 384 fitted values to the base model. The bsnes Mercury Accuracy topics test checked WHO IS THE KEEPER, MORE, IS HE DEAD and switching back to dogs. The offline Firefox player passed the Keeper and death-question checks. All seven verse and twelve general Free Chat outputs matched the host in verify.sh.
@@ -19,6 +47,10 @@ The beacon uses 64 angular steps and the boat uses 16 phases per revolution. The
 The downloaded archive supplied 72,567 nonempty English messages. The preprocessing split yielded 87,796 short training sentence candidates and 5,179 held-out candidates. In-vocabulary external examples contributed 254,864 next-token targets alongside 17,450 local targets. The 3,072-token model contains 1,978,496 learned scalar values. The deployed chat bank allocation also includes the decoding graph, aliases, precombined embeddings, legacy text and unused capacity.
 
 Of 5,179 held-out candidates, 1,059 distinct in-vocabulary sentences remained after excluding training duplicates. With the true prefix supplied, exported neural scores predicted 2,936 of 12,182 tokens correctly (24.1%). A most-frequent-next-token bigram baseline got 2,881 (23.6%). Excluding punctuation and stop symbols, the scores were 1,323 and 1,236 of 9,774 (13.5% and 12.6%). This selected subset does not establish broad conversational ability.
+
+The exported candidate lists admitted 6,363 of 9,774 held-out word targets. The remaining 3,411 were unreachable regardless of the network scores. Replacing each prompt cue with UNKNOWN changed 3,833 predictions and yielded 2,949 correct tokens versus 2,936 with the prompt cues. Both runs used the same true prefixes. This comparison measures token prediction, not conversational relevance.
+
+The Keeper follow-up test now covers CAN HE HEAR YOU, IS HE COMING BACK and WHERE DID HE GO after DO YOU MISS HIM. The host produced byte-identical replies to v1.0.5 across 20,000 consecutive AM I REAL prompts, including 82 exact I AM A LANGUAGE MODEL replies.
 
 ## Unseen controller prompts
 

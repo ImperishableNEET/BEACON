@@ -1,7 +1,7 @@
 set -eu
 if [ "${RENDER:-0}" = 1 ]; then python3 art.py; python3 night.py; fi
 python3 audio.py
-cc65 -Oirs game.c -o game.s
+cc65 -Os game.c -o game.s
 ca65 game.s
 ca65 boot.s
 ca65 infer.s
@@ -34,7 +34,12 @@ assert not any(b[0xf8c0:0xfec0])
 b[0xf8c0:0xfec0]=asset('meteor.bin',1536)
 b.extend(asset('world.bin',35*32768))
 b.extend(asset('chat.bin',91*32768))
+assert b[101*32768:101*32768+3]==bytes.fromhex("0000f3"), "Run pack_recurrent.py first"
 assert len(b)==4194304
+decoder=Path("decoder.bin").read_bytes()
+start=101*32768+0x3100
+assert 0<len(decoder)<=0xa00 and not any(b[start:start+len(decoder)])
+b[start:start+len(decoder)]=decoder
 clouds=126*32768+0x3000
 assert not any(b[clouds:clouds+2064])
 b[clouds:clouds+2064]=asset('clouds.bin',2064)
@@ -43,6 +48,9 @@ b[125*32768:126*32768]=asset('sea.bin',32768)
 village=126*32768+0x3900
 assert not any(b[village:village+1024])
 b[village:village+1024]=asset('village.bin',1024)
+rescue=127*32768+0x7000
+assert not any(b[rescue:rescue+2256])
+b[rescue:rescue+2256]=asset('rescue.bin',2256)
 # DSP image occupies the unused tail of the first vocabulary block.
 spc=98*32768+0x6000
 audio=asset('audio.bin',0x2000)

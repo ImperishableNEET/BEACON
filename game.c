@@ -3,12 +3,14 @@
 typedef unsigned char u8;
 #ifdef __CC65__
 static u8 serial;
+#define rescueLight(value) (*(volatile u8*)0x115=(value))
 static void sound(u8 cue){
  serial+=16;
  *(volatile u8*)0x2141=serial|cue;
 }
 #else
 #define sound(cue) ((void)0)
+#define rescueLight(value) ((void)0)
 #endif
 extern void frame(void);
 extern volatile unsigned pad;
@@ -121,14 +123,15 @@ static void keeperReply(void){
 static void respond(void){
  u8 i,t,more;
  if(ended){
-  if(len==5 && has("AGAIN")){focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;locked=flags=ended=topic=0;say("NEW WATCH. A FRESH SOS. ASK ABOUT THE SIGNAL.");}
+  if(len==5 && has("AGAIN")){focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;rescueLight(0);locked=flags=ended=topic=0;say("NEW WATCH. A FRESH SOS. ASK ABOUT THE SIGNAL.");}
   else say("WATCH CLOSED. TYPE AGAIN TO PLAY ANOTHER CASE.");
   return;
  }
  if(!locked){target=(seed^(seed>>3))&3;locked=1;}
  ++turn;
- if(same(line,"FREE CHAT")){freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
- if(same(line,"NIGHT WATCH")){freeChat=chatting=keeperReference=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
+ if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("RECURRENT CHANNEL OPEN.");return;}
+ if(same(line,"FREE CHAT")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
+ if(same(line,"NIGHT WATCH")){recurrentOnly=freeChat=chatting=keeperReference=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
  if(freeChat && !has("FORGET")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}
@@ -152,7 +155,7 @@ static void respond(void){
   for(t=0;line[t] && line[t]==answer[t];t++);
   if(line[t] || answer[t]){say("TO COMMIT THE CUTTER, TYPE RESCUE THEN THE BOAT NAME. ONE CHANCE.");return;}
   ended=1;sound(i==target?5:6);
-  if(i==target)join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");
+  if(i==target){rescueLight(8);join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");}
   else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.");
   return;
  }

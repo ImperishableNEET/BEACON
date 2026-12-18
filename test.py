@@ -65,9 +65,9 @@ def ask(s,expected):
  print(show()[256:448])
  assert expected.encode() in show()[256:448]
 run(30)
-if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen"):
- ask("FREE CHAT","OPEN CHANNEL")
- for q in open("unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():
+if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance"):
+ ask("DEEP CHAT" if sys.argv[2]=="deep" else "FREE CHAT","")
+ for q in open("stance-prompts.txt" if sys.argv[2]=="stance" else "unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():
   ask(q,"")
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")
@@ -78,7 +78,7 @@ if len(sys.argv)>2 and sys.argv[2]=="topics":
  ask("TELL ME ABOUT THE KEEPER","EVERY SUNDAY")
  ask("FREE CHAT","OPEN CHANNEL")
  ask("TALK ABOUT DOGS","DOG")
- ask("TALK MORE ABOUT SPACE","LIGHT")
+ ask("TALK MORE ABOUT SPACE","EARTH")
  assert b'DOG' not in show()[256:448]
  ask("MORE?","")
  assert b'DOG' not in show()[256:448]
@@ -86,6 +86,12 @@ if len(sys.argv)>2 and sys.argv[2]=="topics":
  ask("WHO IS THE KEEPER","LEFT IN MAY")
  ask("MORE","HIS VOICE")
  ask("DID HE DIE","NEVER CHANGES")
+ ask("DO YOU MISS HIM","")
+ ask("CAN HE HEAR YOU","HIS VOICE")
+ ask("DO YOU MISS HIM","")
+ ask("IS HE COMING BACK","LEFT IN MAY")
+ ask("DO YOU MISS HIM","")
+ ask("WHERE DID HE GO","LEFT IN MAY")
  ask("DO YOU MISS HIM","")
  ask("IS HE DEAD","NEVER CHANGES")
  ask("DO YOU LOVE HIM","")

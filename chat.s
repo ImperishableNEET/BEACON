@@ -92,25 +92,26 @@ worker:
 poll:
  lda $00
  beq poll
- ; Each logical adjacency block holds 128 fixed 256-byte lists.
- ; The SA-1 sees pairs of these blocks in each 64 KiB ROM bank.
+ ; Packed 24-bit addresses, indexed by previous token or Keeper list.
+ rep #$30
+ .a16
+ .i16
  lda $02
  asl
- lda $03
- rol
  clc
- adc #229
- lsr
- ora #$80
+ adc $02
+ tax
+ lda f:$f28000,x
+ sta $0c
+ sep #$20
+ .a8
+ lda f:$f28002,x
  sta $0e
- lda $02
- and #$7f
- bcc tableLow
- ora #$80
-tableLow:
- sta $0d
- stz $0c
- lda [$0c]
+ sep #$10
+ .i8
+ ldy $04
+ lda [$0c],y
+ sta $05
  sta $0f
  bne collectSetup
  jmp batchDone
@@ -132,6 +133,7 @@ nextActivation:
 candidate:
  txa
  inc a
+ inc a
  tay
  lda [$0c],y
  sta $10
@@ -140,6 +142,17 @@ candidate:
  lda [$0c],y
  sta $11
  sta $3301,x
+ stx $13
+ lda $06
+ cmp #2
+ bne checkWord
+ jmp recurrent
+checkWord:
+ lda $11
+ cmp #12
+ bcc baseDot
+ jmp recurrent
+baseDot:
  pointer $10,$d5,$08
  lda #2
  sta $2250
@@ -159,14 +172,72 @@ dot:
  bne dot
 storeScore:
  ldx $13
+ rep #$20
+ .a16
  lda $2306
  sta $3200,x
+ sep #$20
+ .a8
+ lda $06
+ beq nextScore
+recurrent:
+ ; Signed 32-element dot product at $FC8000 + 32 * token.
+ rep #$20
+ .a16
+ lda $10
+ clc
+ adc #1024
+ sta $15
+ asl
+ asl
+ asl
+ asl
+ asl
+ sta $08
+ lda $15
+ xba
+ and #$001f
+ lsr
+ lsr
+ lsr
+ sep #$20
+ .a8
+ clc
+ adc #$fc
+ sta $0a
+ lda #2
+ sta $2250
+ ldy #31
+ rep #$20
+ .a16
+recurDot:
+ lda $3600,y
+ and #$00ff
+ cmp #128
+ bcc inputPositive
+ ora #$ff00
+inputPositive:
+ sta $2251
+ lda [$08],y
+ and #$00ff
+ cmp #128
+ bcc weightPositive
+ ora #$ff00
+weightPositive:
+ sta $2253
+ dey
+ bpl recurDot
+ ldx $13
+ lda $2306
+ sta $3500,x
+ sep #$20
+ .a8
+nextScore:
  inx
- lda $2307
- sta $3200,x
  inx
  dec $0f
- bne candidate
+ beq batchDone
+ jmp candidate
 batchDone:
  stz $00
  jmp poll

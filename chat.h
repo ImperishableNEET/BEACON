@@ -44,37 +44,46 @@ static u8 keyword(char *s){
 #ifndef __CC65__
 static unsigned pairAt(unsigned a){return farRead(a)+256u*farRead(a+1);}
 #endif
+#include "recurrent.h"
 static void generate(u8 c){
- unsigned a,v,best,w,t;
+ unsigned v,best,w,t;
+#ifndef __CC65__
+ unsigned a;
+#endif
  u8 j,n,k,index,used=0,extended=0;
  cue=c-1+(mode==2?0x1d00:mode?128:0);lastCue=c;chatting=1;
+ /* Preserve the original introspection distribution for first-person questions. */
+ decoder=c==CHAT_KEEPER?0:recurrentOnly?2:(c==25 && mode==2)?0:1;
+ expanded=decoder==2;
  if(!rng)rng=12341;
  for(j=0;j<4;j++)context[j]=1;
  for(k=0;k<28;k++){
-  makeHidden();
+  if(decoder!=2)makeHidden();
+  if(decoder)advanceState(context[0]);
   t=context[0];
   if(c==CHAT_KEEPER){
    for(j=0;j<sizeof(keeperWords)/sizeof(token);j++)if(keeperWords[j]==t)break;
    if(j==sizeof(keeperWords)/sizeof(token))break;
-   t=3264u+j; /* block 89, upper half */
+   t=4096u+j; /* Keeper directory entries */
   }
-  if(!scoreBatch(t)){say("IRIS LINK LOST. RESET CONSOLE.");return;}
-  bank=229+(t>>7);
-  a=(t&127)*256u;
-  n=farRead(a++);best=0;w=0;index=0;
+  if(!prepareBatch(t)){say("IRIS LINK LOST. RESET CONSOLE.");return;}
+#ifndef __CC65__
+  a=packedAddress+2;
+#endif
+  n=batchCount;best=0;w=0;index=0;
   while(n--){
    t=candidateAt(index,a);
 #ifndef __CC65__
    a+=2;
 #endif
-   v=scoreAt(index,t)+(unsigned)dice()/3;index+=2;
+   v=combinedScore(index,t)+(unsigned)dice()/3;index+=2;
    if(!k && t==firstWord && v>60)v-=60;
    if(t==2 && !*noun)continue;
    if(k>2 && t==context[1] && context[0]==context[2])continue;
    if(v>best){best=v;w=t;}
   }
   if(!w){
-   if(c!=CHAT_KEEPER && !extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
+   if(decoder!=2 && c!=CHAT_KEEPER && !extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
     extended=1;
     cue=0x1d00+(alternate?alternate:c)-1;
     for(j=0;j<4;j++)context[j]=1;
@@ -84,10 +93,12 @@ static void generate(u8 c){
   }
   if(!k)firstWord=w;
   if(w==2)strcpy(wordBuf,noun);
+  else if(w>=3072)readPiece(w);
   else{bank=226+(w>>10);address=(w&1023)*24;extract(wordBuf,23);}
   if(used+strlen(wordBuf)>106)break;
-  if(used && w!=3 && w!=4 && w!=5)answer[used++]=' ';
-  for(j=0;wordBuf[j];j++)answer[used++]=wordBuf[j];
+  j=wordBuf[0]=='+';
+  if(!j && used && w!=3 && w!=4 && w!=5)answer[used++]=' ';
+  for(;wordBuf[j];j++)answer[used++]=wordBuf[j];
   for(j=3;j;j--)context[j]=context[j-1];
   context[0]=w;
  }
@@ -109,6 +120,7 @@ static void chat(void){
   if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
  }
+ encodePrompt();
  mode=has("YOU")||has("YOUR")?1:has("MY")||has("I")?2:0;
  alternate=0;*noun=0;
  while(j<len){
@@ -126,6 +138,7 @@ static void chat(void){
    }
   }
  }
+ c=refineCue(c);
  if(has("LOST MY JOB"))c=CHAT_JOBLESS;
  if(has("ABOUT ME")||has("OF ME"))c=CHAT_IDENTITY;
  if(has("JET")){c=CHAT_JET;mode=0;}
@@ -135,7 +148,7 @@ static void chat(void){
  /* Keep the referent during pronoun follow-ups even when they use another cue. */
  keeperReference=keeperNamed || (keeperReference && keeperPronoun);
  if(c==CHAT_KEEPER || (keeperReference && keeperFate) ||
-    (keeperReference && keeperPronoun && lastCue==CHAT_KEEPER && !c)){
+    (keeperReference && keeperPronoun && !c)){
   c=CHAT_KEEPER;
   mode=keeperFate?2:has("YOU")||has("HIM")?1:0;
  }

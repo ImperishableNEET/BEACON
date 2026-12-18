@@ -104,4 +104,49 @@ loopW:
  ldx acc+1
  rts
 .segment "MODEL"
-.incbin "iris.bin"
+modelStart:
+.incbin "iris.bin",0,$7ec0
+; Bank 1 padding. Called once during forced blank with 16-bit X.
+.a8
+.i16
+ ; Load the decoder extension from the gap following the pointer table.
+ .import __DECODER_SIZE__
+ ldx #0
+copyDecoder:
+ lda f:$f2b100,x
+ sta $1100,x
+ inx
+ cpx #__DECODER_SIZE__
+ bne copyDecoder
+ ldx #$3000
+ stx $2116
+ ldx #0
+rescueTiles:
+ lda f:$fff000,x
+ sta $2118
+ inx
+ lda f:$fff000,x
+ sta $2119
+ inx
+ cpx #2256
+ bne rescueTiles
+ lda #$30
+ sta $210a
+ lda #$32
+ sta $210c
+ stz $2113
+ stz $2113
+ stz $2114
+ stz $2114
+ lda #97
+ sta $2121
+ lda #$07
+ sta $2122
+ lda #$3d
+ sta $2122
+ lda #$d0
+ sta $2122
+ lda #$31
+ sta $2122
+ rtl
+.res $8000-(*-modelStart),0

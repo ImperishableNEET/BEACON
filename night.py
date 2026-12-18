@@ -103,10 +103,11 @@ for frame in range(64):
                 if light > threshold:
                     if depth > 0 and light > .42 and 32 <= px < 56:
                         foreground.add((px,py))
-                    core = light > .51 and edge < .48 and distance < 16 and 8 <= py < 16
+                    # Taper the amber center before the palette boundary.
+                    core = light > .53 and edge < .56 - distance * .025 and distance < 12 and 8 <= py < 16
                     # A slim cool center carries the light into the haze.
                     if px < 24 or px >= 64:
-                        core = light > .40 and edge < .28 and distance < 32
+                        core = light > .40 and edge < .21 and 20 < distance < 32
                     pixels[px,py] = max(pixels[px,py], 2 if core else 1)
 
     # A low-contrast blue rim sits behind the brighter lunar limb.
@@ -309,3 +310,22 @@ for state in range(8):
                 village.append(sum(((im.getpixel((left+i, y)) >> plane) & 1) << (7-i)
                                    for i in range(8)))
 Path('village.bin').write_bytes(village)
+
+# BG4 shines through the transparent sky on a successful dispatch.
+# Tile zero is blank because the map starts with an empty screen row.
+rescue = bytearray(2048)
+for column in range(6, 19):
+    tile = 128 + column - 6
+    offset = 2 * (3 * 32 + column)
+    rescue[offset:offset+2] = tile.to_bytes(2, 'little')
+    for row in range(8):
+        shades = []
+        for x in range(column * 8, column * 8 + 8):
+            distance = x - LANTERN_X
+            edge = abs(row - 2 - .047 * distance)
+            radius = .4 + .031 * distance
+            shades.append(0 if x < 51 or x > 147 or edge > radius else
+                          2 if edge < radius * .4 else 1)
+        for plane in (0, 1):
+            rescue.append(sum(((shade >> plane) & 1) << (7-i) for i, shade in enumerate(shades)))
+Path('rescue.bin').write_bytes(rescue)
