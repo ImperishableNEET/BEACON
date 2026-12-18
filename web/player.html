@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BEACON / Night Watch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#183342,#06111c 72%);color:#d6e6eb;font:16px/1.55 system-ui;min-height:100vh}
+main{width:min(1120px,96vw);margin:auto;padding:3vh 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header,footer{font:12px monospace;letter-spacing:.12em;color:#8eb5c3;padding:14px 0}
+header strong{color:#ffc880}section{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px;align-items:center}
+canvas{width:100%;aspect-ratio:8/7;display:block;image-rendering:pixelated;box-shadow:0 20px 60px #0006;border-radius:5px;background:#081621;touch-action:manipulation;cursor:pointer}
+aside{padding:8px}h1{font-size:30px;line-height:1.1;margin:0 0 12px}p{font-size:15px;color:#afc6cf;margin:0 0 18px}
+button{font:600 14px system-ui;background:#163447;border:1px solid #395c70;color:#dcf2f4;padding:11px 9px;border-radius:6px;cursor:pointer;flex:1}
+button:hover,button:focus-visible{background:#285168;outline:1px solid #92cde1}
+.row{margin:8px 0}#send{background:#ffd08a;color:#102333;flex:2}#send:hover{background:#ffe0aa}
+label{display:block;margin:24px 0 8px;font:12px monospace;letter-spacing:.1em;color:#86cbbb}
+#samples{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#samples button{text-align:left;font-weight:400}
+#status{color:#84e0cd}details{font-size:12px;color:#8eb5c3}pre{white-space:pre-wrap}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:14px}aside{padding:0}main{max-width:650px;padding:0 0 20px}h1{font-size:23px}header{font-size:10px}}
+header{border-bottom:1px solid #2c4857;margin-bottom:18px}
+#status:before{content:"";display:inline-block;background:currentColor;box-shadow:0 0 12px #76ffda99;width:7px;height:7px;border-radius:50%;margin-right:10px}
+body{background:radial-gradient(ellipse at 30% 0%,#13364b 0%,#091c30 47%,#060e1b 85%)}
+canvas{outline:1px solid #345068;box-shadow:0 18px 54px #02091488}
+aside{padding:0 4px}
+h1{font:normal 38px Georgia,serif;color:#ffe3b9}
+button{transition:background .14s,transform .1s}
+button:active{transform:translateY(2px)}
+#samples button:nth-child(-n+2){border-color:#417971;color:#91e7d3}
+label{display:flex;align-items:center;gap:10px}
+label:after{content:"";height:1px;background:#294653;flex:1}
+@media(min-width:801px){main{width:min(1120px,95vw,calc(110vh + 185px));padding:1vh 0}section{grid-template-columns:minmax(0,1fr) 310px}}
+@media(min-width:801px) and (max-height:820px){header{margin-bottom:9px}p{font-size:14px;margin-bottom:10px}label{margin-top:15px}button{padding:8px}h1{font-size:31px}footer{padding:9px 0}}
+#deck{background:#050f21;border:1px solid #345068;border-radius:9px;overflow:hidden;min-width:0}
+#display{aspect-ratio:256/124;overflow:hidden}
+canvas{cursor:default;outline:none}
+#editor{padding:12px 3% 16px;background:linear-gradient(#0b1c30,#09182a)}
+#compose{display:flex;gap:8px;margin-bottom:13px}
+#field{display:flex;align-items:center;background:#061222;border:1px solid #345068;border-radius:6px;flex:1;min-width:0;padding:0 10px}
+#field:focus-within{border-color:#64d9c3}
+#message{width:100%;min-width:0;color:#96fce2;background:none;border:none;outline:none;font:clamp(13px,1.4vw,19px) monospace;height:46px}
+#message::placeholder{color:#8aa6b6}
+#count{color:#98afbe;font:12px monospace}
+#send{flex:none;min-width:76px}
+#keyboard{display:grid;gap:6px}
+.keys{display:flex;gap:5px;justify-content:center}
+.keys button{min-width:0;flex:0 1 9.35%;padding:0;height:clamp(32px,5vh,46px);font:600 16px monospace;color:#d6f3ff;background:#163047;border:1px solid #2d5068;box-shadow:0 2px #04101b;touch-action:manipulation}
+.keys button:hover,.keys button:focus-visible{background:#346078}
+.keys .wide{flex:1;font:600 13px system-ui;color:#96e3d4}
+.keys .space{flex:2}.keys:last-child button:not(.wide){flex-basis:7}
+#samples button{min-height:38px}
+@media(max-width:550px){#compose{flex-wrap:wrap}#field{flex-basis:100%}#message{font-size:16px}#send{width:100%}.keys{gap:3px}.keys button{height:40px}.keys .wide{font-size:11px}#editor{padding:8px}}
+.brand{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
+.brand span{color:#adcad6;font:13px system-ui;letter-spacing:.025em}
+#status{white-space:nowrap}
+@media(max-width:600px){.brand{flex-direction:column;gap:3px}.brand span{font-size:12px}header{letter-spacing:.04em}}
+.brand a{color:inherit;text-underline-offset:3px}.brand a:hover{color:#ffd08a}
+</style>
+<main>
+<header><div class="brand"><strong>BEACON &nbsp; / &nbsp; NIGHT WATCH</strong><span>by <a href="https://github.com/ImperishableNEET/BEACON" target="_blank" rel="noopener noreferrer">ImperishableNEET</a></span></div><span id="status" role="status">TUNING...</span></header>
+<section>
+<div id="deck"><div id="display"><canvas width="256" height="224" aria-label="BEACON game display"></canvas></div>
+<div id="editor">
+<div id="compose"><div id="field"><input id="message" aria-label="Message to IRIS" placeholder="Message IRIS..." autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><span id="count">0/28</span></div><button id="send">Send</button></div>
+<div id="keyboard" aria-label="On-screen keyboard"></div>
+</div></div>
+<aside>
+<h1>Night watch</h1>
+<p>Type, paste or tap a key. Enter sends your message. Escape clears it. Use ↑ and ↓ to revisit messages.</p>
+<label>PRESETS</label>
+<div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div>
+<label>QUICK MESSAGES</label><div id="samples"></div>
+<label>RADIO GUIDE</label>
+<p>Send FREE CHAT for neural replies. Send NIGHT WATCH to resume the rescue. Use DEFINE in Night Watch for dictionary entries.</p>
+</aside></section>
+<footer>SNES &nbsp; / &nbsp; 4 MiB SA-1 <div class="row"><button id="sound" aria-pressed="true">Sound on</button><button id="reset" style="flex:none">Reset console</button></div></footer>
+<details><summary>Snes9x credits and license</summary><pre>@@LICENSE@@</pre></details><details><summary>WordNet 3.0 license</summary><pre>@@WORDNET@@</pre></details></main>
+<script>
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function getSnesVendorBytes(){return decode('@@WASM@@')}
+const rom=decode('@@ROM@@');
+</script>
+<script>@@CORE@@</script>
+<script>@@BASE@@</script>
+<script>
+const screenNode=document.querySelector('canvas'),ctx=screenNode.getContext('2d');
+const statusNode=document.querySelector('#status');
+const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,0123456789+-*/=()[]!@#$%&:;<>\"_ {}|~^\\`0123456789+-*/=()[]!?.,  ";
+let pageIndex=0;
+let cart,queue=[],delay=0;
+function pad(mask){
+ if(queue.length<256){
+  queue.push(mask);
+  if(mask===3072)pageIndex=(pageIndex+1)%3;
+  else if((mask&1028)===1028)pageIndex=mask&16?1:mask&32?2:0;
+ }
+}
+function typeChar(ch){
+ const i=letters.indexOf(ch.toUpperCase());
+ if(i>=0)pad(1028|(i>=64?32:i>=32?16:0)|(i&3)|((i&12)<<6)|((i&16)<<7));
+}
+const input=document.querySelector('#message'),count=document.querySelector('#count');
+const presets=@@PRESETS@@;
+let preset=-1,draft='',symbol=false,historyPos=0,saved='',sent=[],pending=0,base='';
+function focusInput(){input.focus({preventScroll:true})}
+function edit(value,caret=value.length){
+ if(value.length>28){input.value=draft;input.setSelectionRange(Math.min(28,caret-1),Math.min(28,caret-1));count.textContent='Full';return;}
+ const clean=t=>t.replace(/[\r\n\t]/g,' ').replace(/[^ -~]/g,'').toUpperCase().slice(0,28);
+ const pos=clean(value.slice(0,caret)).length;
+ draft=clean(value);input.value=draft;input.setSelectionRange(pos,pos);
+ count.textContent=draft.length+'/28';
+ count.style.color=draft.length===28?'#ffd08a':'';
+ // Preserve already committed transmissions. Replace only unsent draft edits.
+ queue.splice(queue.length-pending,pending);
+ const before=queue.length;
+ let i=0;while(i<base.length && base[i]===draft[i])i++;
+ if(i<base.length){
+  if(!i)pad(4);
+  else for(let k=i;k<base.length;k++)pad(1);
+ }
+ for(const c of draft.slice(i))typeChar(c);
+ pending=queue.length-before;
+}
+function insert(ch){
+ let a=input.selectionStart,b=input.selectionEnd;
+ if(!ch && a===b)a=Math.max(0,a-1);
+ if(ch && a===b && draft.length===28)return;
+ edit(draft.slice(0,a)+ch+draft.slice(b),a+ch.length);
+ focusInput();
+}
+function transmit(){
+ if(!cart||queue.length>120)return;
+ if(draft && sent.at(-1)!==draft)sent.push(draft);
+ historyPos=sent.length;saved='';
+ pad(8);pending=0;base='';edit('');focusInput();
+}
+function cycle(d){
+ preset=preset<0?(d>0?0:presets.length-1):(preset+d+presets.length)%presets.length;
+ edit(presets[preset]);focusInput();
+}
+input.oninput=()=>edit(input.value,input.selectionStart);
+input.onpaste=e=>{
+ const v=e.clipboardData.getData('text/plain');
+ if(/[^ -~\n\r\t]/.test(v)){
+  e.preventDefault();count.textContent='ASCII only';count.style.color='#ffd08a';return;
+ }
+ if(v.replace(/[^ -~\n\r\t]/g,'').length+draft.length-input.selectionEnd+input.selectionStart>28){
+  e.preventDefault();count.textContent='Too long';count.style.color='#ffd08a';
+ }
+};
+document.querySelector('#send').onclick=transmit;
+document.querySelector('#prev').onclick=()=>cycle(-1);
+document.querySelector('#next').onclick=()=>cycle(1);
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.target.matches('button,summary') && ['Enter',' '].includes(e.key))return;
+ if(e.key==='Enter'){if(!e.repeat)transmit()}
+ else if(e.key==='Escape'){edit('');focusInput()}
+ else if(e.key==='PageUp'||e.key==='PageDown')cycle(e.key==='PageUp'?-1:1);
+ else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  if(historyPos===sent.length)saved=draft;
+  historyPos=Math.max(0,Math.min(sent.length,historyPos+(e.key==='ArrowUp'?-1:1)));
+  edit(sent[historyPos]??saved);focusInput();
+ }else if(e.target!==input && e.key.length===1)insert(e.key);
+ else return;
+ e.preventDefault();
+});
+function button(parent,title,action,cls=''){
+ const b=document.createElement('button');b.textContent=title;b.className=cls;
+ b.onmousedown=e=>e.preventDefault();b.onclick=action;parent.append(b);
+}
+function keyboard(){
+ const kb=document.querySelector('#keyboard');kb.replaceChildren();
+ function row(){const r=document.createElement('div');r.className='keys';kb.append(r);return r}
+ const rows=symbol?['1234567890','!@#$%^&*()','-_=+[]{}<>','/\\|:;~`"\'']:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'];
+ for(const chars of rows){const r=row();for(const c of chars)button(r,c,()=>insert(c))}
+ const r=row();
+ button(r,symbol?'ABC':'123',()=>{symbol=!symbol;keyboard();focusInput()},'wide');
+ for(const c of ",.'?")button(r,c,()=>insert(c));
+ button(r,'Space',()=>insert(' '),'wide space');
+ button(r,'Delete',()=>insert(''),'wide');
+ button(r,'Clear',()=>{edit('');focusInput()},'wide');
+}
+keyboard();
+for(const msg of ['Free chat','Night watch','Talk about space','More','See and hear','Show fleet','Poem about rain','Again'])
+ button(document.querySelector('#samples'),msg,()=>{edit(msg);focusInput()});
+document.querySelector('#reset').onclick=()=>{if(cart){queue=[];pending=0;base='';preset=-1;historyPos=0;sent=[];edit('');cart.reset();delay=30;focusInput()}};
+// The only audio source is the cartridge's interleaved Snes9x PCM stream.
+const sound=document.querySelector('#sound');
+let audioCtx,gain,nextTime=0,soundOn=true;
+function unlockAudio(){
+ if(!soundOn || !window.AudioContext)return;
+ try{
+  if(!audioCtx){
+   audioCtx=new AudioContext({latencyHint:'interactive'});
+   gain=audioCtx.createGain();gain.gain.value=.68;gain.connect(audioCtx.destination);
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+ }catch{sound.textContent='Audio unavailable';sound.disabled=true;soundOn=false;}
+}
+for(const event of ['pointerdown','keydown'])addEventListener(event,unlockAudio,{capture:true});
+sound.onclick=()=>{
+ soundOn=!soundOn;
+ sound.textContent=soundOn?'Sound on':'Sound off';
+ sound.setAttribute('aria-pressed',String(soundOn));
+ if(soundOn)unlockAudio();
+ if(gain)gain.gain.setTargetAtTime(soundOn ? .68 : 0,audioCtx.currentTime,.008);
+ focusInput();
+};
+function playSamples(){
+ if(!soundOn||!audioCtx||audioCtx.state!=='running')return;
+ const pcm=cart.audio(),n=pcm.length>>1;
+ if(!n)return;
+ const now=audioCtx.currentTime;
+ if(nextTime>now+.18)return;
+ if(nextTime<now+.004)nextTime=now+.038;
+ const buffer=audioCtx.createBuffer(2,n,cart.sampleRate);
+ for(let i=0;i<2;i++){
+  const channel=buffer.getChannelData(i);
+  for(let k=0;k<n;k++)channel[k]=pcm[2*k+i]/32768;
+ }
+ const source=audioCtx.createBufferSource();
+ source.buffer=buffer;source.connect(gain);source.start(nextTime);nextTime+=buffer.duration;
+}
+let last=0,lag=0;
+function draw(now){
+ lag+=Math.min(80,now-last);last=now;
+ while(lag>=1000/cart.fps){
+  let mask=0;
+  if(delay){
+   delay--;
+   // Wait for the visible input line to clear before sending queued controls.
+   if(delay>30 && delay<294){
+    const {pixels,width}=cart.video();
+    if(width===256){
+     let empty=true;
+     for(let y=127;y<135 && empty;y++)for(let x=24;x<240;x++)
+      if(pixels[(y*width+x)*4+1]>100){empty=false;break}
+     if(empty && pixels[(133*width+17)*4+1]>100)delay=2;
+    }
+   }
+  }
+  else if(queue.length){if(queue.length===pending){
+    pending--;
+    const m=queue[0];
+    if(m===4)base='';
+    else if(m===1)base=base.slice(0,-1);
+    else base+=letters[(m&16?32:m&32?64:0)+(m&3)+((m>>6)&12)+((m>>7)&16)];
+   }
+   mask=queue.shift();delay=mask===8?300:2;}
+  cart.tick([mask]);playSamples();lag-=1000/cart.fps;
+ }
+ const {pixels,width,height}=cart.video();
+ if(width && height){
+  if(screenNode.width!==width||screenNode.height!==height){screenNode.width=width;screenNode.height=height}
+  ctx.putImageData(new ImageData(pixels,width,height),0,0);
+ }
+ statusNode.textContent=delay>30?'IRIS IS THINKING':queue.length>pending?'TRANSMITTING':'ON AIR';
+ requestAnimationFrame(draw);
+}
+SnesBase.load(rom).then(c=>{cart=c;delay=30;requestAnimationFrame(draw)}).catch(e=>statusNode.textContent=e.message);
+</script></html>

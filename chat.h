@@ -1,0 +1,110 @@
+#include "chat_ids.h"
+typedef unsigned short token;
+token context[4],cue;
+#ifdef __CC65__
+extern void makeHidden(void);
+extern unsigned __fastcall__ logit(unsigned t);
+#else
+static u8 hvec[128];
+static void makeHidden(void){
+ int i,j,z;
+ for(i=0;i<128;i++){
+  z=world[(cue>=256?124:95)*32768+128*(cue&255)+i]-124;
+  for(j=0;j<4;j++)z+=world[(35+12*j)*32768+128*context[j]+i];
+  hvec[i]=z<0?0:z>30?15:z/2;
+ }
+}
+static unsigned logit(unsigned t){
+ unsigned i,s=0;
+ for(i=0;i<128;i++)s+=hvec[i]*world[83*32768+128*t+i];
+ return s;
+}
+#endif
+static u8 alternate,freeChat,lastCue,chatting,mode;
+static char noun[29],wordBuf[29];
+static token firstWord;
+static u8 keyword(char *s){
+ unsigned a=0;u8 j;
+ bank=255;
+ for(j=0;s[j];j++)a=(a*31+s[j])&1023;
+ while(farRead(a*24)){
+  for(j=0;s[j]&&s[j]==farRead(a*24+j);j++);
+  if(!s[j]&&!farRead(a*24+j))return farRead(a*24+23);
+  a=(a+1)&1023;
+ }
+ return 0;
+}
+static unsigned pairAt(unsigned a){return farRead(a)+256u*farRead(a+1);}
+static void generate(u8 c){
+ unsigned a,v,best,w,t;
+ u8 j,n,k,used=0,extended=0;
+ cue=c-1+(mode==2?0x1d00:mode?128:0);lastCue=c;chatting=1;
+ if(!rng)rng=12341;
+ for(j=0;j<4;j++)context[j]=1;
+ for(k=0;k<28;k++){
+  makeHidden();bank=229+(context[0]>>7);
+  a=(context[0]&127)*256u;
+  n=farRead(a++);best=0;w=0;
+  while(n--){
+   t=pairAt(a);a+=2;
+   v=logit(t)+(unsigned)dice()/3;
+   if(!k && t==firstWord && v>60)v-=60;
+   if(t==2 && !*noun)continue;
+   if(k>2 && t==context[1] && context[0]==context[2])continue;
+   if(v>best){best=v;w=t;}
+  }
+  if(!w){
+   if(!extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
+    extended=1;
+    cue=0x1d00+(alternate?alternate:c)-1;
+    for(j=0;j<4;j++)context[j]=1;
+    continue;
+   }
+   break;
+  }
+  if(!k)firstWord=w;
+  if(w==2)strcpy(wordBuf,noun);
+  else{bank=226+(w>>10);address=(w&1023)*24;extract(wordBuf,23);}
+  if(used+strlen(wordBuf)>106)break;
+  if(used && w!=3 && w!=4 && w!=5)answer[used++]=' ';
+  for(j=0;wordBuf[j];j++)answer[used++]=wordBuf[j];
+  for(j=3;j;j--)context[j]=context[j-1];
+  context[0]=w;
+ }
+ if(used && answer[used-1]!='.' && answer[used-1]!='?'){
+  for(j=used;j>0;j--)if(answer[j-1]=='.'||answer[j-1]=='?'){used=j;break;}
+ }
+ if(used && answer[used-1]!='.' && answer[used-1]!='?')answer[used++]='.';
+ answer[used]=0;
+ say(used?answer:"TELL ME MORE.");
+}
+static void chat(void){
+ u8 j=0,k,c=0,r,longest=0;
+ if(chatting && (has("MORE")||has("AGAIN")||has("GO ON"))){
+  if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
+ }
+ mode=has("YOU")||has("YOUR")?1:has("MY")||has("I")?2:0;
+ alternate=0;*noun=0;
+ while(j<len){
+  k=0;while(j<len && !letter(line[j]))++j;
+  while(j<len && letter(line[j]))wordBuf[k++]=line[j++];
+  wordBuf[k]=0;
+  if(k){
+   r=keyword(wordBuf);
+   if(r && !same(wordBuf,"THINK") && !same(wordBuf,"FAVORITE") && !same(wordBuf,"FAVOURITE")){
+    if(c && r!=c && !same(wordBuf,"LOVE") && !same(wordBuf,"YOU"))alternate=c;
+    c=r;
+   }
+   if(k>=longest && !same(wordBuf,"TALK") && !same(wordBuf,"GENERATE") && !same(wordBuf,"ABOUT")&&!same(wordBuf,"THINK")&&!same(wordBuf,"WHAT")){
+    longest=k;strcpy(noun,wordBuf);
+   }
+  }
+ }
+ if(has("LOST MY JOB"))c=CHAT_JOBLESS;
+ if(has("ABOUT ME")||has("OF ME"))c=CHAT_IDENTITY;
+ if(has("JET")){c=CHAT_JET;mode=0;}
+ if(!*noun)strcpy(noun,"THAT");
+ if(!c && chatting && (has("THAT")||has("IT")||has("THEM")))c=lastCue;
+ if(!c){mode=0;c=has("THINK")?CHAT_OPINION:has("WHAT")||has("HOW")?CHAT_QUESTION:CHAT_UNKNOWN;}
+ generate(c);
+}

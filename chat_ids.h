@@ -1,0 +1,7 @@
+#define CHAT_UNKNOWN 60
+#define CHAT_QUESTION 61
+#define CHAT_OPINION 62
+#define CHAT_MORE 63
+#define CHAT_JOBLESS 65
+#define CHAT_IDENTITY 91
+#define CHAT_JET 64

@@ -1,0 +1,193 @@
+import ctypes as c,sys
+from PIL import Image
+l=c.CDLL(sys.argv[1])
+P,U,I,B=c.c_void_p,c.c_uint,c.c_int,c.c_bool
+callbacks=[]
+def cb(name,fn,r,*args):
+ f=c.CFUNCTYPE(r,*args)(fn);callbacks.append(f);getattr(l,'retro_set_'+name)(f)
+def env(cmd,p):
+ if cmd==10:return True
+ return False
+def video(p,w,h,pitch):
+ global img
+ if p:img=(w,h,pitch,c.string_at(p,h*pitch))
+button=-1
+cb('environment',env,B,U,P)
+cb('video_refresh',video,None,P,U,U,c.c_size_t)
+cb('input_poll',lambda:None,None)
+cb('input_state',lambda p,d,i,b:int(p==0 and (b in button if isinstance(button,tuple) else b==button)),c.c_short,U,U,U,U)
+cb('audio_sample',lambda a,b:None,None,c.c_short,c.c_short)
+cb('audio_sample_batch',lambda a,b:b,c.c_size_t,P,c.c_size_t)
+l.retro_init()
+class Game(c.Structure):_fields_=[('path',c.c_char_p),('data',c.c_char_p),('size',c.c_size_t),('meta',P)]
+rom=open('Beacon.sfc','rb').read()
+assert l.retro_load_game(c.byref(Game(b'Beacon.sfc',rom,len(rom),None)))
+l.retro_get_memory_data.restype=P
+def run(n):
+ for i in range(n):l.retro_run()
+def press(k):
+ global button
+ button=k;run(1);button=-1;run(2 if k!=3 else 12)
+def show():
+ mem=c.string_at(l.retro_get_memory_data(2)+1024,896)
+ return mem
+def shot():
+ w,h,pitch,b=img
+ print(w,h,pitch)
+ Image.frombytes('RGB',(w,h),b,'raw','BGRX',pitch).save('screen.png')
+pos=0
+def ask(s,expected):
+ global pos
+ for ch in s:
+  if ch==' ':press(9);continue
+  dest="ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,".index(ch)
+  while pos//8!=dest//8:press(5);pos=(pos+8)%32
+  while pos%8!=dest%8:
+   step=1 if (dest-pos)%8<=4 else -1
+   press(7 if step==1 else 6);pos=(pos&24)|((pos+step)%8)
+  press(8)
+ assert s.encode() in show()[512:544],show()[512:544]
+ global button
+ button=3;run(1);button=-1
+ for f in range(2,301):
+  run(1)
+  if show()[514]==95:break
+ else:raise AssertionError(s)
+ run(2)
+ print('frames',f,repr(s))
+ print(show()[256:448])
+ assert expected.encode() in show()[256:448]
+run(30)
+if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen"):
+ ask("FREE CHAT","OPEN CHANNEL")
+ for q in open("unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():
+  ask(q,"")
+  print("CHAT"," ".join(show()[256:448].decode().split()))
+ ask("NIGHT WATCH","BACK ON WATCH")
+ sys.exit()
+if len(sys.argv)>2 and sys.argv[2]=="world":
+ ask("WHAT IS GRAVITY","MOON")
+ ask("MORE","RELATIVITY")
+ ask("TEACH MIRA IS MY CAT","MY CAT")
+ ask("WHO IS MIRA","MY CAT")
+ ask("DEFINE VOLCANO","VOLCANO")
+ ask("TELL ME ABOUT SPACE","STARS")
+ ask("BACK","VOLCANO")
+ ask("DEFINE ZZXQ","KNOW ENOUGH")
+ ask("I WANT TO FLY","WHAT WOULD")
+ ask("BECAUSE I LOVE BIRDS","ENOUGH")
+ ask("WHAT IS MY GOAL","BIRDS")
+ press(8)
+ press((10,11))
+ press(8)
+ press((10,11))
+ press(8)
+ tables=["ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,","0123456789+-*/=()[]!@#$%&:;<>\"_ ","{}|~^"+chr(92)+chr(96)+"0123456789+-*/=()[]!?.,  "]
+ assert show()[514:517]==bytes(ord(t[pos]) for t in tables),show()[514:517]
+ sys.exit()
+if len(sys.argv)>2 and sys.argv[2]=="model":
+ for title in ["HOPE","RAIN","DREAM","NIGHT","FRIEND","LONELY","ANOTHER"]:
+  ask("POEM ABOUT "+title if title!="ANOTHER" else title,".")
+  print("TEXT"," ".join(show()[256:448].decode().split()))
+ sys.exit()
+if len(sys.argv)>2:
+ run(int(sys.argv[2]))
+ ask('NOT SOUND BUT LIGHT','LAMP')
+ status=show()[448:480]
+ assert b'----' in status and b'SCANNING' in status
+ ask('WHO IS LEFT','STILL POSSIBLE')
+ assert (b'TERN' in show()[256:448])==(b'BLUE' in status)
+ ask('HEAR','HEARD')
+ status=show()[448:480]
+ target=int(b'BLUE' in status)+2*int(b'HORN' in status)
+ print("CASE",target)
+ for i,boat in enumerate(['FINCH','TERN','GULL','SWAN']):
+  ask('IS IT '+boat,boat)
+  ask('WHY',['BOTH MATCH','LAMP RULES','SOUND RULES','BOTH SIGNALS'][target^i])
+ ask('RESCUE TERN?','TO COMMIT')
+ ask('A '*13+'AA','')
+ ask('S '*13+'SS','')
+ ask('T '*13+'TT','')
+ ask('W '*13+'WW','')
+ for ch in ("BCDEFGHIJKLMNOPQRUVXYZ" if sys.argv[2]=="0" else ""):ask((ch+" ")*13+ch*2,"")
+ ask('WHAT DID YOU SEE AND HEAR???','AND HEARD')
+ ask('RESCUE '+['FINCH','TERN','GULL','SWAN'][target],'ALL SAFE')
+ sys.exit()
+run(30);shot()
+assert b'CAN YOU READ' in show()
+for win in (True,False):
+ for j in range(5):
+  press(11);press(3)
+ m=show()
+ assert b'HARBOR LOG' in m and b'READY' in m,m
+ target=int(b'BLUE' in m[448:480])+2*int(b'HORN' in m[448:480])
+ for j in range(3+(target^int(not win))):press(11)
+ press(3)
+ print(show()[256:448])
+ assert (b'ALL SAFE' if win else b'EMPTY WATER') in show()
+ press(11);press(3)
+ assert b'NEW WATCH' in show()
+ask('CALL ME JO','COPY THAT, JO')
+ask('WHO AM I','JO')
+ask('I LIKE RAIN','RAIN')
+ask('DREAM','RAIN')
+ask('WHO ARE YOU','IRIS')
+ask('WHY','MISS THEM')
+ask('WHAT DID YOU SEE AND HEAR','AND HEARD')
+ask('IS IT TERN','TERN')
+ask('WHY','TERN')
+ask("DON'T RESCUE TERN",'HOLDING')
+assert b'READY' in show()
+ask('SWAN OR FINCH','FINCH')
+ask('THE OTHER','FINCH')
+ask('WHO IS LEFT','STILL POSSIBLE')
+actual=show()[448:480]
+ask('WHAT IF BLUE','SWAN')
+ask('AND NOT HORN','TERN')
+assert b'SWAN' not in show()[256:448]
+ask('AND RED','NO BOAT')
+ask('ACTUAL SOS','STILL POSSIBLE')
+assert actual==show()[448:480]
+ask('WAS IT NOT RED','RECORDING' if b'BLUE' in actual else "DOESN'T FIT")
+ask('I LIKE THE SEA','THE SEA')
+ask('BECAUSE IT IS VAST','REMEMBER WHY')
+ask('REMEMBER','IT IS VAST')
+ask("I DON'T LIKE THE SEA",'DISLIKE')
+ask('REMEMBER','DISLIKE')
+assert b'VAST' not in show()[256:448]
+ask('FORGET ME','CLEARED')
+ask('WHO AM I','NEVER')
+ask('ARE YOU AFRAID','STAY')
+ask('YES','THANK YOU')
+ask('LIGTH','DID YOU MEAN LIGHT')
+ask('YES','LAMP')
+ask('TERMM','') # two edits, no automatic action
+ask('TERN OR GULL','TERN')
+ask('SECOND','GULL')
+ask('WHY','GULL')
+ask('FIRST','TERN')
+ask('KEEPER','RETIRED')
+ask('WHY','SUNDAY')
+ask('RESCUE TERNN','NO ORDER SENT')
+assert b'READY' in show()
+ask('MUSIC','SANG')
+ask('MORE','WALTZ')
+ask('GO ON','FOGHORN')
+ask('STORM','FOG')
+ask('BACK','SANG')
+ask('WHAT IF FINCH','EXPECT RED')
+previous=show()[256:448]
+ask('ITS SOUND','BELL')
+ask('REPEAT','BELL')
+ask('OLDER','EXPECT RED')
+assert previous==show()[256:448]
+ask('HISTORY','WHAT IF FINCH')
+ask('FORGET ME','CLEARED')
+ask('HISTORY','NO MESSAGES')
+ask('CHAT','HISTORY')
+for j in range(12):press(11)
+assert b"HELP" in show()[512:544]
+press(11)
+assert b"IS IT TERN" in show()[512:544]
+press(3)
+assert b"TERN" in show()[256:448]
