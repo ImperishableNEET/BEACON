@@ -1,0 +1,41 @@
+BEACON - Night Watch licensing and provenance
+
+The MIT license applies to BEACON's original work by ImperishableNEET.
+Third-party materials retain the terms identified below.
+
+Cartridge and browser downloads
+
+- The indexed WordNet 3.0 data is from Princeton University. BEACON
+  shortens and indexes definitions for the cartridge. The WordNet notice
+  is also embedded in the ROM.
+- OpenAssistant OASST1 is used to train and evaluate the released model.
+  The original dataset is published under Apache 2.0. BEACON selects
+  English turns, normalizes text and splits by conversation tree.
+  unseen.txt and the corresponding questions in TESTS.md contain a
+  selected, uppercased set of prompts from the held-out trees. The raw
+  dataset is distributed by OpenAssistant.
+  https://huggingface.co/datasets/OpenAssistant/oasst1
+- Several glyph tiles are derived from DejaVu Sans Mono Bold version
+  2.37. BEACON rasterizes them into the SNES tile format.
+  https://github.com/dejavu-fonts/dejavu-fonts/tree/version_2_37
+- The ROM links routines from the cc65 runtime library, none.lib.
+  https://github.com/cc65/cc65/tree/V2.19
+- The CC0 1.0 audio sources are AM radio noise by LukaCafuka, Ship Bell
+  Single Ring by Sojan, and Foghorn up close by richwise. BEACON trims,
+  normalizes, fades and encodes the samples as BRR.
+  https://freesound.org/people/LukaCafuka/sounds/759967/
+  https://freesound.org/people/Sojan/sounds/353233/
+  https://freesound.org/people/richwise/sounds/806021/
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+Browser download
+
+- Snes9x is bundled in the WebAssembly emulator. Its license includes
+  personal and noncommercial terms. Those terms apply to the bundled
+  emulator.
+- The wasm-gaming adapter is from snes9x-wasm v0.3.1. The publisher
+  declares MIT in its package manifest at the bundled source commit.
+  This declaration covers the adapter's original work, and the Snes9x
+  core retains the terms of its own license.
+  https://github.com/wasm-gaming/snes9x-wasm/blob/3ceceaa1d8dde676d8ab02179ee56489341672f1/package.json
+  https://github.com/wasm-gaming/snes9x-wasm/releases/tag/v0.3.1

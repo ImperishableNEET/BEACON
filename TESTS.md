@@ -10,6 +10,8 @@ Of 5,179 held-out candidates, 1,059 distinct in-vocabulary sentences remained af
 
 ## Unseen controller prompts
 
+The prompts below are selected and uppercased from held-out trees in [OpenAssistant OASST1](https://huggingface.co/datasets/OpenAssistant/oasst1), released under Apache 2.0. The [dataset license](OASST-LICENSE) accompanies this repository.
+
 These are the first ten distinct held-out prompts fitting the short letter, space and question mark test pattern and absent from the external training prompts. The stock test driver typed them in sequence through controller 1 in bsnes. The answers show frequent topic misses and repetition.
 **WHY DOES EARTH HAVE A MOON?** (57 frames)
 
@@ -130,3 +132,7 @@ Across the same twelve bsnes Free Chat prompts, replies matched v1.0.1 exactly. 
 Run python3 batch_test.py "$core" with the normal ROM build dependencies installed. It compiles a temporary probe, checks 496 individual scores and candidate order across 12 batches including empty and maximum-size lists, and forces a stopped worker to exercise the timeout. Run python3 test.py "$core" topics for explicit topic changes and bare follow-ups. The single-ROM bsnes test harness flushes its output and exits after all assertions pass to avoid a process shutdown crash observed after the final reply.
 
 Offline Firefox tested a burst of four transmissions, a fifth draft retained at capacity, and recovery after an acknowledgement delayed beyond the old fixed deadline. It also tested literal slashes in messages and history, complete calculator input, normal text editing and the switch between Night Watch and Free Chat.
+
+## Standalone license notices
+
+The ROM includes the original-work MIT text in a previously unused bank region. A byte comparison against v1.0.2 confirmed that the only ROM changes are the notice bytes and cartridge checksum. Offline Firefox opened the full notices and transmitted a command. The bsnes topic tests and the 496-score SA-1 comparison with timeout recovery also passed.

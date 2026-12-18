@@ -63,7 +63,7 @@ def main():
     with TemporaryDirectory() as temp:
         temp = Path(temp)
         names = ("game.c boot.s infer.s chat.s build.sh rom.cfg audio.py "
-                 "iris.bin world.bin chat.bin tiles.bin sea.attr sea.pal sea.bin replies.txt")
+                 "iris.bin world.bin chat.bin tiles.bin sea.attr sea.pal sea.bin replies.txt notices.py LICENSE")
         for name in names.split():
             shutil.copyfile(ROOT/name,temp/name)
         for path in ROOT.glob("*.h"):

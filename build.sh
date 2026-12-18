@@ -10,6 +10,7 @@ ld65 -C rom.cfg boot.o game.o infer.o chat.o none.lib -o Beacon.sfc -m map.txt
 python3 - <<'PY'
 import re, struct
 from pathlib import Path
+from notices import cartridge_notice
 # Keep the linker report independent of the tool installation path.
 report=Path("map.txt")
 report.write_text("\n".join(
@@ -43,6 +44,11 @@ dialogue=b''.join(line.ljust(128,b'\0') for line in replies)
 offset=99*32768+0x6000
 assert len(dialogue)<=0x2000 and not any(b[offset:offset+len(dialogue)])
 b[offset:offset+len(dialogue)]=dialogue
+# Embed the project's MIT text in spare vocabulary space.
+offset=100*32768+0x6000
+notice=cartridge_notice()
+assert len(notice)<=0x2000 and not any(b[offset:offset+len(notice)])
+b[offset:offset+len(notice)]=notice
 s=sum(b)&65535
 b[32732:32736]=struct.pack('<HH',65535-s,s)
 open(p,'wb').write(b)

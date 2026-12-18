@@ -8,3 +8,5 @@ The two binary distribution files come from [snes9x-wasm v0.3.1](https://github.
 | snes9x.wasm | 9049ee5654840616b80ccd2b36ce230098acff511b7e706177c694de754ed4d9 |
 
 The accompanying LICENSE applies to the Snes9x core and limits use to personal, noncommercial purposes. Its notices also appear in every generated HTML build.
+
+The wasm-gaming adapter's package metadata at the pinned source commit declares MIT. See [the captured package manifest](../../notices/snes9x-wasm-package.json) and [the release notices](../../Beacon-NOTICES.txt). The Snes9x terms continue to apply to the emulator core.

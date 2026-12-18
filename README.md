@@ -138,4 +138,4 @@ night.py draws the 16-frame coastal panorama using Pillow. The normal build embe
 
 ## License
 
-The original work by ImperishableNEET in this repository is available under the [MIT License](LICENSE). Third-party components and data retain their own licenses. See the notices for [Snes9x](web/vendor/LICENSE), [WordNet](WORDNET-LICENSE.txt) and [OpenAssistant](OASST-LICENSE). The bundled Snes9x browser player is for personal, noncommercial use.
+The original work by ImperishableNEET in this repository is available under the [MIT License](LICENSE). Third-party components and data retain their own licenses. See the notices for [Snes9x](web/vendor/LICENSE), [WordNet](WORDNET-LICENSE.txt) and [OpenAssistant](OASST-LICENSE). The bundled Snes9x browser player is for personal, noncommercial use. See [Beacon-NOTICES.txt](Beacon-NOTICES.txt) for the full release notices and [the provenance notes](notices/PROVENANCE.txt) for component sources. The publisher declares MIT for the wasm-gaming adapter in its v0.3.1 package manifest.
