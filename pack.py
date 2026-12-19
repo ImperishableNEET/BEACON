@@ -33,6 +33,12 @@ for row in P('talk.txt').read_text().splitlines():
  keys,a,b=row.upper().split('|')
  for key in keys.split(','):
   entries[key]=(a,chr(1)+b);priority[key]=99999
+# Words from IRIS's own world rank too low in WordNet to survive packing.
+entries['IRIS']=("I'M IRIS, THE LIGHTHOUSE COMPUTER. THE KEEPER LEFT ME HIS RADIO AND HIS BAD HABITS.",
+ chr(1)+'AN IRIS IS ALSO THE PART OF AN EYE THAT DECIDES HOW MUCH LIGHT GETS IN.')
+entries['HULL']=('THE MAIN BODY OF A BOAT OR SHIP.','SHIP')
+entries['BUOY']=('A FLOATING MARKER THAT GUIDES BOATS OR WARNS OF DANGER.','BEACON')
+for word in 'LIGHTHOUSE IRIS BOWLINE FOGHORN BUOY LIFEBOAT HULL SOS'.split():priority[word]=99998
 def hashkey(s):
  h=0
  for c in s.encode():h=(h*31+c)&65535

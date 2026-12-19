@@ -31,6 +31,14 @@ with sync_playwright() as pw:
  p.goto(Path('Beacon.html').resolve().as_uri())
  p.wait_for_function('!!cart')
  capture()
+ if __import__('sys').argv[1:]==['aliases']:
+  for text,expected in [('dc','I CAN HEAR YOU'),('nw','I HAD A DREAM'),
+                        ('fc','OPEN CHANNEL'),('nw','ASK ABOUT THE SIGNAL')]:
+   p.keyboard.type(text)
+   p.keyboard.press('Enter')
+   assert expected in reply()
+  browser.close()
+  raise SystemExit
  if __import__('sys').argv[1:]==['post']:
   def send(text):
    p.keyboard.type(text)

@@ -17,7 +17,8 @@ extern volatile unsigned pad;
 #define screen ((u8*)0x400)
 #define at(r,c) (screen+32*(r)+(c))
 static char line[29],name[13],like[16],answer[180];
-static u8 pos,len,topic,flags,target,ended,turn,locked,seed,quick,prevTopic;
+static u8 target=4; /* First watch has no previous boat. */
+static u8 pos,len,topic,flags,ended,locked,seed,quick,prevTopic;
 static unsigned old,key;
 static u8 page,shoulder;
 static const char keys[]="ABCDEFGHIJKLMNOPQRSTUVWXYZ '?-.,0123456789+-*/=()[]!@#$%&:;<>\"_ {}|~^\\`0123456789+-*/=()[]!?.,  ";
@@ -129,11 +130,15 @@ static void respond(void){
   bankReply(22,ended==1);
   return;
  }
- if(!locked){target=(seed^(seed>>3))&3;locked=1;}
- ++turn;
- if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("I CAN HEAR YOU. THE WORDS COME THROUGH A LITTLE STRANGE OUT HERE.");return;}
- if(same(line,"FREE CHAT")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
- if(same(line,"NIGHT WATCH")){
+ if(!locked){
+  i=(seed^(seed>>3))&3;
+  if(i==target)i=(i+1)&3;
+  target=i;
+  locked=1;
+ }
+ if(same(line,"DEEP CHAT")||same(line,"DC")){recurrentOnly=freeChat=1;chatting=keeperReference=0;bankReply(25,1);return;}
+ if(same(line,"FREE CHAT")||same(line,"FC")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;bankReply(26,1);return;}
+ if(same(line,"NIGHT WATCH")||same(line,"NW")){
   say(recurrentOnly?"BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS.":ended?"WATCH OVER. RADIO OPEN. TYPE AGAIN TO REPLAY.":"BACK ON WATCH. ASK ABOUT THE SIGNAL.");
   recurrentOnly=freeChat=chatting=keeperReference=0;
   return;

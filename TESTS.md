@@ -28,6 +28,10 @@ We reused the distilled deep.pt checkpoint and retrained the voice for twelve ep
 
 All 600 Free Chat replies and 120 Keeper replies matched. Every original candidate prefix, the base weights, classifier and Keeper regions matched byte for byte. The bsnes checks compared 12 Deep Chat, nine continuity and 12 Free Chat replies with the host, plus separate Keeper and wake-up tests. Deep Chat averaged 65 frames on the standard prompts, previously 68.9. Physical hardware timing remains untested.
 
+## Setting and modes
+
+The bsnes `setting` test checks WHO IS IRIS, MORE, eight DEFINE queries and six consecutive watches without adjacent repeat targets. The `aliases` test checks DC, FC and NW. Offline Firefox also passed the identity exchange, nautical spot checks and mode shortcuts.
+
 ## Post-rescue conversation
 
 The bsnes `post` test exercises both outcomes, safety and crew questions, the original identity reply, blocked repeat dispatches, name recall across modes and restart. The Firefox `post` test solves the displayed clues and checks the same successful path through the offline player. The new crew reply was added after the blind playtest.

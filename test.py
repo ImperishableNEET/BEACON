@@ -81,6 +81,30 @@ if len(sys.argv)>2 and sys.argv[2]=="echo":
   text=" ".join(show()[256:448].decode().split())
   assert text and text.count("HAVE HANDS.")<=1 and text.count("FOR A BODY.")<=1
  finish()
+if len(sys.argv)>2 and sys.argv[2]=="setting":
+ ask("WHO IS IRIS?","KEEPER")
+ ask("MORE","EYE")
+ for word,part in [("IRIS","KEEPER"),("LIGHTHOUSE","TOWER"),("BOWLINE","KNOT"),
+                   ("FOGHORN","WARNING"),("BUOY","MARKER"),("LIFEBOAT","RESCUE"),
+                   ("HULL","BODY"),("SOS","DISTRESS")]:
+  ask("DEFINE "+word,part)
+ last=None
+ for _ in range(6):
+  ask("SEE AND HEAR","HEARD")
+  clues=show()[448:480]
+  boat=int(b"BLUE" in clues)+2*int(b"HORN" in clues)
+  assert boat!=last
+  last=boat
+  ask("RESCUE "+["FINCH","TERN","GULL","SWAN"][boat],"ALL SAFE")
+  ask("AGAIN","NEW WATCH")
+ finish()
+if len(sys.argv)>2 and sys.argv[2]=="aliases":
+ ask("DC","I CAN HEAR YOU")
+ ask("NW","I HAD A DREAM")
+ ask("FC","OPEN CHANNEL")
+ ask("NW","BACK ON WATCH")
+ assert " ".join(show()[256:448].decode().split())=="BACK ON WATCH. ASK ABOUT THE SIGNAL."
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="wake":
  def back(expected):
   ask("NIGHT WATCH","BACK ON WATCH")

@@ -28,6 +28,8 @@ The radio stays open after either ending. Ask about the crew or keep talking to 
 
 ### Talk to IRIS
 
+Use `DC` for Deep Chat, `FC` for Free Chat and `NW` for Night Watch.
+
 Send `FREE CHAT` to open the channel. From a fresh boot, press and release **L twice**, then press **Start**. Send `NIGHT WATCH` to return to the rescue. For a single conversation topic during the watch, try `TALK ABOUT MUSIC`.
 
 | Try | Then try |
