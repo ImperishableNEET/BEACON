@@ -31,6 +31,24 @@ with sync_playwright() as pw:
  p.goto(Path('Beacon.html').resolve().as_uri())
  p.wait_for_function('!!cart')
  capture()
+ if __import__('sys').argv[1:]==['post']:
+  def send(text):
+   p.keyboard.type(text)
+   p.keyboard.press('Enter')
+   return reply()
+  clues=send("see and hear")
+  boat=['finch','tern','gull','swan'][int('BLUE' in clues)+2*int('HORN' in clues)]
+  assert 'ALL SAFE' in send("rescue "+boat)
+  assert 'ALL THREE' in send("is everyone safe?")
+  assert 'KEEPER' in send("how is the crew?")
+  assert 'KEEPER' in send("who are you?")
+  assert 'OPEN CHANNEL' in send("free chat")
+  assert 'ROWAN' in send("my name is rowan")
+  assert 'ROWAN' in send("what is my name?")
+  assert 'RADIO OPEN' in send("night watch")
+  assert 'NEW WATCH' in send("again")
+  browser.close()
+  raise SystemExit
  p.keyboard.type("POEM ABOUT RAIN")
  check("POEM ABOUT RAIN")
  p.keyboard.press("Enter")

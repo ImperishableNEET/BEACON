@@ -30,7 +30,7 @@ static u8 memory(void){
   say("WHAT SHOULD I CALL YOU? TRY MY NAME IS ...");return 1;
  }
  if((p=find("MY NAME IS")) || (p=find("CALL ME"))){
-  if(*p){detail(p,name,12);join("COPY THAT, ",name,". I'M IRIS. CAN YOU HELP ME FIND A BOAT?");return 1;}
+  if(*p){detail(p,name,12);join("COPY THAT, ",name,ended?".":". I'M IRIS. CAN YOU HELP ME FIND A BOAT?");return 1;}
  }
  if(has("MY NAME")||has("WHO AM I")){
   if(*name)join("YOU'RE ",name,", MY VOICE ON THE SHORE.");

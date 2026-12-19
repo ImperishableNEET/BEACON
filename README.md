@@ -24,7 +24,7 @@ Those dates mark the research behind each design. IRIS also learned through newe
 2. Send `SHOW FLEET` to compare the boats. Try `IS IT TERN` followed by `WHY` to hear which clues fit.
 3. When you’re ready, send `RESCUE` followed by a space and the boat’s name. For example, `RESCUE TERN` commits the cutter to Tern. **You get one dispatch.** Both clues must be known and the command must match exactly, without punctuation.
 
-Send `AGAIN` after either ending to start a fresh watch. On the controller, press **R**, then **Start**. The timing of your first transmission selects the boat in distress.
+The radio stays open after either ending. Ask about the crew or keep talking to IRIS. To start a fresh case, send `AGAIN` in Night Watch. On the controller, press **R**, then **Start**. The timing of your first transmission selects the boat in distress.
 
 ### Talk to IRIS
 
@@ -92,7 +92,7 @@ Send each message separately, in order.
 | Do arithmetic | `17*23` or `100/3` |
 | Review the radio log | `HISTORY` → `REPEAT` → `OLDER` |
 
-IRIS remembers up to eight taught facts and three recent exchanges. Teach the same subject again to correct it. `FORGET ME` clears personal details, taught facts and recent exchanges. Replay preserves personal details. Reset clears the session.
+Use `MY NAME IS ROWAN` and `WHAT IS MY NAME` in any mode. IRIS remembers up to eight taught facts and three recent exchanges. Teach the same subject again to correct it. `FORGET ME` clears personal details, taught facts and recent exchanges. Replay preserves personal details. Reset clears the session.
 
 The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.0. Each entry uses one selected sense, sometimes shortened. The calculator handles one operation with unsigned operands of up to three digits. Products must fit in 16 bits. Division shows the remainder.
 
@@ -129,6 +129,8 @@ python3 test.py "$core"
 python3 test.py "$core" world
 python3 test.py "$core" topics
 python3 test.py "$core" keeper
+python3 test.py "$core" post
+python3 browser_test.py post
 bash cases.sh "$core"
 bash check.sh
 bash verify.sh "$core"

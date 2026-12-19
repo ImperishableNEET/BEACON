@@ -122,9 +122,11 @@ static void keeperReply(void){
 }
 static void respond(void){
  u8 i,t,more;
- if(ended){
-  if(len==5 && has("AGAIN")){focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;rescueLight(0);locked=flags=ended=topic=0;say("NEW WATCH. A FRESH SOS. ASK ABOUT THE SIGNAL.");}
-  else say("WATCH CLOSED. TYPE AGAIN TO PLAY ANOTHER CASE.");
+ if(ended && !freeChat && same(line,"AGAIN")){
+  focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;rescueLight(0);locked=flags=ended=topic=0;say("NEW WATCH. A FRESH SOS. ASK ABOUT THE SIGNAL.");return;
+ }
+ if(ended && has("SAFE") && (has("EVERYONE")||has("THEY"))){
+  bankReply(22,ended==1);
   return;
  }
  if(!locked){target=(seed^(seed>>3))&3;locked=1;}
@@ -132,11 +134,11 @@ static void respond(void){
  if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("I CAN HEAR YOU. THE WORDS COME THROUGH A LITTLE STRANGE OUT HERE.");return;}
  if(same(line,"FREE CHAT")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
  if(same(line,"NIGHT WATCH")){
-  say(recurrentOnly?"BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS.":"BACK ON WATCH. ASK ABOUT THE SIGNAL.");
+  say(recurrentOnly?"BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS.":ended?"WATCH OVER. RADIO OPEN. TYPE AGAIN TO REPLAY.":"BACK ON WATCH. ASK ABOUT THE SIGNAL.");
   recurrentOnly=freeChat=chatting=keeperReference=0;
   return;
  }
- if(freeChat && !has("FORGET")){chat();return;}
+ if(freeChat && !has("FORGET") && !has("MY NAME") && !has("CALL ME")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}
  chatting=keeperReference=0;
@@ -150,6 +152,7 @@ static void respond(void){
  if(memory()){engaged=0;discussing=scenario=0;return;}
  for(i=0;i<4;i++)if(has(boats[i]))break;
  if(has("RESCUE")||has("SAVE")||has("SEND")||has("DISPATCH")){
+  if(ended){bankReply(24,1);return;}
   if(has("NOT")||has("DON'T")||has("DONT")||has("NEVER")||has("NO")||has("CANCEL")){
    say("HOLDING THE CUTTER. NO ORDER SENT.");return;
   }
@@ -158,7 +161,7 @@ static void respond(void){
   answer[0]=0;add("RESCUE ");add(boats[i]);
   for(t=0;line[t] && line[t]==answer[t];t++);
   if(line[t] || answer[t]){say("TO COMMIT THE CUTTER, TYPE RESCUE THEN THE BOAT NAME. ONE CHANCE.");return;}
-  ended=1;sound(i==target?5:6);
+  ended=i==target?1:2;sound(i==target?5:6);
   if(i==target){rescueLight(8);join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");}
   else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.\037THE WIND HAS TAKEN ALL THE NAMES.");
   return;
@@ -260,7 +263,7 @@ static void respond(void){
  case SELF: bankReply(2,more);break;
  case FEAR: bankReply(4,more);break;
  case SEA: bankReply(6,more);break;
- case CREW: bankReply(8,more);break;
+ case CREW: if(ended)bankReply(20,ended==1);else bankReply(8,more);break;
  case LOVE: bankReply(10,more);break;
  case STORM: bankReply(12,more);break;
  case HOME:if(*like)join("IF I COULD DREAM, I'D TRY DREAMING ABOUT ",like,".");else say(more?"IN MY DREAM I'M THE BOAT. THE LIGHT WAVES ME IN.":"I DREAM IN CIRCLES. ONCE EVERY SIX SECONDS I SEE HOME.");break;
@@ -316,10 +319,10 @@ void game(void){
   }
   else if(key&0x1000){
    if(len){sound(1);indexWords();exchange();load("");}
-   else if(ended)say("WATCH CLOSED. TYPE AGAIN TO PLAY ANOTHER CASE.");
+   else if(ended)say("WATCH OVER. RADIO OPEN. TYPE AGAIN TO REPLAY.");
    else hint();
   }else if(key&0x30){
-   if(ended)load("AGAIN");
+   if(ended && !freeChat)load("AGAIN");
    else{
     if(key&32)quick=quick?quick-1:PRESETS-1;
     else quick=(quick+1)%PRESETS;

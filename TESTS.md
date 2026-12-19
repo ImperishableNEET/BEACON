@@ -28,6 +28,10 @@ We reused the distilled deep.pt checkpoint and retrained the voice for twelve ep
 
 All 600 Free Chat replies and 120 Keeper replies matched. Every original candidate prefix, the base weights, classifier and Keeper regions matched byte for byte. The bsnes checks compared 12 Deep Chat, nine continuity and 12 Free Chat replies with the host, plus separate Keeper and wake-up tests. Deep Chat averaged 65 frames on the standard prompts, previously 68.9. Physical hardware timing remains untested.
 
+## Post-rescue conversation
+
+The bsnes `post` test exercises both outcomes, safety and crew questions, the original identity reply, blocked repeat dispatches, name recall across modes and restart. The Firefox `post` test solves the displayed clues and checks the same successful path through the offline player. The new crew reply was added after the blind playtest.
+
 ## Return to Night Watch
 
 Run `python3 test.py "$core" wake` to check the full displayed reply and VHF 16 indicator on initial entry, direct return from Deep Chat after a Keeper question, repeated Night Watch, and return through Free Chat. The Firefox test checks both return messages. The direct return line is authored game dialogue. The model weights and training data are unchanged.

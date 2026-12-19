@@ -159,7 +159,7 @@ if len(sys.argv)>2 and sys.argv[2]=="model":
   ask("POEM ABOUT "+title if title!="ANOTHER" else title,".")
   print("TEXT"," ".join(show()[256:448].decode().split()))
  finish()
-if len(sys.argv)>2:
+if len(sys.argv)>2 and sys.argv[2]!="post":
  run(int(sys.argv[2]))
  ask('NOT SOUND BUT LIGHT','LAMP')
  status=show()[448:480]
@@ -196,8 +196,22 @@ for win in (True,False):
  assert (b'ALL SAFE' if win else b'EMPTY WATER') in show()
  if not win:
   assert " ".join(show()[256:448].decode().split()).endswith("TYPE AGAIN TO REPLAY. THE WIND HAS TAKEN ALL THE NAMES.")
+ if "post" in sys.argv:
+  ask("IS EVERYONE SAFE?","ALL THREE" if win else "LISTENING")
+  ask("HOW IS THE CREW?","KEEPER" if win else "LISTENING")
+  ask("WHO ARE YOU?","KEEPER")
+  ask("RESCUE TERN","NO SECOND DISPATCH")
+  ask("FREE CHAT","OPEN CHANNEL")
+  ask("MY NAME IS ROWAN","COPY THAT, ROWAN.")
+  ask("WHAT IS MY NAME?","ROWAN")
+  ask("DEEP CHAT","I CAN HEAR YOU")
+  ask("WHAT IS MY NAME?","ROWAN")
+  ask("NIGHT WATCH","I HAD A DREAM")
+  ask("ARE THEY SAFE?","ALL THREE" if win else "LISTENING")
+  ask("RESCUE SWAN","NO SECOND DISPATCH")
  press(11);press(3)
  assert b'NEW WATCH' in show()
+if "post" in sys.argv:finish()
 ask('CALL ME JO','COPY THAT, JO')
 ask('WHO AM I','JO')
 ask('I LIKE RAIN','RAIN')
