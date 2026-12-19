@@ -72,6 +72,15 @@ if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance","carry"):
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
+if len(sys.argv)>2 and sys.argv[2]=="echo":
+ ask("DEEP CHAT","I CAN HEAR YOU")
+ ask("NIGHT WATCH","I HAD A DREAM")
+ ask("WHY ARE YOU SAD","")
+ for _ in range(12):
+  ask("DO YOU HAVE HANDS","")
+  text=" ".join(show()[256:448].decode().split())
+  assert text and text.count("HAVE HANDS.")<=1 and text.count("FOR A BODY.")<=1
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="wake":
  def back(expected):
   ask("NIGHT WATCH","BACK ON WATCH")
@@ -185,6 +194,8 @@ for win in (True,False):
  press(3)
  print(show()[256:448])
  assert (b'ALL SAFE' if win else b'EMPTY WATER') in show()
+ if not win:
+  assert " ".join(show()[256:448].decode().split()).endswith("TYPE AGAIN TO REPLAY. THE WIND HAS TAKEN ALL THE NAMES.")
  press(11);press(3)
  assert b'NEW WATCH' in show()
 ask('CALL ME JO','COPY THAT, JO')
@@ -216,6 +227,7 @@ ask("I DON'T LIKE THE SEA",'DISLIKE')
 ask('REMEMBER','DISLIKE')
 assert b'VAST' not in show()[256:448]
 ask('FORGET ME','CLEARED')
+assert " ".join(show()[256:448].decode().split())=="I CLEARED YOUR DETAILS. I LEAVE A LIGHT WHERE YOUR VOICE WAS."
 ask('WHO AM I','NEVER')
 ask('ARE YOU AFRAID','STAY')
 ask('YES','THANK YOU')
@@ -243,6 +255,7 @@ ask('OLDER','EXPECT RED')
 assert previous==show()[256:448]
 ask('HISTORY','WHAT IF FINCH')
 ask('FORGET ME','CLEARED')
+assert " ".join(show()[256:448].decode().split())=="I CLEARED YOUR DETAILS. I LEAVE A LIGHT WHERE YOUR VOICE WAS."
 ask('HISTORY','NO MESSAGES')
 ask('CHAT','HISTORY')
 for j in range(12):press(11)

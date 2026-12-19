@@ -86,7 +86,7 @@ static void generate(u8 c){
   }
   if(!w){
    if(decoder!=2 && c!=CHAT_KEEPER && !extended && mode==1 && used>0 && used<=60 && answer[used-1]=='.' && k<=13){
-    extended=1;
+    extended=used;
     cue=0x1d00+(alternate?alternate:c)-1;
     for(j=0;j<4;j++)context[j]=1;
     continue;
@@ -109,6 +109,11 @@ static void generate(u8 c){
   for(j=used;j>0;j--)if(answer[j-1]=='.'||answer[j-1]=='?'){used=j;break;}
  }
  if(used && answer[used-1]!='.' && answer[used-1]!='?')answer[used++]='.';
+ /* Compare only complete, non-overlapping endings of the optional extension. */
+ if(extended>=12 && used>=extended+12){
+  for(j=0;j<12 && answer[used-1-j]==answer[extended-1-j];j++);
+  if(j==12)used=extended;
+ }
  answer[used]=0;
  say(used?answer:"TELL ME MORE.");
 }

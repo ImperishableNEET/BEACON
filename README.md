@@ -6,7 +6,11 @@ A distress call reaches the lighthouse. The boat’s name is lost in the static.
 
 **[Download the offline player](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.html)** · **[Download the SNES ROM](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.sfc)** · [Latest release](https://github.com/ImperishableNEET/BEACON/releases/latest) · [Test results](TESTS.md)
 
-BEACON is a Super Nintendo game by **ImperishableNEET**. Solve the rescue in **Night Watch**, or switch to **Free Chat** to talk to IRIS. The 4 MiB cartridge contains the game, language models, animated coast and recorded sounds. The SNES and the cartridge’s SA-1 chip do the work offline.
+BEACON is a Super Nintendo game by **ImperishableNEET** and a small museum of language AI, with designs from 1966 to 2014 running on 1990s hardware.
+
+You can hear the difference by asking IRIS the same question on three channels. **Night Watch** follows rules and clues in the tradition of [ELIZA (1966)](https://doi.org/10.1145/365153.365168). **Free Chat** predicts the next word from a topic and the last four words, drawing on [feedforward language models (2003)](https://www.jmlr.org/papers/v3/bengio03a.html). **Deep Chat** carries a changing memory as it writes, using a [gated recurrent unit (2014)](https://aclanthology.org/D14-1179/).
+
+Those dates mark the research behind each design. IRIS also learned through newer techniques such as distillation and quantization-aware training. The 4 MiB cartridge contains the game, language models, animated coast and recorded sounds. The SNES and the cartridge’s SA-1 chip do the work offline.
 
 ## Start playing
 

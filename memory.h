@@ -23,7 +23,7 @@ static u8 memory(void){
  char *p;u8 was=awaiting,prior=personal;
  awaiting=0;personal=1;
  if(has("FORGET ME")||has("FORGET EVERYTHING")){
-  *name=*like=*reason=*dislike=0;say("I CLEARED YOUR DETAILS. THE WATCH LOG IS INTACT.");return 1;
+  *name=*like=*reason=*dislike=0;say("I CLEARED YOUR DETAILS. I LEAVE A LIGHT WHERE YOUR VOICE WAS.");return 1;
  }
  if(has("FORGET MY NAME")){*name=0;say("NAME CLEARED, OPERATOR.");return 1;}
  if(has("DON'T CALL ME")||has("DONT CALL ME")||has("DO NOT CALL ME")){

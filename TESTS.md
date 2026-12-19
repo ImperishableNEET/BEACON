@@ -2,6 +2,12 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Repeated endings and Night Watch dialogue
+
+Run `python3 test.py "$core" echo` to test the hands question after returning from Deep Chat. On 1,000 consecutive DO YOU HAVE HANDS host probes from a fresh start, 397 replies were shortened compared with v1.2.1. None repeated HAVE HANDS. The 20,000-prompt AM I REAL run still produced 82 occurrences of I AM A LANGUAGE MODEL.
+
+The filter only trims an optional second sentence when both endings match for 12 characters, including punctuation. It can discard a distinct sentence with the same ending. The ordinary ROM test checks the loss message, replay, the new FORGET ME response and memory clearing.
+
 ## Sentence variety versus the pre-retraining build
 
 The baseline uses v1.2.0 model bytes with the local Night Watch return line. [Judge the first 24 pairs](DEEP-PAIRS.md) with the model labels hidden. No independent preference rating is claimed.

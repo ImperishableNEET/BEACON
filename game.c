@@ -160,7 +160,7 @@ static void respond(void){
   if(line[t] || answer[t]){say("TO COMMIT THE CUTTER, TYPE RESCUE THEN THE BOAT NAME. ONE CHANCE.");return;}
   ended=1;sound(i==target?5:6);
   if(i==target){rescueLight(8);join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");}
-  else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.");
+  else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.\037THE WIND HAS TAKEN ALL THE NAMES.");
   return;
  }
  if(i==4 && has("KEEPER")){keeperReply();return;}

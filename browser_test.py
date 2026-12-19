@@ -88,6 +88,10 @@ with sync_playwright() as pw:
  p.keyboard.type("night watch")
  p.keyboard.press("Enter")
  assert reply()=="BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS."
+ p.keyboard.type("do you have hands")
+ p.keyboard.press("Enter")
+ hands=reply()
+ assert hands and hands.count("HAVE HANDS.")<=1 and hands.count("FOR A BODY.")<=1
  p.keyboard.type("free chat")
  p.keyboard.press("Enter")
  assert "OPEN CHANNEL" in reply()
