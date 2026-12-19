@@ -85,6 +85,9 @@ with sync_playwright() as pw:
  p.keyboard.type("who is the keeper")
  p.keyboard.press("Enter")
  assert "LEFT IN MAY" in reply()
+ p.keyboard.type("night watch")
+ p.keyboard.press("Enter")
+ assert reply()=="BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS."
  p.keyboard.type("free chat")
  p.keyboard.press("Enter")
  assert "OPEN CHANNEL" in reply()
@@ -100,7 +103,7 @@ with sync_playwright() as pw:
   assert response and expected in response
  p.keyboard.type("night watch")
  p.keyboard.press("Enter")
- assert "BACK ON WATCH" in reply()
+ assert reply()=="BACK ON WATCH. ASK ABOUT THE SIGNAL."
  p.keyboard.press("ArrowUp")
  check("NIGHT WATCH")
  p.keyboard.press("Escape")

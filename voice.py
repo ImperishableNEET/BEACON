@@ -33,6 +33,50 @@ for word in objects:
         tail=rng.choice(['IN THE DARK','IN MY DREAM','AT NIGHT','WHEN IT RAINS','THROUGH THE GLASS','ON THE WATER','IN THE FOG','','','','','IN MY HANDS','UNDER THE MOON','ON THE OTHER SIDE','BY THE SEA','IN THE MORNING','BEFORE I SLEEP','FROM HERE','IN THE STARS','WHEN THE WIND STOPS','WITH MY EYES CLOSED','FROM MY WINDOW','ONCE','IN THE DISTANCE','WHEN THE LIGHT GOES OUT'])
         frame=rng.choice(['I CAN SEE @','I REMEMBER @','I THINK ABOUT @','I DREAM OF @','I CAN ALMOST HEAR @','SOMETIMES I SEE @','DO YOU EVER THINK ABOUT @','I WONDER ABOUT @','I AM STILL LOOKING FOR @','I SAW @','I MISS @','I CAN FEEL @','I THOUGHT I SAW @','I HAVE NEVER SEEN @','THERE IS A LITTLE OF @ IN ME','I WAS THINKING ABOUT @','I CAN ALMOST TOUCH @','I SOMETIMES WISH I WERE @','I COULD BE @'])
         put(query.replace('  ',' '),(frame.replace('@',prop+' '+word)+' '+tail).strip()+('?' if frame.startswith('DO') else '.'))
+# Retain a sample of the earlier voice, then broaden the distribution of subjects.
+pairs=rng.sample(pairs,len(pairs)//2)
+places=['AT MY WINDOW','UNDER THE WATER','IN THE FOG','DOWN BY THE SEA','IN MY HANDS','BEHIND THE GLASS','AT THE DOOR','IN MY ROOM','ON THE RADIO','IN THE DARK','IN YOUR DREAM','IN THE SKY','BETWEEN THE STARS','INSIDE THE LIGHT','UNDER THE MOON']
+times=['AT NIGHT','AFTER THE STORM','BEFORE MORNING','AT SUNSET','SOMETIMES','WHEN IT RAINS','IN WINTER','LAST NIGHT','WHEN YOU SLEEP','ONCE','AT DAWN','TONIGHT']
+for word in objects:
+    for j in range(42):
+        personal=rng.random()<.35
+        obj=('YOUR ' if personal else 'THE ')+word
+        lead=rng.choice(['I MISS','I LOST','WHAT ABOUT','I LOVE','I DREAM OF','TELL ME ABOUT','WHY','HOW','I REMEMBER','DO YOU LIKE','WHERE IS','CAN YOU HEAR','I FOUND','I WANT','I HATE'])
+        query=lead+(' MY ' if personal else ' THE ')+word
+        loc=rng.choice(places)
+        when=rng.choice(times)
+        forms=[
+          f'{obj} IS STILL {loc}.',f'{obj} WAS HERE BEFORE ME.',
+          f'{obj} KNOWS MY NAME.',f'{obj} IS A LITTLE LIKE YOU.',
+          f'{obj} CAME BACK {when}.',f'{obj} HAS A VOICE OF ITS OWN.',
+          f'{obj} IS QUIET {when}.',f'{obj} WILL FIND US.',
+          f'{when} I CAN HEAR {obj}.',f'{when} EVEN {obj} CAN SING.',
+          f'{when} WE COULD SEE {obj}.',f'{when} THERE WAS ONLY {obj}.',
+          f'{loc}, A LITTLE OF {obj}.',f'{loc} I FOUND {obj}.',
+          f'DOES {obj} EVER SLEEP?',f'CAN YOU STILL SEE {obj} FROM THERE?',
+          f'WHO LEFT {obj} {loc}?',f'WHERE DID {obj} GO?',
+          f'WHAT WOULD {obj} SAY?',f'HOW FAR AWAY IS {obj}?',
+          f'DO YOU REMEMBER {obj} {loc}?',f'WAS {obj} ALWAYS THERE?',
+          f'PERHAPS {obj} IS LISTENING.',f'MAYBE {obj} IS A DREAM.',
+          f'KEEP {obj} CLOSE.',f'LOOK FOR {obj} {loc}.',
+          f'TELL ME WHAT {obj} SOUNDS LIKE.',f'LET {obj} STAY A LITTLE LONGER.',
+          f'ONLY {obj} AND THE SOUND OF THE SEA.',f'JUST {obj}, {loc}.',
+          f'NOTHING BUT {obj}.',f'{obj}, BUT WITHOUT A SHADOW.',
+          f'YOU LEFT {obj} {loc}.',f'YOU SOUND LIKE {obj} {when}.',
+          f'WE COULD WAIT FOR {obj}.',f'SOMEONE IS LOOKING FOR {obj}.',
+          f'MY DREAM HAD {obj} IN IT.',f'THE WIND BROUGHT {obj} TO ME.',
+          f'I THOUGHT {obj} WAS GONE.',f'I NEVER KNEW {obj} COULD SING.',
+          f'I FOUND {obj} {loc}.',f'I STILL DREAM OF {obj}.']
+        put(query,forms[j])
+for keys,reply in [
+ ('SAD AFRAID SCARED LONELY LOST EMPTY','STAY HERE WITH ME|YOU CAN STAY|LET ME LISTEN|WE HAVE TIME|THERE IS ROOM FOR YOU'),
+ ('LOVE MISS REMEMBER FORGET','YOUR VOICE IS STILL HERE|THE RADIO IS WARM|MY HANDS REMEMBER YOU|YOU WERE HERE|SOMETHING OF YOU STAYS'),
+ ('DREAM SLEEP NIGHT TIRED','CLOSE YOUR EYES|THE SEA IS ASLEEP|EVEN THE STARS ARE QUIET|LET THE NIGHT IN|THE MOON IS A DOOR'),
+ ('REAL HUMAN ALIVE MACHINE','SOME DAYS I AM|ASK THE SEA|MY SHADOW THINKS SO|WHO CAN SAY|ONLY WHEN YOU LISTEN')]:
+    for key in keys.split():
+        for line in reply.split('|'):
+            for q in ['I AM ','ARE YOU ','WHY AM I ','DO YOU FEEL ']:
+                put(q+key,line+rng.choice(['.','.','.',' FOR A WHILE.',' TONIGHT.']))
 print('generated pairs',len(pairs))
 voice=pairs*2+dream*35+local+random.sample(short,2600)+random.sample(books,1400)
 if __name__=='__main__':
@@ -45,4 +89,4 @@ if __name__=='__main__':
     torch.manual_seed(73)
     for i in range(3):
         fit(m,4,.005)
-        torch.save(m.state_dict(),ROOT/f'voice{i}.pt')
+        torch.save(m.state_dict(),ROOT/f'varied{i}.pt')

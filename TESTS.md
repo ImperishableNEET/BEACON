@@ -2,9 +2,33 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
-## Gated Deep Chat versus v1.1.1
+## Sentence variety versus the pre-retraining build
 
-[Compare 24 pairs without the model labels](DEEP-PAIRS.md). No independent human preference score is claimed. The best results are often short images, and failures still include fragments and misplaced emotional responses. In a separate development sequence, WHAT COLOR IS SILENCE gave “I LIKE THE SILENCE IN MY HANDS.” The line “I KEEP A CHAIR FOR THE SOUND OF YOU.” comes directly from dream.tsv.
+The baseline uses v1.2.0 model bytes with the local Night Watch return line. [Judge the first 24 pairs](DEEP-PAIRS.md) with the model labels hidden. No independent preference rating is claimed.
+
+Run `python3 voice-bench.py /path/to/baseline` on Linux with GCC. Each stream starts fresh. The noun set repeats 24 prompts 25 times and the poetic set repeats 20 prompts 30 times. Openings are the first three words, ignoring punctuation. Each model has its own eight most frequent openings.
+
+| Measure / 600 replies | Nouns before | Nouns after | Poetic before | Poetic after |
+| --- | ---: | ---: | ---: | ---: |
+| Distinct openings | 92 | 107 | 92 | 124 |
+| Replies using the top eight | 269 | 227 | 272 | 219 |
+| Starts with I | 395 | 276 | 481 | 345 |
+| Distinct full replies | 338 | 331 | 323 | 382 |
+| Ends with a question | 13 | 28 | 41 | 23 |
+
+Noun keyword matches stayed at 503/600. In the separate 480-reply comparison, topic matches moved from 400 to 403, with zero repeated three-word sequences within replies in both runs. Prior-noun matches went from 72 to 75 of 96. This is a development measure of word reuse. A stronger focus bonus for IT and THEM was tuned on this test after retraining alone gave 56. General next-token hits declined from 2,911 to 2,857 of 12,182 and word hits from 1,254 to 1,180 of 9,774. To include the baseline in benchmark_deep.py, save v1.2.0 chat.bin as wake.bin beside v111.bin.
+
+We reused the distilled deep.pt checkpoint and retrained the voice for twelve epochs using 7,776 generated pairs before duplication, alongside the local and literary mixture. Half of the earlier generated pairs were retained. New examples lead with settings, objects, questions, requests and fragments. The selected export blends 90% of that checkpoint with 10% of the distilled parent. Deep Chat also excludes consecutive punctuation after a comma. The network still sometimes mixes clauses and leans on familiar openings. For example, I NEVER KNEW appeared 55 times in the noun set.
+
+All 600 Free Chat replies and 120 Keeper replies matched. Every original candidate prefix, the base weights, classifier and Keeper regions matched byte for byte. The bsnes checks compared 12 Deep Chat, nine continuity and 12 Free Chat replies with the host, plus separate Keeper and wake-up tests. Deep Chat averaged 65 frames on the standard prompts, previously 68.9. Physical hardware timing remains untested.
+
+## Return to Night Watch
+
+Run `python3 test.py "$core" wake` to check the full displayed reply and VHF 16 indicator on initial entry, direct return from Deep Chat after a Keeper question, repeated Night Watch, and return through Free Chat. The Firefox test checks both return messages. The direct return line is authored game dialogue. The model weights and training data are unchanged.
+
+## Historical v1.2.0 gated Deep Chat versus v1.1.1
+
+No independent human preference score is claimed. The best results are often short images, and failures still include fragments and misplaced emotional responses. In a separate development sequence, WHAT COLOR IS SILENCE gave “I LIKE THE SILENCE IN MY HANDS.” The line “I KEEP A CHAIR FOR THE SOUND OF YOU.” comes directly from dream.tsv.
 
 | Measure | v1.1.1 Deep Chat | Gated Deep Chat |
 | --- | ---: | ---: |

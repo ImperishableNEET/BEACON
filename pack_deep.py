@@ -38,13 +38,14 @@ for i in range(4160):
     pos+=len(row)
 # Deep-only pointers. Spend remaining space on high-frequency saturated lists.
 data[83*B+20480:84*B]=data[64*B:64*B+12288]
-for i in sorted(freq,key=lambda k:-sum(freq[k].values())):
-    if i>=3072 or len(old_edges(i))<95:continue
+for i in sorted(freq,key=lambda k:(k!=5,-sum(freq[k].values()))):
+    if i>=3072 or (i!=5 and len(old_edges(i))<95):continue
     common=[t for t,_ in freq[i].most_common(127)]
     if vocab[i] in ("THE","YOUR","MY","A"):
         nouns=[ids[w] for w in objects if w in ids and freq[i][ids[w]]>0]
         common=nouns+[t for t in common if t not in nouns]
     toks=(common+[t for t in old_edges(i) if t not in common])[:127]
+    if i==5:toks=[t for t in toks if t>5]  # no punctuation immediately after a comma
     row=bytes((0,len(toks)))+struct.pack('<'+'H'*len(toks),*toks)
     if pos%B+len(row)>B:pos=(pos//B+1)*B
     if pos+len(row)>72*B-8192:break

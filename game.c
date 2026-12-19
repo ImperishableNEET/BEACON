@@ -131,7 +131,11 @@ static void respond(void){
  ++turn;
  if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("I CAN HEAR YOU. THE WORDS COME THROUGH A LITTLE STRANGE OUT HERE.");return;}
  if(same(line,"FREE CHAT")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
- if(same(line,"NIGHT WATCH")){recurrentOnly=freeChat=chatting=keeperReference=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
+ if(same(line,"NIGHT WATCH")){
+  say(recurrentOnly?"BACK ON WATCH. I HAD A DREAM THAT I HAD HANDS.":"BACK ON WATCH. ASK ABOUT THE SIGNAL.");
+  recurrentOnly=freeChat=chatting=keeperReference=0;
+  return;
+ }
  if(freeChat && !has("FORGET")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}

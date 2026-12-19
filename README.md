@@ -39,7 +39,7 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 
 Choose **Deep chat** in Quick Messages and press **Send**, or type `DEEP CHAT`. IRIS writes short, often strange replies from a 4,096-unit vocabulary. Try `WHAT COLOR IS SILENCE` or `I FOUND A FLOWER` followed by `CAN YOU SEE IT`. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
 
-[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. In the [new tests](TESTS.md), the gated model carried more prompt words forward and repeated fewer phrases within a reply. It also gave fewer distinct answers, took longer and scored lower on general next-token prediction.
+[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. The retrained model uses more varied openings. On 600 poetic prompts, its eight most frequent openings accounted for 36.5% of replies, down from 45.3%. Some phrases still recur, and general word prediction declined. [Results and limitations](TESTS.md)
 
 The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
 
@@ -153,7 +153,7 @@ git show v1.0.5:chat.bin > pre-neural-chat.bin
 git show v1.1.1:chat.bin > v111.bin
 python3 train_deep.py
 python3 voice.py
-python3 pack_deep.py . voice2 .9
+python3 pack_deep.py . varied2 .9
 python3 benchmark_deep.py
 bash build.sh
 python3 player.py

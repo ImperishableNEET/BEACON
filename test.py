@@ -72,6 +72,21 @@ if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance","carry"):
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
+if len(sys.argv)>2 and sys.argv[2]=="wake":
+ def back(expected):
+  ask("NIGHT WATCH","BACK ON WATCH")
+  assert " ".join(show()[256:448].decode().split())=="BACK ON WATCH. "+expected
+  assert b"VHF 16" in show()[224:256]
+ normal="ASK ABOUT THE SIGNAL."
+ back(normal)
+ ask("DEEP CHAT","I CAN HEAR YOU")
+ ask("WHO IS THE KEEPER","LEFT IN MAY")
+ back("I HAD A DREAM THAT I HAD HANDS.")
+ back(normal)
+ ask("DEEP CHAT","I CAN HEAR YOU")
+ ask("FREE CHAT","OPEN CHANNEL")
+ back(normal)
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="keeper":
  ask("DEEP CHAT","I CAN HEAR YOU")
  ask("WHO IS THE KEEPER","LEFT IN MAY")

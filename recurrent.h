@@ -20,6 +20,7 @@ static int recurrentDot(token t){
 #define recurrentScore(index,t) recurrentDot(t)
 #endif
 
+static u8 carryFocus;
 static token deepFocus[3];
 static void attend(void){
  unsigned h=0,w;
@@ -44,7 +45,8 @@ static void attend(void){
 static void encodePrompt(void){
  unsigned first=32,second=32,feature;
  u8 ch,j,i;
- if(recurrentOnly && (!chatting || !(has("IT") || has("THEM"))))memset(deepFocus,0,sizeof(deepFocus));
+ carryFocus=recurrentOnly && chatting && (has("IT") || has("THEM"));
+ if(!carryFocus)memset(deepFocus,0,sizeof(deepFocus));
  memset(stance,0,sizeof(stance));
  memset(promptSum,0,sizeof(promptSum));
  for(j=0;j<len;j++){
@@ -174,7 +176,7 @@ static unsigned dreamScore(u8 index,token t){
   v-=recent[(context[0]*7+t)&63];
   if(t==deepFocus[0] || t==deepFocus[1] || t==deepFocus[2]){
    for(j=0;j<countDeep && sequence[j]!=t;j++);
-   if(j==countDeep)v+=405;
+   if(j==countDeep)v+=carryFocus?500:405;
   }
   for(j=1;j<countDeep;j++)if(sequence[j]==t && sequence[j-1]==context[0]){v-=480;break;}
   if(t==context[0])v-=230;

@@ -53,4 +53,5 @@ def bench(path,deep):
     print(path,hits,total,words,wc)
 import math
 bench(ROOT/'v111.bin',False)
+if (ROOT/"wake.bin").exists():bench(ROOT/"wake.bin",True)
 bench(Path('chat.bin'),True)
