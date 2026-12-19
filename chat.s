@@ -241,3 +241,11 @@ nextScore:
 batchDone:
  stz $00
  jmp poll
+
+; Exact floor(dice / 3) without a software divide for every candidate.
+.segment "DECODER"
+.export _jitter
+_jitter:
+.repeat 256, roll
+ .byte roll / 3
+.endrepeat

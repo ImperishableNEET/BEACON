@@ -37,13 +37,13 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 
 ## How much does the neural model contribute?
 
-Send `DEEP CHAT` to hear the recurrent decoder on its own with a 4,096-unit vocabulary. Expect fragments, repetition and invented facts. Send `FREE CHAT` to restore the recommended blend. Both run entirely on the cartridge.
+Send `DEEP CHAT` to hear the recurrent decoder on its own with a 4,096-unit vocabulary. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
 
-The writing carries much of IRIS’s voice. In an informal sample from the previous build of prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
+The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
 
-On 1,059 held-out sentences the new Free Chat blend predicted **25.5%** of next tokens correctly. The original network scored **24.1%** and a bigram table scored **23.6%**.
+On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of next tokens correctly. The original network scored **24.1%** and a bigram table scored **23.6%**.
 
-| Correct predictions | Free Chat blend | Recurrent alone | Original | Bigram |
+| Correct predictions | v1.1.0 blend | Recurrent alone | Original | Bigram |
 | --- | ---: | ---: | ---: | ---: |
 | 12,182 tokens | 3,106 | 3,087 | 2,936 | 2,881 |
 | 9,774 words only | 1,430 | 1,439 | 1,323 | 1,236 |
@@ -93,8 +93,8 @@ The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.
 ## Inside the cartridge
 
 - **Night Watch** tracks each boat’s light and sound. Only revealed clues count against a boat. Hypothetical questions use a separate set of possibilities. [Game logic](game.c) · [Reasoning](reasoning.h)
-- **Free Chat** blends a 1,978,496-parameter four-word network with a 524,288-weight recurrent model. The CPU encodes overlapping three-character groups from the prompt and maintains a 16-value running history. The SA-1 scores batches of continuations. A separate 8,192-weight classifier helps distinguish negation and who misses whom. The original 3,072-token candidate sets keep the prose readable. [Decoder](chat.h) · [Recurrent state](recurrent.h) · [SA-1](chat.s)
-- **Deep Chat** enables the recurrent scores alone and 1,024 extra word pieces. Both channels preserve the Keeper’s dedicated decoder. Free Chat retains the original scores for first-person introspection. A new prompt resets neural history. Direct continuations such as `MORE` carry it forward.
+- **Free Chat** uses the original 1,978,496-parameter four-word network and an 8,192-weight classifier for negation and who misses whom. The SA-1 scores batches of continuations from a 3,072-token vocabulary. In bsnes the 12 standard prompts averaged 35.4 frames per reply, down from 85.5 with the v1.1.0 blend. [Decoder](chat.h) · [SA-1](chat.s)
+- **Deep Chat** uses the 524,288-weight [recurrent model](recurrent.h) and 1,024 extra word pieces. The CPU encodes overlapping three-character groups and maintains a 16-value history. A new prompt resets neural history. Direct continuations such as `MORE` carry it forward.
 - **Verse** uses a separate 163-token model. It ranks alternatives within 16 sentence frames across six themes. [Verse generator](iris.h) · [Inference](infer.s)
 - **The coast** keeps moving while IRIS answers. A 64-step lighthouse sweep takes about 4.26 seconds. Two cloud layers move at different speeds. A separate fixed-seed generator varies the wind, village lights and shooting stars. Look for the first meteor about 30 seconds after boot. [Artwork](night.py) · [Animation and input](boot.s)
 - **Sound** comes from CC0 recordings played by the SNES audio hardware. [Recordings and credits](audio/README.md)
@@ -122,6 +122,7 @@ core=/usr/lib/x86_64-linux-gnu/libretro/bsnes_mercury_accuracy_libretro.so
 python3 test.py "$core"
 python3 test.py "$core" world
 python3 test.py "$core" topics
+python3 test.py "$core" keeper
 bash cases.sh "$core"
 bash check.sh
 bash verify.sh "$core"

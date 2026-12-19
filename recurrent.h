@@ -28,21 +28,25 @@ static void encodePrompt(void){
  for(j=0;j<len;j++){
   ch=letter(line[j])?line[j]:32;
   feature=((first*31+second)*31+ch)&8191;
-  bank=237+(feature>>10);
-  address=(feature&1023)*32;
-  for(i=0;i<32;i++){
-   int value=(signed char)farRead(address+i);
-   promptSum[i]+=value;
-  }
-  bank=236;
-  address=24576+(feature&2047)*4;
-  for(i=0;i<4;i++){
-   int value=(signed char)farRead(address+i);
-   stance[i]+=value;
+  if(recurrentOnly){
+   bank=237+(feature>>10);
+   address=(feature&1023)*32;
+   for(i=0;i<32;i++){
+    int value=(signed char)farRead(address+i);
+    promptSum[i]+=value;
+   }
+  }else{
+   bank=236;
+   address=24576+(feature&2047)*4;
+   for(i=0;i<4;i++){
+    int value=(signed char)farRead(address+i);
+    stance[i]+=value;
+   }
   }
   first=second;
   second=ch;
  }
+ if(!recurrentOnly)return;
  for(i=0;i<32;i++){
   /* Offset by an even multiple of eight so all shifts are unsigned. */
   feature=512+promptSum[i];
@@ -97,14 +101,13 @@ static u8 prepareBatch(token prev){
 #endif
 }
 
-static unsigned combinedScore(u8 index,token word){
- int extra;
- (void)word;
- if(!decoder)return scoreAt(index,word);
- extra=recurrentScore(index,word);
- if(decoder==2)return 16384+extra;
- return 8192+scoreAt(index,word)+((extra+8192)>>2)-2048;
-}
+#ifdef __CC65__
+extern const u8 jitter[256];
+#define sampleNoise() jitter[dice()]
+#else
+#define sampleNoise() ((unsigned)dice()/3)
+#endif
+#define candidateScore(i,t) (decoder ? 16384+recurrentScore(i,t) : scoreAt(i,t))
 
 static void readPiece(token word){
  bank=229;

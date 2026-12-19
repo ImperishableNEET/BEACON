@@ -26,14 +26,15 @@ cases = [
  ('MY FATHER MISSES ME','TALK|HIM'),
  ('I DO NOT MISS MY FATHER','FEEL|HIM'),
 ]
+cycles=int(os.environ.get("CYCLES","10"))
 lines={s.strip().upper() for row in Path('dialogues.txt').read_text().splitlines() for s in row.split('|')[1:]}
 for folder,raw in [(sys.argv[1],False),('.',False),('.',True)]:
     env=dict(os.environ,PROBE='1')
     if raw:env['DEEP']='1'
     out=subprocess.check_output(['bash','check.sh'],cwd=folder,env=env,text=True,
-        input=''.join(q+'\n' for q,_ in cases)*10)
+        input=''.join(q+'\n' for q,_ in cases)*cycles)
     replies=[s.split(' | ',1)[1] for s in out.splitlines() if ' | ' in s]
-    assert len(replies)==len(cases)*10
+    assert len(replies)==len(cases)*cycles
     def repeated(s):
         w=s.split()
         return len(set(zip(w,w[1:],w[2:])))<len(w)-2

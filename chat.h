@@ -53,7 +53,8 @@ static void generate(u8 c){
  u8 j,n,k,index,used=0,extended=0;
  cue=c-1+(mode==2?0x1d00:mode?128:0);lastCue=c;chatting=1;
  /* Preserve the original introspection distribution for first-person questions. */
- decoder=c==CHAT_KEEPER?0:recurrentOnly?2:(c==25 && mode==2)?0:1;
+ /* The Keeper always uses his own cues and candidate lists. */
+ decoder=(recurrentOnly && c!=CHAT_KEEPER)?2:0;
  expanded=decoder==2;
  if(!rng)rng=12341;
  for(j=0;j<4;j++)context[j]=1;
@@ -76,7 +77,7 @@ static void generate(u8 c){
 #ifndef __CC65__
    a+=2;
 #endif
-   v=combinedScore(index,t)+(unsigned)dice()/3;index+=2;
+   v=candidateScore(index,t)+sampleNoise();index+=2;
    if(!k && t==firstWord && v>60)v-=60;
    if(t==2 && !*noun)continue;
    if(k>2 && t==context[1] && context[0]==context[2])continue;

@@ -72,13 +72,22 @@ if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance"):
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")
  finish()
+if len(sys.argv)>2 and sys.argv[2]=="keeper":
+ ask("DEEP CHAT","I CAN HEAR YOU")
+ ask("WHO IS THE KEEPER","LEFT IN MAY")
+ ask("CAN HE HEAR YOU","HIS VOICE")
+ ask("IS HE DEAD","NEVER CHANGES")
+ ask("FREE CHAT","OPEN CHANNEL")
+ ask("TALK ABOUT DOGS","DOG")
+ finish()
 if len(sys.argv)>2 and sys.argv[2]=="topics":
  ask("WHO IS THE KEEPER","RETIRED IN MAY")
  ask("MORE","EVERY SUNDAY")
  ask("TELL ME ABOUT THE KEEPER","EVERY SUNDAY")
  ask("FREE CHAT","OPEN CHANNEL")
  ask("TALK ABOUT DOGS","DOG")
- ask("TALK MORE ABOUT SPACE","EARTH")
+ ask("TALK MORE ABOUT SPACE","")
+ assert any(word in show()[256:448] for word in (b"EARTH",b"LIGHT",b"STARS"))
  assert b'DOG' not in show()[256:448]
  ask("MORE?","")
  assert b'DOG' not in show()[256:448]

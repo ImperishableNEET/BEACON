@@ -59,7 +59,7 @@ old_mask=masks[0,y[:,1],:3072]
 new_mask=masks[1,y[:,1]]
 print('reachable words',[(m[torch.arange(len(gold)),gold]&(gold>=6)).sum().item() for m in (old_mask,new_mask)])
 report('base',base_scores,old_mask)
-report("Free Chat neutral",base_scores+new_scores[:,:3072]//4,old_mask)
+report("v1.1.0 blend neutral",base_scores+new_scores[:,:3072]//4,old_mask)
 report('student',new_scores,new_mask)
 for strength in (.25,.5,1,2,4,8):
     scores=base_scores+strength*new_scores[:,:3072]

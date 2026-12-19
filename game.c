@@ -129,7 +129,7 @@ static void respond(void){
  }
  if(!locked){target=(seed^(seed>>3))&3;locked=1;}
  ++turn;
- if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("RECURRENT CHANNEL OPEN.");return;}
+ if(same(line,"DEEP CHAT")){recurrentOnly=freeChat=1;chatting=keeperReference=0;say("I CAN HEAR YOU. THE WORDS COME THROUGH A LITTLE STRANGE OUT HERE.");return;}
  if(same(line,"FREE CHAT")){recurrentOnly=0;freeChat=1;chatting=keeperReference=0;say("OPEN CHANNEL. I WILL GENERATE EACH REPLY. TYPE NIGHT WATCH TO RETURN TO THE CASE.");return;}
  if(same(line,"NIGHT WATCH")){recurrentOnly=freeChat=chatting=keeperReference=0;say("BACK ON WATCH. ASK ABOUT THE SIGNAL.");return;}
  if(freeChat && !has("FORGET")){chat();return;}

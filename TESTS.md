@@ -2,7 +2,24 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes hidden activations. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
-## Recurrent build
+## Separate Free Chat and Deep Chat decoders
+
+Free Chat retains the stance classifier and uses only the original four-word model for generation. Deep Chat retains the recurrent model. A 256-byte table replaces division by three in the sampling loop while preserving each noise value. Both modes keep the dedicated Keeper decoder.
+
+Run `CYCLES=100 python3 conversation_bench.py /path/to/v1.1.0` with a clean v1.1.0 checkout. Each column covers the same 100 cycles of 23 prompts.
+
+| Measure | v1.1.0 | Current Free Chat |
+| --- | ---: | ---: |
+| Topical keyword checks / 1,000 | 579 | 574 |
+| Exact authored replies / 2,300 | 1,303 | 977 |
+| Unique replies / 2,300 | 148 | 240 |
+| Unfamiliar noun retained / 400 | 374 | 389 |
+| Keeper thread and switching / 600 | 581 | 585 |
+| Distinct role/negation triples / 100 | 100 | 100 |
+
+These are deterministic development probes. Exact matches undercount reuse. The repeated prompts do not measure accuracy on 2,300 independent questions. For the 12 standard prompts, bsnes Mercury Accuracy measured 1,026 frames total with v1.1.0, 664 after separating the decoders and 425 after optimizing sampling. Reply lengths vary. The Deep Chat host decoder matched v1.1.0 on all 120 replies in 40 cycles of WHO IS THE KEEPER, CAN HE HEAR YOU and IS HE DEAD. The ROM keeper test exercises the same three questions and switches back to Free Chat.
+
+## Historical v1.1.0 recurrent build
 
 Compared against the immediately preceding local build with v1.0.5 model bytes and the Keeper follow-up fix. For that base file the SHA-256 is `ba92e6686317756a61e94f73373bc128ae2096de73e43e2d31c18936c5a5a477`.
 
