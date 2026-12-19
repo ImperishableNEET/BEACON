@@ -15,6 +15,15 @@ Cartridge and browser downloads
   selected, uppercased set of prompts from the held-out trees. The raw
   dataset is distributed by OpenAssistant.
   https://huggingface.co/datasets/OpenAssistant/oasst1
+- Deep Chat training also used text from Project Gutenberg editions of
+  Emily Dickinson (12242), William Blake (1934), Christina Rossetti
+  (16950), Lewis Carroll (11), and George Eliot (145). The training
+  scripts normalize excerpts locally. The downloads are not bundled.
+  https://www.gutenberg.org/ebooks/12242
+  https://www.gutenberg.org/ebooks/1934
+  https://www.gutenberg.org/ebooks/16950
+  https://www.gutenberg.org/ebooks/11
+  https://www.gutenberg.org/ebooks/145
 - Several glyph tiles are derived from DejaVu Sans Mono Bold version
   2.37. BEACON rasterizes them into the SNES tile format.
   https://github.com/dejavu-fonts/dejavu-fonts/tree/version_2_37

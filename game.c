@@ -273,7 +273,7 @@ static void load(const char *s){
 #include "history.h"
 static void draw(void){
  u8 i;
- put(at(7,10),freeChat?"FREE CHAT":"VHF 16   ");
+ put(at(7,10),recurrentOnly?"DEEP CHAT":freeChat?"FREE CHAT":"VHF 16   ");
  blank(at(16,2),28);put(at(16,2),line);
  if(len<28)*at(16,2+len)='_';
  for(i=0;i<32;i++)*at(18+(i>>3)*2,4+(i&7)*3)=keys[page*32+i]+(i==pos?128:0);

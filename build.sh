@@ -34,8 +34,15 @@ assert not any(b[0xf8c0:0xfec0])
 b[0xf8c0:0xfec0]=asset('meteor.bin',1536)
 b.extend(asset('world.bin',35*32768))
 b.extend(asset('chat.bin',91*32768))
-assert b[101*32768:101*32768+3]==bytes.fromhex("0000f3"), "Run pack_recurrent.py first"
+assert b[101*32768:101*32768+3]==bytes.fromhex("0000f3"), "Run pack_deep.py first"
 assert len(b)==4194304
+# Reject a pre-GRU pack before jumping into this bank on the SA-1.
+assert b[119*32768+9216:119*32768+9218]==bytes([16,0])
+assert b[120*32768+20482] in range(243,247)
+gates=Path("gates.bin").read_bytes()
+pos=119*32768+0x6000
+assert 0<len(gates)<=8192 and not any(b[pos:pos+len(gates)])
+b[pos:pos+len(gates)]=gates
 decoder=Path("decoder.bin").read_bytes()
 start=101*32768+0x3100
 assert 0<len(decoder)<=0xa00 and not any(b[start:start+len(decoder)])

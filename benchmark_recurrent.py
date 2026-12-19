@@ -1,7 +1,7 @@
 """Compare both exported integer decoders on identical unseen whole-word prefixes."""
 from train_recurrent import *
 from pack_recurrent import old_edges
-d=Path('chat.bin').read_bytes()
+d=(ROOT/'v111.bin').read_bytes()
 packed=torch.frombuffer(bytearray(d),dtype=torch.int8)
 vectors=packed[72*B:88*B].view(-1,32).float()
 base_rows=packed[:61*B].view(-1,128).float()

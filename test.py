@@ -65,9 +65,9 @@ def ask(s,expected):
  print(show()[256:448])
  assert expected.encode() in show()[256:448]
 run(30)
-if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance"):
- ask("DEEP CHAT" if sys.argv[2]=="deep" else "FREE CHAT","")
- for q in open("stance-prompts.txt" if sys.argv[2]=="stance" else "unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():
+if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance","carry"):
+ ask("DEEP CHAT" if sys.argv[2] in ("deep","carry") else "FREE CHAT","")
+ for q in open("dream-memory.txt" if sys.argv[2]=="carry" else "stance-prompts.txt" if sys.argv[2]=="stance" else "unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():
   ask(q,"")
   print("CHAT"," ".join(show()[256:448].decode().split()))
  ask("NIGHT WATCH","BACK ON WATCH")

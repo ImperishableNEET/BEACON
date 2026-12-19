@@ -52,7 +52,6 @@ static void generate(u8 c){
 #endif
  u8 j,n,k,index,used=0,extended=0;
  cue=c-1+(mode==2?0x1d00:mode?128:0);lastCue=c;chatting=1;
- /* Preserve the original introspection distribution for first-person questions. */
  /* The Keeper always uses his own cues and candidate lists. */
  decoder=(recurrentOnly && c!=CHAT_KEEPER)?2:0;
  expanded=decoder==2;
@@ -60,7 +59,9 @@ static void generate(u8 c){
  for(j=0;j<4;j++)context[j]=1;
  for(k=0;k<28;k++){
   if(decoder!=2)makeHidden();
+#ifndef __CC65__
   if(decoder)advanceState(context[0]);
+#endif
   t=context[0];
   if(c==CHAT_KEEPER){
    for(j=0;j<sizeof(keeperWords)/sizeof(token);j++)if(keeperWords[j]==t)break;
@@ -92,6 +93,7 @@ static void generate(u8 c){
    }
    break;
   }
+  if(decoder)sequence[countDeep++]=w;
   if(!k)firstWord=w;
   if(w==2)strcpy(wordBuf,noun);
   else if(w>=3072)readPiece(w);
@@ -117,6 +119,7 @@ static u8 chatFollowup(void){
 }
 static void chat(void){
  u8 j=0,k,c=0,r,longest=0,keeperNamed,keeperPronoun,keeperFate;
+ if(recurrentOnly)beginReply();
  if(chatting && chatFollowup()){
   if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
@@ -129,6 +132,7 @@ static void chat(void){
   while(j<len && letter(line[j]))wordBuf[k++]=line[j++];
   wordBuf[k]=0;
   if(k){
+   if(recurrentOnly)attend();
    r=keyword(wordBuf);
    if(r && !same(wordBuf,"THINK") && !same(wordBuf,"FAVORITE") && !same(wordBuf,"FAVOURITE")){
     if(c && r!=c && !same(wordBuf,"LOVE") && !same(wordBuf,"YOU"))alternate=c;
@@ -156,5 +160,6 @@ static void chat(void){
  if(!*noun)strcpy(noun,"THAT");
  if(!c && chatting && (has("THAT")||has("IT")||has("THEM")))c=lastCue;
  if(!c){mode=0;c=has("THINK")?CHAT_OPINION:has("WHAT")||has("HOW")?CHAT_QUESTION:CHAT_UNKNOWN;}
+ if(recurrentOnly && c!=CHAT_KEEPER)seedDeep();
  generate(c);
 }

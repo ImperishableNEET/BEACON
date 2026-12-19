@@ -37,13 +37,15 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 
 ## How much does the neural model contribute?
 
-Send `DEEP CHAT` to hear the recurrent decoder on its own with a 4,096-unit vocabulary. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
+Choose **Deep chat** in Quick Messages and press **Send**, or type `DEEP CHAT`. IRIS writes short, often strange replies from a 4,096-unit vocabulary. Try `WHAT COLOR IS SILENCE` or `I FOUND A FLOWER` followed by `CAN YOU SEE IT`. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
+
+[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. In the [new tests](TESTS.md), the gated model carried more prompt words forward and repeated fewer phrases within a reply. It also gave fewer distinct answers, took longer and scored lower on general next-token prediction.
 
 The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
 
 On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of next tokens correctly. The original network scored **24.1%** and a bigram table scored **23.6%**.
 
-| Correct predictions | v1.1.0 blend | Recurrent alone | Original | Bigram |
+| Correct predictions | v1.1.0 blend | v1.1.0 recurrent alone | Original | Bigram |
 | --- | ---: | ---: | ---: | ---: |
 | 12,182 tokens | 3,106 | 3,087 | 2,936 | 2,881 |
 | 9,774 words only | 1,430 | 1,439 | 1,323 | 1,236 |
@@ -94,7 +96,7 @@ The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.
 
 - **Night Watch** tracks each boat’s light and sound. Only revealed clues count against a boat. Hypothetical questions use a separate set of possibilities. [Game logic](game.c) · [Reasoning](reasoning.h)
 - **Free Chat** uses the original 1,978,496-parameter four-word network and an 8,192-weight classifier for negation and who misses whom. The SA-1 scores batches of continuations from a 3,072-token vocabulary. In bsnes the 12 standard prompts averaged 35.4 frames per reply, down from 85.5 with the v1.1.0 blend. [Decoder](chat.h) · [SA-1](chat.s)
-- **Deep Chat** uses the 524,288-weight [recurrent model](recurrent.h) and 1,024 extra word pieces. The CPU encodes overlapping three-character groups and maintains a 16-value history. A new prompt resets neural history. Direct continuations such as `MORE` carry it forward.
+- **Deep Chat** runs a [32-unit gated recurrent network](gates.s) on the SA-1. A learned prompt encoder, recent prompt history and up to three content words help steer each reply. The sampler favors short lines and discourages repeated phrases. The training mix includes conversational text, literature and generated examples. Some replies reproduce training lines. See [Deep Chat measurements](TESTS.md).
 - **Verse** uses a separate 163-token model. It ranks alternatives within 16 sentence frames across six themes. [Verse generator](iris.h) · [Inference](infer.s)
 - **The coast** keeps moving while IRIS answers. A 64-step lighthouse sweep takes about 4.26 seconds. Two cloud layers move at different speeds. A separate fixed-seed generator varies the wind, village lights and shooting stars. Look for the first meteor about 30 seconds after boot. [Artwork](night.py) · [Animation and input](boot.s)
 - **Sound** comes from CC0 recordings played by the SNES audio hardware. [Recordings and credits](audio/README.md)
@@ -146,17 +148,20 @@ For full Free Chat training, download the [OpenAssistant OASST1 archive](https:/
 
 ```sh
 python3 prepare.py
-python3 learn_chat.py
-python3 evaluate.py
-cp chat.bin pre-neural-chat.bin
-python3 train_recurrent.py
-python3 pack_recurrent.py
-python3 benchmark_recurrent.py
+git show v1.0.5:chat.bin > pre-neural-chat.bin
+# Use v1.1.1 as the packing base to preserve Free Chat and Keeper bytes.
+git show v1.1.1:chat.bin > v111.bin
+python3 train_deep.py
+python3 voice.py
+python3 pack_deep.py . voice2 .9
+python3 benchmark_deep.py
 bash build.sh
 python3 player.py
 ```
 
-To evaluate the bundled model without retraining, run only `prepare.py`, supply the original v1.0.5 `chat.bin` as `pre-neural-chat.bin`, then run `benchmark_recurrent.py`. Work in a separate copy for training, which overwrites model files. The recurrent run used PyTorch 2.2.2 with CUDA for offline training. No teacher or training hardware is needed for play.
+Run the commands in Bash from a Git checkout with tags. Work in a separate copy as training overwrites files. For evaluation alone, keep the supplied `chat.bin`, run `prepare.py`, extract `git show v1.0.5:chat.bin > pre-neural-chat.bin` and `git show v1.1.1:chat.bin > v111.bin`, then run `python3 benchmark_deep.py`. The earlier `benchmark_recurrent.py` evaluates v1.1.1 bytes for the historical comparison.
+
+The Deep Chat run used PyTorch 2.2.2 and CUDA offline. The trainer fetches five text files from Project Gutenberg if absent. Check `sha256sum -c literature.sha256` for edition changes. [Training sources](notices/PROVENANCE.txt) and [training-only examples](voice.py) document the inputs. The standard ROM build needs no corpus, checkpoints or GPU.
 
 Preparation splits whole conversation trees before vocabulary selection, normalizes English turns and selects short sentences. Base training uses five passes over mixed examples and fourteen over local writing, with sampled softmax. Full training includes the Keeper fitting step. The legacy evaluate.py uses the base decoder with a neutral response mode and no sampling noise. Results can vary across environments.
 

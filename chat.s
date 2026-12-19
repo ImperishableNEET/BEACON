@@ -92,6 +92,11 @@ worker:
 poll:
  lda $00
  beq poll
+ lda $06
+ cmp #2
+ bne packedList
+ jml f:gates
+packedList:
  ; Packed 24-bit addresses, indexed by previous token or Keeper list.
  rep #$30
  .a16
@@ -106,6 +111,7 @@ poll:
  sep #$20
  .a8
  lda f:$f28002,x
+gotPointer:
  sta $0e
  sep #$10
  .i8
@@ -249,3 +255,4 @@ _jitter:
 .repeat 256, roll
  .byte roll / 3
 .endrepeat
+.include "gates.s"

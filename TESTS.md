@@ -1,8 +1,40 @@
 # SA-1 release validation
 
-This cartridge requires SA-1 support. The main CPU runs the game and computes hidden activations. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
+This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
-## Separate Free Chat and Deep Chat decoders
+## Gated Deep Chat versus v1.1.1
+
+[Compare 24 pairs without the model labels](DEEP-PAIRS.md). No independent human preference score is claimed. The best results are often short images, and failures still include fragments and misplaced emotional responses. In a separate development sequence, WHAT COLOR IS SILENCE gave “I LIKE THE SILENCE IN MY HANDS.” The line “I KEEP A CHAIR FOR THE SOUND OF YOU.” comes directly from dream.tsv.
+
+| Measure | v1.1.1 Deep Chat | Gated Deep Chat |
+| --- | ---: | ---: |
+| Matching topic word / 480 | 3 | 400 |
+| Prior noun in CAN YOU SEE IT / 96 | 0 | 72 |
+| Replies repeating a three-word sequence / 480 | 64 | 0 |
+| Distinct full replies / 480 | 467 | 295 |
+| Exact token sequence in new training pool / 480 | 3 | 34 |
+| Median words per reply | 10 | 6 |
+| Correct next tokens / 12,182 | 3,087 (25.3%) | 2,911 (23.9%) |
+| Correct words / 9,774 | 1,439 (14.7%) | 1,254 (12.8%) |
+| Mean frames for 12 prompts | 51.3 | 68.9 |
+
+Run `python3 compare_deep.py /path/to/v1.1.1 --save` on Linux against a clean checkout. The host calls the dialogue decoder directly, bypassing game commands. It repeats 24 prompts 20 times in order. Each has a manually chosen list of related words, matched as whole words with optional plural S. The eight follow-up pairs repeat twelve times. These probes favor familiar concrete nouns and the decoder explicitly boosts selected prompt words. They measure vocabulary carryover, not comprehension or general factual accuracy. Repetition counts use literal whitespace splits. The same prompts were used during development. For exact overlap, run `python3 training_overlap.py . deep-old.txt deep-current.txt` with the training files available. Both columns use the same **new** pool and omit partial matches, paraphrases and near copies.
+
+`benchmark_deep.py` compares neutral raw model scores from exported bytes with the true prefix supplied. It includes candidate pruning but excludes generation bonuses, sampling, cross-turn context and phrase penalties. This is the same 1,059-sentence OASST evaluation used for development. The new model is worse on this general text benchmark. We selected the more literary version after comparing multiple checkpoints. The 12-prompt bsnes Mercury Accuracy runs took 616 and 827 frames including different reply lengths. Physical cartridge timing remains untested.
+
+### Training and inference
+
+A 256-unit GRU teacher trained for five epochs on 92,917 rows including 67,358 short external conversations or sentence examples, 17,741 literary rows and repeated local examples. A 32-unit student trained for fourteen epochs followed by five with simulated integer weights. Distillation mixes 65% target loss and 35% softened teacher loss. Twelve additional epochs emphasize short dialogue, 24 original poetic examples and 7,020 generated training pairs before repetition. The export interpolates 90% of this final checkpoint with 10% of the earlier distilled student. Training uses floating-point gate operations. The deployed integer decoder approximates these with tables and fixed-point arithmetic.
+
+The 463,360 learned values in the Deep Chat network comprise 8,192 prompt rows of 32, 4,096 token rows of 16, 4,096 output rows of 32 and 96 gate/candidate rows of 48. Shorter token embeddings free 64 KiB inside the old 512 KiB region. The gates, lookup tables, SA-1 code, lexical index, style prior and separate candidate directory fit there. Extra Deep Chat candidate lists fit beside the original packed lists. No external inference is used.
+
+The prompt state decays by half on new messages. This is a fixed short-term memory rule. The GRU learns reset and update gates during generation. MORE continues the hidden state. IT and THEM can carry up to three indexed words forward. A small hashed history discourages recent word pairs, including across replies. Hash collisions can penalize unrelated pairs. A style prior favors the literary training distribution and the decoder favors ending after a sentence.
+
+### Regression checks
+
+The original model blocks, classifier, Keeper data and all 4,160 original candidate prefixes matched v1.1.1. Host comparisons matched all 600 Free Chat and 120 dedicated Keeper replies. The ROM matched 49 host outputs across verse, Free Chat, stance, Deep Chat and follow-ups. The topics and Keeper tests passed in bsnes. The Firefox test selects Deep chat in Quick Messages, sends a prompt, checks the Keeper and returns to Free Chat.
+
+## Historical v1.1.1 separate decoders
 
 Free Chat retains the stance classifier and uses only the original four-word model for generation. Deep Chat retains the recurrent model. A 256-byte table replaces division by three in the sampling loop while preserving each noise value. Both modes keep the dedicated Keeper decoder.
 
