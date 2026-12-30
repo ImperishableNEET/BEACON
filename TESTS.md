@@ -1,5 +1,27 @@
 # SA-1 release validation
 
+## Cadence — Deep Chat grammar against v1.3.7
+
+The GRU is frozen. Eight hand-defined contexts select learned preferences among 16 token classes. The cartridge adds a signed score to the GRU prediction before sampling. Three contexts model endings, including whether a comparison still needs LIKE. Nothing forces a sentence to end. The opening adjustment gives question words a small advantage. Four Deep-only candidate lists exchange weaker verb choices for LOOKS, FEELS, MEANS and SAYS without changing the number of random draws per list. WONDER already had several alternatives.
+
+Run python cadence.py after the existing packing and training steps and before bash build.sh. It fits 18 pairwise contrasts, including four corrected generations in cadence.tsv. Classes, scores and cloned lists use 2,594 bytes after the piece vocabulary. The state costs one byte of WRAM. No external inference. The supplied chat.bin includes this step.
+
+Run python bench_cadence.py ../Beacon137 cadence against an extracted v1.3.7 tree. Each conversation starts from the same host reset. The 360 follow-ups informed tuning. The last two columns count replies containing an associated word, a weak relevance measure.
+
+| Variant | EVER SLEEP | ? | Distinct | Familiar /144 | Unseen /216 |
+|---|---:|---:|---:|---:|---:|
+| v1.3.7 | 17 | 36 | 283 | 67 | 38 |
+| Candidate changes | 18 | 36 | 283 | 67 | 38 |
+| Plus clause and opening scores | 1 | 34 | 297 | 70 | 40 |
+| Plus endings | 1 | 41 | 290 | 67 | 37 |
+
+Direct question proxy (selected opening words and a question mark) rose from 7 to 21. On 570 poetry responses excluding the name command, distinct replies went from 400 to 396 and questions from 5 to 10. In a continuous run cycling all 24 dream.tsv prompts 100 times, exact lines at their corresponding prompt rose from 5 to 6. These are proxies. Compare the 24 changed exchanges in cadence-pairs.txt before opening cadence-key.txt. No independent human ratings yet.
+
+A separate post-selection test (python cadence_transfer.py ../Beacon137) used 16 subjects and six paths each. The specified malformed patterns fell from 19 to 0 in 384 replies, questions rose from 28 to 43 and distinct replies fell from 297 to 292. Repetition persists. “I wonder what the light looks like?” appeared 11 times. “I wonder what the answer?” still appeared three times. The reserved resonance-test.txt association result slipped from 7 to 6 of 216 with 4 controls each. No evidence of better overall topic tracking.
+
+Both versions recalled 118/120 facts in bench_reverie.py. The host matched 2,000 mixed Free Chat responses, 20,000 AM I REAL replies (82 confessions) and 360 Keeper answers. Host checks, bsnes-mercury accuracy hybrid and memory tests passed. A fresh DC / I FOUND A SUNSET / HOW SO / AND THEN / WHY yielded the same text in bsnes and offline Firefox. No physical cartridge test.
+
+
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
 ## Resonance v1.3.7 versus v1.3.6 (39d50c6)

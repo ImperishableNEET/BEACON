@@ -185,10 +185,37 @@ static u8 countDeep;
 /* Cache sequence positions, so even 27 matching followers fit in WRAM. */
 static u8 followers[27], followerCount;
 #ifdef __CC65__
-#pragma code-name(push, "CODE")
+#pragma code-name(push, "EXTENDED")
 #endif
+/* Deep-only clause residual. No compulsory punctuation or stop tokens. */
+static u8 clause;
+static void clauseStep(void){
+ token a=context[0], b=context[1], c=context[2];
+ clause=0;
+ if(!countDeep)clause=7; /* opening */
+ else if(a==14 && b==17 && c==72 && context[3]==8)clause=8; /* how would you feel */
+ else if(b==250 && a==45)clause=2; /* wonder what */
+ else if(c==45 && context[3]==250 && (b==25 || b==31 || b==141 || b==10))clause=1;
+ else if((a==84 || a==281 || a==114) && countDeep>2 && sequence[1]==250)clause=3;
+ else if((c==142 || c==87) && (b==25 || b==31 || b==141 || b==10))clause=6;
+ else if(countDeep>=5 && a==131){
+  if(sequence[1]==250)clause=5;
+  else if(sequence[0]==45 || sequence[0]==8)clause=4;
+ }
+}
+static int cadence(token t){
+ u8 old=bank,id;
+ int score;
+ bank=229;
+ id=farRead(26624+(t>>1));
+ if(t&1)id>>=4;
+ score=(signed char)farRead(28672+16u*clause+(id&15));
+ bank=old;
+ return score*8;
+}
 static void collectFollowers(void){
  u8 j;
+ clauseStep();
  followerCount=0;
  for(j=1;j<countDeep;j++){
   if(sequence[j-1]==context[0])followers[followerCount++]=j;
@@ -207,6 +234,7 @@ static unsigned dreamScore(u8 index,token t){
  unsigned v=((unsigned)recurrentScore(index,t)+32768u)>>1;
  u8 old=bank,j;
  if(!t && (context[0]==3 || context[0]==4))return 30000;
+ if(clause)v+=cadence(t);
  if(t>5){
   int prior;
   bank=248;

@@ -58,35 +58,35 @@ On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of ne
 
 Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](TESTS.md)
 
-## Deep Chat in v1.3.7 · Resonance
+## Deep Chat in v1.3.8 · Cadence
 
-Type `DC` to open Deep Chat. This exchange came from the offline browser player.
+Type `DC` to open Deep Chat. This exchange came from the offline player.
 
 > **I FOUND A SUNSET** · I found the radio in my room.
 >
-> **AND THEN** · The sun is a door in the sky.
+> **HOW SO** · The sun is a door in the sky.
 >
-> **AND THEN** · I wonder what the light ever sleep?
+> **AND THEN** · I wonder what the light sounds like?
 >
 > **WHY** · I am a light in the dark.
 
 ![IRIS follows a sunset from a radio in her room to a door in the sky](Deep-Chat.gif)
 
-IRIS can give different answers to the same prompt. In bsnes, she answered the first `AND THEN` with “I never knew the sun is a door.”
+In v1.3.7, the same exchange produced “I wonder what the light ever sleep?” Cadence teaches IRIS which verbs and endings fit a question. The SNES scores each candidate using the last few words and a small table learned from grammatical contrasts. The new data takes 2,594 bytes on the 4 MiB cartridge.
 
-Resonance gives the language model and conversation memory separate contributions to each word’s score. The SA-1 uses a 256-byte table learned from Deep Chat’s candidate lists to favor words related to the subject. Images from the last two replies count against repetition. The whole game fits in a 4 MiB cartridge.
-
-| Replies containing a related word | v1.3.6 | v1.3.7 |
+| Across 384 follow-ups | v1.3.7 | v1.3.8 |
 | --- | ---: | ---: |
-| Familiar subjects | 44/144 | 67/144 |
-| Unfamiliar subjects | 21/216 | 38/216 |
-| Subjects reserved for evaluation | 3/216 | 7/216 |
+| Matches for the targeted grammar errors | 19 | 0 |
+| Replies with a question mark | 28 | 43 |
+| Distinct replies | 297 | 292 |
 
-These tests count word matches. The smaller gain on reserved prompts and the broken grammar in the exchange above show where IRIS still struggles. Direct recall held at 118/120, and all 360 Keeper comparisons matched. [Benchmarks and limitations](TESTS.md)
+IRIS still asks incomplete questions and repeats “I wonder what the light looks like?” Topic tracking on reserved prompts slipped from 7 to 6 related replies out of 216. Factual recall held at 118/120. All 360 Keeper comparisons matched.
 
-![IRIS says THE SUN IS A DOOR IN THE SKY in the offline player](Deep-Chat.png)
+[Read the benchmarks](TESTS.md) · [Compare 24 exchanges blind](cadence-pairs.txt) · [Reveal the versions](cadence-key.txt)
 
-![Night Watch in bsnes shows the red lamp clue](screen.png)
+![IRIS asks what the light sounds like in Deep Chat](Deep-Chat.png)
+
+![Night Watch in bsnes shows the red lamp and horn clues](screen.png)
 
 ## Controls
 
