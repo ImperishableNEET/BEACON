@@ -52,6 +52,7 @@ static void saveImage(void){
   token w=sequence[--i];
   if(concrete(w)){imagined[writeAt]=w;break;}
  }
+ finishThought();
  writeAt=(writeAt+1)&7;
 }
 static void generate(u8 c){
@@ -138,7 +139,7 @@ static void chat(void){
  if(recurrentOnly)beginReply();
  if(chatting && chatFollowup()){
   if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
-  if(recurrentOnly && carryFocus){
+  if(recurrentOnly && (carryFocus || said[active])){
    encodePrompt();
    memoryRoute=1;
    queryRecall();

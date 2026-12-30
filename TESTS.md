@@ -2,6 +2,22 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Reverie versus v1.3.3 f22cd93
+
+Run bench_reverie.py, bench_recall.py, bench_recall.py with --chain and memory_bench.py with the baseline folder first. Train as below using v1.3.3 for sampling.
+
+| Deep Chat | Recall | Reverie |
+|---|---:|---:|
+| Found noun after two detours, ten prompts x twelve nouns | 71/120 | 116/120 |
+| Same noun three replies later | 2/120 | 111/120 |
+| Forced shared / image pairs of 660 | 597 / 590 | 611 / 593 |
+| Forced chain after one / two turns of 660 | 516 / 564 | 660 / 659 |
+| Distinct replies / top eight openings in 600 | 401 / 178 | 401 / 178 |
+
+Chain injects a known noun then forces identical book replies. All-vocabulary paired likelihoods retain retrieval but omit candidate filtering and copying. Development prompts overlap training. Mentions count even in nonsense. Removing focus on four forms left 1/48 immediate and 1/48 final mentions. Removing the trace too gave 0 and 7. No independent trace gain established.
+
+Thirteen distilled actions include continuations. Synthetic sequences use paraphrase contrasts and sampled reply pools. Learned event logits rank compatible slots with fixed age and active biases. Eight signed channels per slot pool final decoder state with confidence-gated diagonal recurrence. Projection and update are fixed, not a separately trained GRU. Generator frozen. Corrections clear neural history and use shared memory. Keeper and AM I REAL matched. bsnes passed reverie and memory scripts.
+
 ## Deep Chat episodic retrieval versus v1.3.2
 
 Baseline 532417c. Run python bench_recall.py ../Beacon132 and python memory_bench.py ../Beacon132 against an extracted baseline with GCC and NumPy. To retrain the route and pointer scores use python train_recall.py ../Beacon132 DATA_DIRECTORY with PyTorch and the examples.json from prepare.py. The standard build uses recall.inc.

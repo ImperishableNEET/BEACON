@@ -62,7 +62,9 @@ Each prediction starts with the correct prefix. We used this set to compare blen
 
 ![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
-Type `DC` for Deep Chat. IRIS can retrieve a word from each of eight recent turns, including an image from her own reply. Here's one conversation from v1.3.3.
+### Reverie · v1.3.4
+
+Type `DC` for Deep Chat. Tell IRIS about three things, then ask about the first one. Here’s what happened on the cartridge in bsnes.
 
 > **I FOUND A CLOCK** · I found the clock.
 >
@@ -70,19 +72,25 @@ Type `DC` for Deep Chat. IRIS can retrieve a word from each of eight recent turn
 >
 > **I LOST A BOOK** · I wonder about the book.
 >
-> **WHAT DID I PICK UP** · The clock is a dream.
+> **WHAT DID I FIND** · The clock is still, a little like you.
 >
-> **WHAT DID I LOSE** · I thought the book was gone.
+> **AND THEN** · The clock is in the dream.
+>
+> **WHY** · I am a clock on the sea.
+>
+> **IS IT STILL THERE** · I can hear the clock.
 
-![IRIS remembers a clock and a book after two changes of subject](Deep-Chat.gif)
+![Deep Chat follows the clock through three more questions](Deep-Chat.gif)
 
-On three follow-up phrasings, IRIS named the original object in 35 of 36 trials after two detours. `REMIND ME WHAT I FOUND` missed all twelve. [Memory experiments](TESTS.md)
+IRIS keeps eight turns of memory. Each can hold a word from you, an image from her reply and a compressed trace of what she said. A retrained classifier helps her decide when to follow an earlier thought.
 
-![IRIS answers WHAT COLOR IS SILENCE with I CAN HEAR YOUR SILENCE IN MY HANDS.](Deep-Chat.png)
+Across ten ways of asking about twelve objects, IRIS named the right object **116 times in 120**, up from 71 in Recall. Three replies later she still mentioned it 111 times, up from two. She can get stuck repeating a noun. These tests count mentions, some questions overlap training, and much of the gain depends on giving the remembered word a bonus. [Neural tests and limitations](TESTS.md)
 
-![Night Watch introduces IRIS and the Keeper](screen.png)
+![IRIS answers WHAT DID I FIND with THE CLOCK IS STILL, A LITTLE LIKE YOU.](Deep-Chat.png)
 
-**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 51.4 frames in v1.3.3 and 49.3 in v1.3.2. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
+![IRIS explains how to identify the boat that sent the SOS](screen.png)
+
+**Earlier Deep Chat timings.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 51.4 frames in v1.3.3 and 49.3 in v1.3.2. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
 
 
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.

@@ -5,22 +5,22 @@ boot.o:
     HEADER            Offs=000000  Size=000040  Align=00001  Fill=0000
 game.o:
     CODE              Offs=000000  Size=003063  Align=00001  Fill=0000
-    RODATA            Offs=000000  Size=003FFF  Align=00001  Fill=0000
-    BSS               Offs=000000  Size=000880  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=004209  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=0008C4  Align=00001  Fill=0000
     DATA              Offs=000000  Size=000004  Align=00001  Fill=0000
     EPISODES          Offs=000000  Size=0001EF  Align=00001  Fill=0000
-    EXTENDED          Offs=000000  Size=003550  Align=00001  Fill=0000
+    EXTENDED          Offs=000000  Size=003968  Align=00001  Fill=0000
     DECODER           Offs=000000  Size=000880  Align=00001  Fill=0000
 infer.o:
     CODE              Offs=003063  Size=0000AD  Align=00001  Fill=0000
-    BSS               Offs=000880  Size=000026  Align=00001  Fill=0000
+    BSS               Offs=0008C4  Size=000026  Align=00001  Fill=0000
     MODEL             Offs=000000  Size=008000  Align=00001  Fill=0000
 chat.o:
     CODE              Offs=003110  Size=0001A2  Align=00001  Fill=0000
     DECODER           Offs=000880  Size=000100  Align=00001  Fill=0000
     GATES             Offs=000000  Size=001469  Align=00001  Fill=0000
 none.lib(_hextab.o):
-    RODATA            Offs=003FFF  Size=000010  Align=00001  Fill=0000
+    RODATA            Offs=004209  Size=000010  Align=00001  Fill=0000
 none.lib(add.o):
     CODE              Offs=0032B2  Size=00001C  Align=00001  Fill=0000
 none.lib(addeqsp.o):
@@ -35,131 +35,145 @@ none.lib(aslax3.o):
     CODE              Offs=003300  Size=00000E  Align=00001  Fill=0000
 none.lib(aslax4.o):
     CODE              Offs=00330E  Size=000011  Align=00001  Fill=0000
+none.lib(asrax1.o):
+    CODE              Offs=00331F  Size=00000A  Align=00001  Fill=0000
+none.lib(asrax2.o):
+    CODE              Offs=003329  Size=00000F  Align=00001  Fill=0000
+none.lib(asrax3.o):
+    CODE              Offs=003338  Size=000014  Align=00001  Fill=0000
+none.lib(asrax4.o):
+    CODE              Offs=00334C  Size=000019  Align=00001  Fill=0000
 none.lib(bneg.o):
-    CODE              Offs=00331F  Size=00000E  Align=00001  Fill=0000
+    CODE              Offs=003365  Size=00000E  Align=00001  Fill=0000
 none.lib(compl.o):
-    CODE              Offs=00332D  Size=000009  Align=00001  Fill=0000
+    CODE              Offs=003373  Size=000009  Align=00001  Fill=0000
 none.lib(decax1.o):
-    CODE              Offs=003336  Size=000007  Align=00001  Fill=0000
+    CODE              Offs=00337C  Size=000007  Align=00001  Fill=0000
 none.lib(decax2.o):
-    CODE              Offs=00333D  Size=000007  Align=00001  Fill=0000
+    CODE              Offs=003383  Size=000007  Align=00001  Fill=0000
 none.lib(decaxy.o):
-    CODE              Offs=003344  Size=000009  Align=00001  Fill=0000
+    CODE              Offs=00338A  Size=000009  Align=00001  Fill=0000
 none.lib(decsp1.o):
-    CODE              Offs=00334D  Size=000009  Align=00001  Fill=0000
+    CODE              Offs=003393  Size=000009  Align=00001  Fill=0000
 none.lib(decsp2.o):
-    CODE              Offs=003356  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=00339C  Size=00000D  Align=00001  Fill=0000
 none.lib(decsp3.o):
-    CODE              Offs=003363  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=0033A9  Size=00000D  Align=00001  Fill=0000
 none.lib(decsp4.o):
-    CODE              Offs=003370  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=0033B6  Size=00000D  Align=00001  Fill=0000
 none.lib(decsp5.o):
-    CODE              Offs=00337D  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=0033C3  Size=00000D  Align=00001  Fill=0000
 none.lib(decsp7.o):
-    CODE              Offs=00338A  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=0033D0  Size=00000D  Align=00001  Fill=0000
 none.lib(decsp8.o):
-    CODE              Offs=003397  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=0033DD  Size=00000D  Align=00001  Fill=0000
 none.lib(eq.o):
-    CODE              Offs=0033A4  Size=00000A  Align=00001  Fill=0000
+    CODE              Offs=0033EA  Size=00000A  Align=00001  Fill=0000
 none.lib(icmp.o):
-    CODE              Offs=0033AE  Size=00002E  Align=00001  Fill=0000
+    CODE              Offs=0033F4  Size=00002E  Align=00001  Fill=0000
 none.lib(incax1.o):
-    CODE              Offs=0033DC  Size=000007  Align=00001  Fill=0000
+    CODE              Offs=003422  Size=000007  Align=00001  Fill=0000
 none.lib(incax2.o):
-    CODE              Offs=0033E3  Size=000007  Align=00001  Fill=0000
+    CODE              Offs=003429  Size=000007  Align=00001  Fill=0000
 none.lib(incax3.o):
-    CODE              Offs=0033EA  Size=000005  Align=00001  Fill=0000
-none.lib(incax7.o):
-    CODE              Offs=0033EF  Size=000005  Align=00001  Fill=0000
-none.lib(incaxy.o):
-    CODE              Offs=0033F4  Size=00000B  Align=00001  Fill=0000
-none.lib(incsp1.o):
-    CODE              Offs=0033FF  Size=000007  Align=00001  Fill=0000
-none.lib(incsp2.o):
-    CODE              Offs=003406  Size=000016  Align=00001  Fill=0000
-none.lib(incsp3.o):
-    CODE              Offs=00341C  Size=000005  Align=00001  Fill=0000
-none.lib(incsp4.o):
-    CODE              Offs=003421  Size=000005  Align=00001  Fill=0000
-none.lib(incsp5.o):
-    CODE              Offs=003426  Size=000005  Align=00001  Fill=0000
-none.lib(incsp6.o):
-    CODE              Offs=00342B  Size=000005  Align=00001  Fill=0000
-none.lib(incsp7.o):
     CODE              Offs=003430  Size=000005  Align=00001  Fill=0000
-none.lib(incsp8.o):
+none.lib(incax7.o):
     CODE              Offs=003435  Size=000005  Align=00001  Fill=0000
+none.lib(incax8.o):
+    CODE              Offs=00343A  Size=000005  Align=00001  Fill=0000
+none.lib(incaxy.o):
+    CODE              Offs=00343F  Size=00000B  Align=00001  Fill=0000
+none.lib(incsp1.o):
+    CODE              Offs=00344A  Size=000007  Align=00001  Fill=0000
+none.lib(incsp2.o):
+    CODE              Offs=003451  Size=000016  Align=00001  Fill=0000
+none.lib(incsp3.o):
+    CODE              Offs=003467  Size=000005  Align=00001  Fill=0000
+none.lib(incsp4.o):
+    CODE              Offs=00346C  Size=000005  Align=00001  Fill=0000
+none.lib(incsp5.o):
+    CODE              Offs=003471  Size=000005  Align=00001  Fill=0000
+none.lib(incsp6.o):
+    CODE              Offs=003476  Size=000005  Align=00001  Fill=0000
+none.lib(incsp7.o):
+    CODE              Offs=00347B  Size=000005  Align=00001  Fill=0000
+none.lib(incsp8.o):
+    CODE              Offs=003480  Size=000005  Align=00001  Fill=0000
 none.lib(itoa.o):
-    CODE              Offs=00343A  Size=000094  Align=00001  Fill=0000
-    RODATA            Offs=00400F  Size=000007  Align=00001  Fill=0000
+    CODE              Offs=003485  Size=000094  Align=00001  Fill=0000
+    RODATA            Offs=004219  Size=000007  Align=00001  Fill=0000
 none.lib(ldai.o):
-    CODE              Offs=0034CE  Size=00000C  Align=00001  Fill=0000
+    CODE              Offs=003519  Size=00000C  Align=00001  Fill=0000
 none.lib(ldaxi.o):
-    CODE              Offs=0034DA  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=003525  Size=00000D  Align=00001  Fill=0000
 none.lib(ldaxsp.o):
-    CODE              Offs=0034E7  Size=000009  Align=00001  Fill=0000
+    CODE              Offs=003532  Size=000009  Align=00001  Fill=0000
 none.lib(makebool.o):
-    CODE              Offs=0034F0  Size=00002C  Align=00001  Fill=0000
+    CODE              Offs=00353B  Size=00002C  Align=00001  Fill=0000
+none.lib(memchr.o):
+    CODE              Offs=003567  Size=000032  Align=00001  Fill=0000
 none.lib(memcpy.o):
-    CODE              Offs=00351C  Size=00003C  Align=00001  Fill=0000
+    CODE              Offs=003599  Size=00003C  Align=00001  Fill=0000
 none.lib(memset.o):
-    CODE              Offs=003558  Size=00005D  Align=00001  Fill=0000
+    CODE              Offs=0035D5  Size=00005D  Align=00001  Fill=0000
 none.lib(mul.o):
-    CODE              Offs=0035B5  Size=000045  Align=00001  Fill=0000
+    CODE              Offs=003632  Size=000045  Align=00001  Fill=0000
 none.lib(mul8.o):
-    CODE              Offs=0035FA  Size=00003A  Align=00001  Fill=0000
+    CODE              Offs=003677  Size=00003A  Align=00001  Fill=0000
 none.lib(mulax10.o):
-    CODE              Offs=003634  Size=000019  Align=00001  Fill=0000
+    CODE              Offs=0036B1  Size=000019  Align=00001  Fill=0000
 none.lib(mulax3.o):
-    CODE              Offs=00364D  Size=000011  Align=00001  Fill=0000
+    CODE              Offs=0036CA  Size=000011  Align=00001  Fill=0000
 none.lib(mulax5.o):
-    CODE              Offs=00365E  Size=000014  Align=00001  Fill=0000
+    CODE              Offs=0036DB  Size=000014  Align=00001  Fill=0000
 none.lib(mulax7.o):
-    CODE              Offs=003672  Size=000019  Align=00001  Fill=0000
+    CODE              Offs=0036EF  Size=000019  Align=00001  Fill=0000
 none.lib(popptr1.o):
-    CODE              Offs=00368B  Size=00000E  Align=00001  Fill=0000
+    CODE              Offs=003708  Size=00000E  Align=00001  Fill=0000
 none.lib(pusha.o):
-    CODE              Offs=003699  Size=000016  Align=00001  Fill=0000
+    CODE              Offs=003716  Size=000016  Align=00001  Fill=0000
 none.lib(pushax.o):
-    CODE              Offs=0036AF  Size=00001A  Align=00001  Fill=0000
+    CODE              Offs=00372C  Size=00001A  Align=00001  Fill=0000
 none.lib(pushw.o):
-    CODE              Offs=0036C9  Size=00000F  Align=00001  Fill=0000
+    CODE              Offs=003746  Size=00000F  Align=00001  Fill=0000
 none.lib(pushwsp.o):
-    CODE              Offs=0036D8  Size=00001C  Align=00001  Fill=0000
+    CODE              Offs=003755  Size=00001C  Align=00001  Fill=0000
+none.lib(return0.o):
+    CODE              Offs=003771  Size=000004  Align=00001  Fill=0000
 none.lib(shl.o):
-    CODE              Offs=0036F4  Size=000033  Align=00001  Fill=0000
+    CODE              Offs=003775  Size=000033  Align=00001  Fill=0000
 none.lib(shrax1.o):
-    CODE              Offs=003727  Size=000008  Align=00001  Fill=0000
+    CODE              Offs=0037A8  Size=000008  Align=00001  Fill=0000
 none.lib(shrax3.o):
-    CODE              Offs=00372F  Size=00000E  Align=00001  Fill=0000
+    CODE              Offs=0037B0  Size=00000E  Align=00001  Fill=0000
 none.lib(shrax4.o):
-    CODE              Offs=00373D  Size=000011  Align=00001  Fill=0000
+    CODE              Offs=0037BE  Size=000011  Align=00001  Fill=0000
 none.lib(staspidx.o):
-    CODE              Offs=00374E  Size=000016  Align=00001  Fill=0000
+    CODE              Offs=0037CF  Size=000016  Align=00001  Fill=0000
 none.lib(staxsp.o):
-    CODE              Offs=003764  Size=00000B  Align=00001  Fill=0000
+    CODE              Offs=0037E5  Size=00000B  Align=00001  Fill=0000
 none.lib(staxspi.o):
-    CODE              Offs=00376F  Size=00001B  Align=00001  Fill=0000
+    CODE              Offs=0037F0  Size=00001B  Align=00001  Fill=0000
 none.lib(strchr.o):
-    CODE              Offs=00378A  Size=000027  Align=00001  Fill=0000
+    CODE              Offs=00380B  Size=000027  Align=00001  Fill=0000
 none.lib(strcpy.o):
-    CODE              Offs=0037B1  Size=00001F  Align=00001  Fill=0000
+    CODE              Offs=003832  Size=00001F  Align=00001  Fill=0000
 none.lib(strlen.o):
-    CODE              Offs=0037D0  Size=000016  Align=00001  Fill=0000
+    CODE              Offs=003851  Size=000016  Align=00001  Fill=0000
 none.lib(strncmp.o):
-    CODE              Offs=0037E6  Size=000039  Align=00001  Fill=0000
+    CODE              Offs=003867  Size=000039  Align=00001  Fill=0000
 none.lib(strstr.o):
-    CODE              Offs=00381F  Size=000052  Align=00001  Fill=0000
+    CODE              Offs=0038A0  Size=000052  Align=00001  Fill=0000
 none.lib(sub.o):
-    CODE              Offs=003871  Size=000015  Align=00001  Fill=0000
+    CODE              Offs=0038F2  Size=000015  Align=00001  Fill=0000
 none.lib(subeqsp.o):
-    CODE              Offs=003886  Size=000015  Align=00001  Fill=0000
+    CODE              Offs=003907  Size=000015  Align=00001  Fill=0000
 none.lib(subysp.o):
-    CODE              Offs=00389B  Size=00000D  Align=00001  Fill=0000
+    CODE              Offs=00391C  Size=00000D  Align=00001  Fill=0000
 none.lib(udiv.o):
-    CODE              Offs=0038A8  Size=00004F  Align=00001  Fill=0000
+    CODE              Offs=003929  Size=00004F  Align=00001  Fill=0000
 none.lib(umod.o):
-    CODE              Offs=0038F7  Size=000011  Align=00001  Fill=0000
+    CODE              Offs=003978  Size=000011  Align=00001  Fill=0000
 none.lib(zeropage.o):
     ZEROPAGE          Offs=000000  Size=00001A  Align=00001  Fill=0000
 
@@ -171,79 +185,83 @@ Name                   Start     End    Size  Align
 ZEROPAGE              000000  000019  00001A  00001
 EPISODES              000200  0003EE  0001EF  00001
 DATA                  000800  000803  000004  00001
-BSS                   000804  0010A9  0008A6  00001
+BSS                   000804  0010ED  0008EA  00001
 DECODER               001100  001A7F  000980  00001
-EXTENDED              004000  00754F  003550  00001
+EXTENDED              004000  007967  003968  00001
 MODEL                 008000  00FFFF  008000  00001
 STARTUP               008000  0083FD  0003FE  00001
-CODE                  0083FE  00BD05  003908  00001
-RODATA                00BD06  00FD1B  004016  00001
+CODE                  0083FE  00BD86  003989  00001
+RODATA                00BD87  00FFA6  004220  00001
 HEADER                00FFC0  00FFFF  000040  00001
 GATES                 FBE000  FBF468  001469  00001
 
 
 Exports list by name:
 ---------------------
-__DATA_LOAD__             00FD1C RLA    __DATA_RUN__              000800 RLA
+__DATA_LOAD__             00FFA7 RLA    __DATA_RUN__              000800 RLA
 __DATA_SIZE__             000004 REA    __DECODER_SIZE__          000980 REA
-__EXTENDED_SIZE__         003550 REA    __bzero                   00B956 RLA
-__hextab                  00FD05 RLA    _context                  000C8C RLA
+__EXTENDED_SIZE__         003968 REA    __bzero                   00B9D3 RLA
+__hextab                  00FF90 RLA    _context                  000C8C RLA
 _cue                      000C94 RLA    _farRead                  00820E RLA
 _feed                     00B492 RLA    _frame                    0081E6 RLA
-_game                     00B0EF RLA    _hidden                   001084 RLA
+_game                     00B0EF RLA    _hidden                   0010C8 RLA
 _jitter                   001980 RLA    _makeHidden               00B50E RLA
-_memcpy                   00B91A RLA    _pad                      000100 REA
-_rank                     00B4D2 RLA    _readModel                00B461 RLA
-_scoreBatch               00B59E RLA    _strchr                   00BB88 RLA
-_strcpy                   00BBAF RLA    _strlen                   00BBCE RLA
-_strncmp                  00BBE4 RLA    _strstr                   00BC1D RLA
-_utoa                     00B898 RLA    addeq0sp                  00B6CC RLA
-addeqysp                  00B6CE RLA    addysp                    00B6DE RLA
-addysp1                   00B6DD RLA    aslax1                    00B6EB RLA
-aslax4                    00B70C RLA    aslaxy                    00BAF9 RLA
-bnega                     00B721 RLA    bnegax                    00B71D RLA
-booleq                    00B8F4 RLA    boolne                    00B8EE RLA
-boolult                   00B90D RLA    complax                   00B72B RLA
-decax1                    00B734 RLA    decax2                    00B73B RLA
-decaxy                    00B742 RLA    decsp1                    00B74B RLA
-decsp2                    00B754 RLA    decsp3                    00B761 RLA
-decsp4                    00B76E RLA    decsp5                    00B77B RLA
-decsp7                    00B788 RLA    decsp8                    00B795 RLA
-incax1                    00B7DA RLA    incax2                    00B7E1 RLA
-incax3                    00B7E8 RLA    incax4                    00B7F2 RLA
-incax7                    00B7ED RLA    incaxy                    00B7F4 RLA
-incsp1                    00B7FD RLA    incsp2                    00B80C RLA
-incsp3                    00B81A RLA    incsp4                    00B81F RLA
-incsp5                    00B824 RLA    incsp6                    00B829 RLA
-incsp7                    00B82E RLA    incsp8                    00B833 RLA
-ldaidx                    00B8CC RLA    ldax0sp                   00B8E5 RLA
-ldaxi                     00B8D8 RLA    ldaxidx                   00B8DA RLA
-ldaxysp                   00B8E7 RLA    mul8x16                   00B9FA RLA
-mul8x16a                  00BA04 RLA    mulax10                   00BA32 RLA
-mulax3                    00BA4B RLA    mulax5                    00BA5C RLA
-mulax7                    00BA70 RLA    popax                     00B804 RLA
-popptr1                   00BA89 RLA    ptr1                      000008 RLZ
-ptr2                      00000A RLZ    ptr3                      00000C RLZ
-ptr4                      00000E RLZ    push0                     00BAAD RLA
-pusha                     00BA9B RLA    pusha0                    00BAAF RLA
-pushax                    00BAB1 RLA    pushw                     00BAC7 RLA
-pushw0sp                  00BAD6 RLA    pushwysp                  00BAD8 RLA
-regsave                   000004 RLZ    shlax1                    00B6EB RLA
+_memchr                   00B965 RLA    _memcpy                   00B997 RLA
+_pad                      000100 REA    _rank                     00B4D2 RLA
+_readModel                00B461 RLA    _scoreBatch               00B59E RLA
+_strchr                   00BC09 RLA    _strcpy                   00BC30 RLA
+_strlen                   00BC4F RLA    _strncmp                  00BC65 RLA
+_strstr                   00BC9E RLA    _utoa                     00B8E3 RLA
+addeq0sp                  00B6CC RLA    addeqysp                  00B6CE RLA
+addysp                    00B6DE RLA    addysp1                   00B6DD RLA
+aslax1                    00B6EB RLA    aslax3                    00B6FE RLA
+aslax4                    00B70C RLA    aslaxy                    00BB7A RLA
+asrax1                    00B71D RLA    asrax2                    00B727 RLA
+asrax3                    00B736 RLA    asrax4                    00B74A RLA
+bnega                     00B767 RLA    bnegax                    00B763 RLA
+booleq                    00B93F RLA    boolne                    00B939 RLA
+boolult                   00B958 RLA    complax                   00B771 RLA
+decax1                    00B77A RLA    decax2                    00B781 RLA
+decaxy                    00B788 RLA    decsp1                    00B791 RLA
+decsp2                    00B79A RLA    decsp3                    00B7A7 RLA
+decsp4                    00B7B4 RLA    decsp5                    00B7C1 RLA
+decsp7                    00B7CE RLA    decsp8                    00B7DB RLA
+incax1                    00B820 RLA    incax2                    00B827 RLA
+incax3                    00B82E RLA    incax4                    00B83D RLA
+incax7                    00B833 RLA    incax8                    00B838 RLA
+incaxy                    00B83F RLA    incsp1                    00B848 RLA
+incsp2                    00B857 RLA    incsp3                    00B865 RLA
+incsp4                    00B86A RLA    incsp5                    00B86F RLA
+incsp6                    00B874 RLA    incsp7                    00B879 RLA
+incsp8                    00B87E RLA    ldaidx                    00B917 RLA
+ldax0sp                   00B930 RLA    ldaxi                     00B923 RLA
+ldaxidx                   00B925 RLA    ldaxysp                   00B932 RLA
+mul8x16                   00BA77 RLA    mul8x16a                  00BA81 RLA
+mulax10                   00BAAF RLA    mulax3                    00BAC8 RLA
+mulax5                    00BAD9 RLA    mulax7                    00BAED RLA
+popax                     00B84F RLA    popptr1                   00BB06 RLA
+ptr1                      000008 RLZ    ptr2                      00000A RLZ
+ptr3                      00000C RLZ    ptr4                      00000E RLZ
+push0                     00BB2A RLA    pusha                     00BB18 RLA
+pusha0                    00BB2C RLA    pushax                    00BB2E RLA
+pushw                     00BB44 RLA    pushw0sp                  00BB53 RLA
+pushwysp                  00BB55 RLA    regsave                   000004 RLZ
+return0                   00BB6F RLA    shlax1                    00B6EB RLA
 shlax2                    00B6F3 RLA    shlax3                    00B6FE RLA
-shlax4                    00B70C RLA    shrax1                    00BB25 RLA
-shrax3                    00BB2D RLA    shrax4                    00BB3B RLA
+shlax4                    00B70C RLA    shrax1                    00BBA6 RLA
+shrax3                    00BBAE RLA    shrax4                    00BBBC RLA
 sp                        000000 RLZ    sreg                      000002 RLZ
-staspidx                  00BB4C RLA    stax0sp                   00BB62 RLA
-staxspidx                 00BB6D RLA    staxysp                   00BB64 RLA
-subeq0sp                  00BC84 RLA    subeqysp                  00BC86 RLA
-subysp                    00BC99 RLA    tmp1                      000010 RLZ
+staspidx                  00BBCD RLA    stax0sp                   00BBE3 RLA
+staxspidx                 00BBEE RLA    staxysp                   00BBE5 RLA
+subeq0sp                  00BD05 RLA    subeqysp                  00BD07 RLA
+subysp                    00BD1A RLA    tmp1                      000010 RLZ
 tosadda0                  00B6B0 RLA    tosaddax                  00B6B2 RLA
-toseqa0                   00B7A4 RLA    tosicmp                   00B7AE RLA
-tosicmp0                  00B7AC RLA    tosmula0                  00B9F8 RLA
-tosmulax                  00B9B3 RLA    tossubax                  00BC71 RLA
-tosudivax                 00BCA8 RLA    tosumoda0                 00BCF5 RLA
-tosumodax                 00BCF7 RLA    tosumula0                 00B9F8 RLA
-tosumulax                 00B9B3 RLA    udiv16                    00BCB7 RLA
+toseqa0                   00B7EA RLA    tosicmp                   00B7F4 RLA
+tosicmp0                  00B7F2 RLA    tosmula0                  00BA75 RLA
+tosmulax                  00BA30 RLA    tossubax                  00BCF2 RLA
+tosudivax                 00BD29 RLA    tosumoda0                 00BD76 RLA
+tosumodax                 00BD78 RLA    tosumula0                 00BA75 RLA
+tosumulax                 00BA30 RLA    udiv16                    00BD38 RLA
 worker                    00B5D0 RLA
 
 
@@ -256,8 +274,8 @@ ptr3                      00000C RLZ    ptr4                      00000E RLZ
 tmp1                      000010 RLZ    _pad                      000100 REA
 __DATA_RUN__              000800 RLA    __DECODER_SIZE__          000980 REA
 _context                  000C8C RLA    _cue                      000C94 RLA
-_hidden                   001084 RLA    _jitter                   001980 RLA
-__EXTENDED_SIZE__         003550 REA    _frame                    0081E6 RLA
+_hidden                   0010C8 RLA    _jitter                   001980 RLA
+__EXTENDED_SIZE__         003968 REA    _frame                    0081E6 RLA
 _farRead                  00820E RLA    _game                     00B0EF RLA
 _readModel                00B461 RLA    _feed                     00B492 RLA
 _rank                     00B4D2 RLA    _makeHidden               00B50E RLA
@@ -266,50 +284,54 @@ tosadda0                  00B6B0 RLA    tosaddax                  00B6B2 RLA
 addeq0sp                  00B6CC RLA    addeqysp                  00B6CE RLA
 addysp1                   00B6DD RLA    addysp                    00B6DE RLA
 aslax1                    00B6EB RLA    shlax1                    00B6EB RLA
-shlax2                    00B6F3 RLA    shlax3                    00B6FE RLA
-aslax4                    00B70C RLA    shlax4                    00B70C RLA
-bnegax                    00B71D RLA    bnega                     00B721 RLA
-complax                   00B72B RLA    decax1                    00B734 RLA
-decax2                    00B73B RLA    decaxy                    00B742 RLA
-decsp1                    00B74B RLA    decsp2                    00B754 RLA
-decsp3                    00B761 RLA    decsp4                    00B76E RLA
-decsp5                    00B77B RLA    decsp7                    00B788 RLA
-decsp8                    00B795 RLA    toseqa0                   00B7A4 RLA
-tosicmp0                  00B7AC RLA    tosicmp                   00B7AE RLA
-incax1                    00B7DA RLA    incax2                    00B7E1 RLA
-incax3                    00B7E8 RLA    incax7                    00B7ED RLA
-incax4                    00B7F2 RLA    incaxy                    00B7F4 RLA
-incsp1                    00B7FD RLA    popax                     00B804 RLA
-incsp2                    00B80C RLA    incsp3                    00B81A RLA
-incsp4                    00B81F RLA    incsp5                    00B824 RLA
-incsp6                    00B829 RLA    incsp7                    00B82E RLA
-incsp8                    00B833 RLA    _utoa                     00B898 RLA
-ldaidx                    00B8CC RLA    ldaxi                     00B8D8 RLA
-ldaxidx                   00B8DA RLA    ldax0sp                   00B8E5 RLA
-ldaxysp                   00B8E7 RLA    boolne                    00B8EE RLA
-booleq                    00B8F4 RLA    boolult                   00B90D RLA
-_memcpy                   00B91A RLA    __bzero                   00B956 RLA
-tosmulax                  00B9B3 RLA    tosumulax                 00B9B3 RLA
-tosmula0                  00B9F8 RLA    tosumula0                 00B9F8 RLA
-mul8x16                   00B9FA RLA    mul8x16a                  00BA04 RLA
-mulax10                   00BA32 RLA    mulax3                    00BA4B RLA
-mulax5                    00BA5C RLA    mulax7                    00BA70 RLA
-popptr1                   00BA89 RLA    pusha                     00BA9B RLA
-push0                     00BAAD RLA    pusha0                    00BAAF RLA
-pushax                    00BAB1 RLA    pushw                     00BAC7 RLA
-pushw0sp                  00BAD6 RLA    pushwysp                  00BAD8 RLA
-aslaxy                    00BAF9 RLA    shrax1                    00BB25 RLA
-shrax3                    00BB2D RLA    shrax4                    00BB3B RLA
-staspidx                  00BB4C RLA    stax0sp                   00BB62 RLA
-staxysp                   00BB64 RLA    staxspidx                 00BB6D RLA
-_strchr                   00BB88 RLA    _strcpy                   00BBAF RLA
-_strlen                   00BBCE RLA    _strncmp                  00BBE4 RLA
-_strstr                   00BC1D RLA    tossubax                  00BC71 RLA
-subeq0sp                  00BC84 RLA    subeqysp                  00BC86 RLA
-subysp                    00BC99 RLA    tosudivax                 00BCA8 RLA
-udiv16                    00BCB7 RLA    tosumoda0                 00BCF5 RLA
-tosumodax                 00BCF7 RLA    __hextab                  00FD05 RLA
-__DATA_LOAD__             00FD1C RLA
+shlax2                    00B6F3 RLA    aslax3                    00B6FE RLA
+shlax3                    00B6FE RLA    aslax4                    00B70C RLA
+shlax4                    00B70C RLA    asrax1                    00B71D RLA
+asrax2                    00B727 RLA    asrax3                    00B736 RLA
+asrax4                    00B74A RLA    bnegax                    00B763 RLA
+bnega                     00B767 RLA    complax                   00B771 RLA
+decax1                    00B77A RLA    decax2                    00B781 RLA
+decaxy                    00B788 RLA    decsp1                    00B791 RLA
+decsp2                    00B79A RLA    decsp3                    00B7A7 RLA
+decsp4                    00B7B4 RLA    decsp5                    00B7C1 RLA
+decsp7                    00B7CE RLA    decsp8                    00B7DB RLA
+toseqa0                   00B7EA RLA    tosicmp0                  00B7F2 RLA
+tosicmp                   00B7F4 RLA    incax1                    00B820 RLA
+incax2                    00B827 RLA    incax3                    00B82E RLA
+incax7                    00B833 RLA    incax8                    00B838 RLA
+incax4                    00B83D RLA    incaxy                    00B83F RLA
+incsp1                    00B848 RLA    popax                     00B84F RLA
+incsp2                    00B857 RLA    incsp3                    00B865 RLA
+incsp4                    00B86A RLA    incsp5                    00B86F RLA
+incsp6                    00B874 RLA    incsp7                    00B879 RLA
+incsp8                    00B87E RLA    _utoa                     00B8E3 RLA
+ldaidx                    00B917 RLA    ldaxi                     00B923 RLA
+ldaxidx                   00B925 RLA    ldax0sp                   00B930 RLA
+ldaxysp                   00B932 RLA    boolne                    00B939 RLA
+booleq                    00B93F RLA    boolult                   00B958 RLA
+_memchr                   00B965 RLA    _memcpy                   00B997 RLA
+__bzero                   00B9D3 RLA    tosmulax                  00BA30 RLA
+tosumulax                 00BA30 RLA    tosmula0                  00BA75 RLA
+tosumula0                 00BA75 RLA    mul8x16                   00BA77 RLA
+mul8x16a                  00BA81 RLA    mulax10                   00BAAF RLA
+mulax3                    00BAC8 RLA    mulax5                    00BAD9 RLA
+mulax7                    00BAED RLA    popptr1                   00BB06 RLA
+pusha                     00BB18 RLA    push0                     00BB2A RLA
+pusha0                    00BB2C RLA    pushax                    00BB2E RLA
+pushw                     00BB44 RLA    pushw0sp                  00BB53 RLA
+pushwysp                  00BB55 RLA    return0                   00BB6F RLA
+aslaxy                    00BB7A RLA    shrax1                    00BBA6 RLA
+shrax3                    00BBAE RLA    shrax4                    00BBBC RLA
+staspidx                  00BBCD RLA    stax0sp                   00BBE3 RLA
+staxysp                   00BBE5 RLA    staxspidx                 00BBEE RLA
+_strchr                   00BC09 RLA    _strcpy                   00BC30 RLA
+_strlen                   00BC4F RLA    _strncmp                  00BC65 RLA
+_strstr                   00BC9E RLA    tossubax                  00BCF2 RLA
+subeq0sp                  00BD05 RLA    subeqysp                  00BD07 RLA
+subysp                    00BD1A RLA    tosudivax                 00BD29 RLA
+udiv16                    00BD38 RLA    tosumoda0                 00BD76 RLA
+tosumodax                 00BD78 RLA    __hextab                  00FF90 RLA
+__DATA_LOAD__             00FFA7 RLA
 
 
 Imports list:
@@ -325,7 +347,7 @@ __DECODER_SIZE__ ([linker generated]):
 __EXTENDED_SIZE__ ([linker generated]):
     infer.o                   infer.s(114)
 __bzero (memset.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 __hextab (_hextab.o):
     itoa.o                    common/itoa.s(10)
 _context (game.o):
@@ -333,29 +355,31 @@ _context (game.o):
 _cue (game.o):
     chat.o                    chat.s(3)
 _farRead (boot.o):
-    game.o                    game.s(27)
+    game.o                    game.s(28)
 _feed (infer.o):
-    game.o                    game.s(24)
+    game.o                    game.s(25)
 _frame (boot.o):
-    game.o                    game.s(20)
+    game.o                    game.s(21)
 _game (game.o):
     boot.o                    boot.s(4)
 _hidden (infer.o):
-    game.o                    game.s(22)
-_jitter (chat.o):
-    game.o                    game.s(32)
-_makeHidden (chat.o):
-    game.o                    game.s(30)
-_memcpy (memcpy.o):
-    game.o                    game.s(18)
-_pad (boot.o):
-    game.o                    game.s(21)
-_rank (infer.o):
-    game.o                    game.s(25)
-_readModel (infer.o):
     game.o                    game.s(23)
-_scoreBatch (chat.o):
+_jitter (chat.o):
+    game.o                    game.s(33)
+_makeHidden (chat.o):
     game.o                    game.s(31)
+_memchr (memchr.o):
+    game.o                    game.s(18)
+_memcpy (memcpy.o):
+    game.o                    game.s(19)
+_pad (boot.o):
+    game.o                    game.s(22)
+_rank (infer.o):
+    game.o                    game.s(26)
+_readModel (infer.o):
+    game.o                    game.s(24)
+_scoreBatch (chat.o):
+    game.o                    game.s(32)
 _strchr (strchr.o):
     game.o                    game.s(13)
 _strcpy (strcpy.o):
@@ -367,18 +391,19 @@ _strncmp (strncmp.o):
 _strstr (strstr.o):
     game.o                    game.s(17)
 _utoa (itoa.o):
-    game.o                    game.s(26)
+    game.o                    game.s(27)
 addeq0sp (addeqsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 addeqysp (addeqsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 addysp (addysp.o):
     incsp8.o                  runtime/incsp8.s(8)
     incsp7.o                  runtime/incsp7.s(8)
@@ -386,318 +411,342 @@ addysp (addysp.o):
     incsp5.o                  runtime/incsp5.s(8)
     incsp4.o                  runtime/incsp4.s(8)
     incsp3.o                  runtime/incsp3.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 addysp1 (addysp.o):
     sub.o                     runtime/sub.s(8)
     itoa.o                    common/itoa.s(9)
 aslax1 (aslax1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+aslax3 (aslax3.o):
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 aslax4 (aslax4.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 aslaxy (shl.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+asrax1 (asrax1.o):
+    game.o                    game.s(25087)
+asrax2 (asrax2.o):
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+asrax3 (asrax3.o):
+    game.o                    game.s(25087)
+asrax4 (asrax4.o):
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 bnega (bneg.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 bnegax (bneg.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 booleq (makebool.o):
     eq.o                      runtime/eq.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 boolne (makebool.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 boolult (makebool.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 complax (compl.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 decax1 (decax1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decax2 (decax2.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 decaxy (decaxy.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp1 (decsp1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp2 (decsp2.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp3 (decsp3.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp4 (decsp4.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp5 (decsp5.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 decsp7 (decsp7.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 decsp8 (decsp8.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incax1 (incax1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incax2 (incax2.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incax3 (incax3.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 incax4 (incaxy.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incax7 (incax7.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+incax8 (incax8.o):
+    game.o                    game.s(25087)
 incaxy (incaxy.o):
+    incax8.o                  runtime/incax8.s(8)
     incax7.o                  runtime/incax7.s(8)
     incax3.o                  runtime/incax3.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp1 (incsp1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp2 (incsp2.o):
     staxspi.o                 runtime/staxspi.s(9)
     staspidx.o                runtime/staspidx.s(8)
     popptr1.o                 runtime/popptr1.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp3 (incsp3.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp4 (incsp4.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp5 (incsp5.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp6 (incsp6.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp7 (incsp7.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 incsp8 (incsp8.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 ldaidx (ldai.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 ldax0sp (ldaxsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 ldaxi (ldaxi.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 ldaxidx (ldaxi.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 ldaxysp (ldaxsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 mul8x16 (mul8.o):
     mul.o                     runtime/mul.s(8)
 mul8x16a (mul8.o):
     mul.o                     runtime/mul.s(8)
 mulax10 (mulax10.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 mulax3 (mulax3.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 mulax5 (mulax5.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 mulax7 (mulax7.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 popax (incsp2.o):
     strncmp.o                 common/strncmp.s(8)
     strcpy.o                  common/strcpy.s(8)
@@ -705,6 +754,7 @@ popax (incsp2.o):
     shl.o                     runtime/shl.s(15)
     memset.o                  common/memset.s(19)
     memcpy.o                  common/memcpy.s(14)
+    memchr.o                  common/memchr.s(8)
 popptr1 (popptr1.o):
     umod.o                    runtime/umod.s(8)
     udiv.o                    runtime/udiv.s(9)
@@ -713,6 +763,7 @@ popptr1 (popptr1.o):
     mul8.o                    runtime/mul8.s(9)
     mul.o                     runtime/mul.s(9)
     memcpy.o                  common/memcpy.s(14)
+    memchr.o                  common/memchr.s(8)
 ptr1 (zeropage.o):
     udiv.o                    runtime/udiv.s(10)
     strstr.o                  common/strstr.s(9)
@@ -731,6 +782,7 @@ ptr1 (zeropage.o):
     mul.o                     runtime/mul.s(10)
     memset.o                  common/memset.s(20)
     memcpy.o                  common/memcpy.s(15)
+    memchr.o                  common/memchr.s(9)
     ldaxi.o                   runtime/ldaxi.s(8)
     ldai.o                    runtime/ldai.s(8)
     game.o                    game.s(11)
@@ -741,6 +793,7 @@ ptr2 (zeropage.o):
     strcpy.o                  common/strcpy.s(9)
     memset.o                  common/memset.s(20)
     memcpy.o                  common/memcpy.s(15)
+    memchr.o                  common/memchr.s(9)
     itoa.o                    common/itoa.s(11)
 ptr3 (zeropage.o):
     strstr.o                  common/strstr.s(9)
@@ -755,169 +808,173 @@ ptr4 (zeropage.o):
     mul8.o                    runtime/mul8.s(10)
     mul.o                     runtime/mul.s(10)
 push0 (pushax.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pusha (pusha.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pusha0 (pushax.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pushax (pushax.o):
     pushw.o                   runtime/pushw.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pushw (pushw.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pushw0sp (pushwsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 pushwysp (pushwsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 regsave (zeropage.o):
     game.o                    game.s(10)
+return0 (return0.o):
+    memchr.o                  common/memchr.s(8)
 shlax1 (aslax1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 shlax2 (aslax2.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 shlax3 (aslax3.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 shlax4 (aslax4.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 shrax1 (shrax1.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 shrax3 (shrax3.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 shrax4 (shrax4.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 sp (zeropage.o):
     subysp.o                  runtime/subysp.s(9)
     subeqsp.o                 runtime/subeqsp.s(8)
@@ -955,61 +1012,62 @@ sreg (zeropage.o):
     icmp.o                    runtime/icmp.s(9)
     game.o                    game.s(10)
 staspidx (staspidx.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 stax0sp (staxsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 staxspidx (staxspi.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 staxysp (staxsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 subeq0sp (subeqsp.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 subeqysp (subeqsp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 subysp (subysp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tmp1 (zeropage.o):
     strstr.o                  common/strstr.s(9)
     strchr.o                  common/strchr.s(10)
@@ -1023,6 +1081,10 @@ tmp1 (zeropage.o):
     itoa.o                    common/itoa.s(11)
     incaxy.o                  runtime/incaxy.s(8)
     decaxy.o                  runtime/decaxy.s(8)
+    asrax4.o                  runtime/asrax4.s(9)
+    asrax3.o                  runtime/asrax3.s(9)
+    asrax2.o                  runtime/asrax2.s(8)
+    asrax1.o                  runtime/asrax1.s(8)
     aslax4.o                  runtime/aslax4.s(8)
     aslax3.o                  runtime/aslax3.s(8)
     aslax2.o                  runtime/aslax2.s(8)
@@ -1030,71 +1092,74 @@ tmp1 (zeropage.o):
     add.o                     runtime/add.s(12)
     game.o                    game.s(11)
 tosadda0 (add.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosaddax (add.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 toseqa0 (eq.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 tosicmp (icmp.o):
     eq.o                      runtime/eq.s(8)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosicmp0 (icmp.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosmula0 (mul8.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosmulax (mul.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tossubax (sub.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 tosudivax (udiv.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 tosumoda0 (umod.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosumodax (umod.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 tosumula0 (mul8.o):
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
+    game.o                    game.s(25087)
 tosumulax (mul.o):
-    game.o                    game.s(24030)
+    game.o                    game.s(25087)
 udiv16 (udiv.o):
     umod.o                    runtime/umod.s(8)
 worker (chat.o):

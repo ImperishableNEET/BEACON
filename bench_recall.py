@@ -9,6 +9,7 @@ names='KING DOCTOR ROBOT TREE BIRD CLOCK FISH BEAR STAR MAN WOMAN MOUSE'.split()
 qs=['WHERE IS IT','WHERE DID IT GO','CAN YOU STILL SEE IT','WHERE HAS IT GONE','IS IT STILL HERE','WHAT BECAME OF IT','CAN YOU FIND IT','IS IT NEARBY','IS IT FAR AWAY','WHICH WAY DID IT GO']
 images=['WHAT WAS THERE','WHAT DID YOU SEE','WHAT DID YOU NOTICE','WHAT WAS IN THE ROOM','WHAT DID YOU FIND','WHAT DID YOU HEAR','WHAT WAS IT','WHAT DID YOU MEAN','WHAT WAS THERE AGAIN','WHAT DID YOU SPOT']
 def raw(folder,tmp):
+    chain="--chain" in sys.argv
     sh=(folder/'check.sh').read_text()
     headers='\n'.join(re.findall(" echo '(.*)'",sh))
     game=re.sub(r'#define screen .*','static u8 screen[1024];',(folder/'game.c').read_text())
@@ -56,6 +57,18 @@ def raw(folder,tmp):
                 seq=' '.join(str(vocab.index(t)) for t in ['THERE','WAS','A',x,'.'])
                 for t in names:
                     batch.append(f'5 {w} {prior}\n{seq}\n-1 {vocab.index(t)} {q}\n')
+    if chain:
+        batch=[]
+        neutral=' '.join(str(vocab.index(t)) for t in ['THERE','WAS','A','BOOK','.'])
+        for depth in [1,2]:
+            for q in ['AND THEN','WHY','IS IT STILL THERE','WHAT NEXT','HOW SO','WHERE IS IT','CAN YOU SEE IT','WHAT ABOUT IT','THEN WHAT','WHY IS THAT']:
+                for x in names:
+                    w=vocab.index(x)
+                    for t in names:
+                        history=f'5 {w} I FOUND A {x}\n{neutral}\n'
+                        for turn in ['WHAT DID I FIND','AND THEN'][:depth]:
+                            history+=f'5 0 {turn}\n{neutral}\n'
+                        batch.append(history+f'-1 {vocab.index(t)} {q}\n')
     data=subprocess.check_output([str(exe)],cwd=folder,input=''.join(batch),text=True)
     h=np.fromstring(data,sep=' ').reshape(-1,4,32)
     out=np.frombuffer(blob,np.int8,4096*32,84*32768).reshape(4096,32)
@@ -70,6 +83,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for folder in [Path(sys.argv[1]).resolve(),Path.cwd()]:
         print(folder.name,flush=True)
         raw(folder,tmp)
+        if "--chain" in sys.argv:continue
         run=host(folder,tmp)
         for question in ['WHAT DID I PICK UP','WHAT HAD I FOUND','WHAT DID I FIND EARLIER',
                          'WHAT THING DID I FIND','REMIND ME WHAT I FOUND','WHAT WAS I CARRYING',

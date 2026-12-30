@@ -146,7 +146,7 @@ static void respond(void){
   recurrentOnly=freeChat=chatting=keeperReference=0;
   return;
  }
- if(freeChat && !has("FORGET") && !has("MY NAME") && !has("CALL ME")){chat();return;}
+ if(freeChat && (!has("FORGET") || (recurrentOnly && has("I FORGET WHAT") && !has("FORGET ME") && !has("FORGET EVERYTHING"))) && !has("MY NAME") && !has("CALL ME")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}
  chatting=keeperReference=0;

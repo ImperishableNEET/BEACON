@@ -85,12 +85,13 @@ static u8 threadReply(void){
   if((p=find("NO IT WAS A")) || (p=find("NO I MEANT A")) ||
      (p=find("ACTUALLY IT WAS A")) || (p=find("I MEANT A"))){
    if(*p){
+    if(recurrentOnly)resetRecall();
     detail(p,objectName,28);
     join("A ",objectName,". I HEARD YOU WRONG.");
     return 1;
    }
   }
-  if(same(line,"WHAT DID I FIND")||same(line,"WHAT WAS IT")||same(line,"WHAT WAS IT?")){
+  if(((!recurrentOnly || !chatting || !memchr(eventKey,1,8)) && same(line,"WHAT DID I FIND"))||same(line,"WHAT WAS IT")||same(line,"WHAT WAS IT?")){
    join("YOU TOLD ME ABOUT A ",objectName,".");
    return 1;
   }
