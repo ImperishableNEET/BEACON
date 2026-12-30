@@ -374,6 +374,8 @@ readRow:
  beq noImage
  lda $30a0,y
  asl
+ clc
+ adc $30a0,y
 noImage:
  ldx $5a
  clc

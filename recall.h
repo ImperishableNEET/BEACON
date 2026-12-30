@@ -67,7 +67,42 @@ static u8 concrete(token w){
  bank=244;
  return farRead(4096+w);
 }
+/* Stable subject key plus the evolving trace. A second recent key
+   participates only when the two learned vectors agree. */
+static u8 fallback[8];
+static void subjectVector(u8 k,int *out){
+ token t=fallback[k]?3072+fallback[k]:said[k]?said[k]:imagined[k];
+ u8 j,a;
+ bank=247;
+ for(j=0;j<8;j+=2){
+  a=t?farRead(10240+4*t+j/2):0;
+  out[j]=((int)((a&15)^8)-8)*4;
+  out[j+1]=((int)((a>>4)^8)-8)*4;
+ }
+}
+static void combine(int *out){
+ int anchor[8],other[8],score,top=0;
+ u8 i,j,k,second=0;
+ subjectVector(source,anchor);
+ for(i=0;i<8;i++){
+  k=(writeAt+7-i)&7;
+  if(k==source || !said[k] || said[k]==readToken)continue;
+  subjectVector(k,other);
+  score=0;
+  for(j=0;j<8;j++)score+=anchor[j]*other[j];
+  score-=i*64;
+  if(score>top){top=score;second=k;}
+ }
+ if(top>1536)subjectVector(second,other);
+ for(j=0;j<8;j++){
+  int a=anchor[j];
+  if(top>1536)a=(3*a+other[j])>>2;
+  /* Let the first association develop, then restore subject weight. */
+  out[j]=((source+1)&7)==writeAt?(3*trace[source][j]+a)>>2:(trace[source][j]+3*a)>>2;
+ }
+}
 static void resetRecall(void){
+ memset(fallback,0,sizeof fallback);
  memset(said,0,sizeof said);
  memset(imagined,0,sizeof imagined);
  memset(eventKey,0,sizeof eventKey);
@@ -130,11 +165,15 @@ static void queryRecall(void){
  /* Weak image queries frequently mean a fresh topic. */
  if(action==9 && best<60 && !has("WHAT"))best=0;
  if(best<5)readToken=0;
- said[writeAt]=(action<=4 && !carryFocus)?w:0;
- eventKey[writeAt]=action<=4?action:0;
+
+
  factual=readToken && action>=5 && action<=9;
  if(readToken)memset(deepFocus,0,sizeof deepFocus);
  if(factual)deepFocus[0]=readToken;
- for(i=0;i<8;i++)logits[i]=trace[source][i];
+ /* Read the oldest key before the ring reuses its slot. */
+ if(readToken && !factual)combine(logits);
+ fallback[writeAt]=action>=1 && action<=4?unknownImage:0;
+ said[writeAt]=(action<=4 && !carryFocus)?w:0;
+ eventKey[writeAt]=action<=4?action:0;
  for(i=0;i<32;i++)residual[i]=readToken && !factual?bound(project(logits,960+8*i,8)>>6,16):0;
 }

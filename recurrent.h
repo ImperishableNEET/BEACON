@@ -37,6 +37,7 @@ static u8 route(void){
 }
 static u8 carryFocus;
 static token deepFocus[3];
+static u8 unknownImage;
 static void attend(void){
  unsigned h=0,w;
  u8 i;
@@ -45,11 +46,19 @@ static void attend(void){
  for(;;){
   bank=248;
   w=farRead(h*2)+256u*farRead(h*2+1);
-  if(!w)return;
+  if(!w){
+   if(strlen(wordBuf)>=4){
+    h=0;
+    for(i=0;i<4;i++)h=(h*31+wordBuf[i])%1792;
+    bank=247;unknownImage=farRead(22620+h);
+   }
+   return;
+  }
   bank=226+(w>>10);
   address=(w&1023)*24;
   for(i=0;wordBuf[i] && wordBuf[i]==farRead(address+i);i++);
   if((!wordBuf[i] || (wordBuf[i]=='S' && !wordBuf[i+1])) && !farRead(address+i)){
+   unknownImage=0;
    deepFocus[2]=deepFocus[1];deepFocus[1]=deepFocus[0];deepFocus[0]=w;
    return;
   }
@@ -60,6 +69,7 @@ static void attend(void){
 static void encodePrompt(void){
  unsigned first=32,second=32,feature;
  u8 ch,j,i;
+ unknownImage=0;
  carryFocus=recurrentOnly && chatting && (has("IT") || has("THEM"));
  if(!carryFocus)memset(deepFocus,0,sizeof(deepFocus));
  memset(stance,0,sizeof(stance));

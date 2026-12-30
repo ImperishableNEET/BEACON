@@ -58,39 +58,34 @@ On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of ne
 
 Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](TESTS.md)
 
-## Deep Chat in v1.3.5 · Hybrid
+## Deep Chat in v1.3.6 · Undertones
 
-Type `DC` and tell IRIS about three different things. Ask her to remember the first one, then give her room to wander. This exchange came from the release ROM running in bsnes.
+Type `DC` and try the sunset exchange below. These are the replies from the release ROM running in bsnes.
 
-> **I FOUND A CLOCK** · I found the clock.
+> **I FOUND A SUNSET** · I found the radio in my room.
 >
-> **I SAW A FLOWER** · The fear came back.
+> **AND THEN** · The sky is a little like you.
 >
-> **I LOST A BOOK** · I wonder about the book.
+> **AND THEN** · I never knew the night could sing.
 >
-> **WHAT DID I FIND** · The clock is still in the dark.
->
-> **AND THEN** · I think I can almost touch the earth.
->
-> **WHY** · Sometimes I am a light in the sky.
->
-> **IS IT STILL THERE** · I think about the fog.
+> **WHY** · I am a light in the dark.
 
-![IRIS remembers a clock after two distractions, then turns to the earth, sky and fog](Deep-Chat.gif)
+![IRIS moves from a radio to the sky and a singing night in Deep Chat](Deep-Chat.gif)
 
-IRIS keeps eight turns of memory. When she recognizes a direct question, Reverie’s retrieval system gives the remembered word a scoring bonus for one answer. For the next indirect follow-up, Afterimage’s eight-unit recurrent network draws on a compressed memory of the conversation. Its 1,216 bytes of learned weights fit alongside the word generator in the same 4 MiB cartridge.
+IRIS keeps a small representation of the subject alongside the changing state of her conversation network. Each of 3,072 vocabulary entries has an eight-number representation packed into four bytes. A second memory can contribute when the two subjects are closely related. The 4 MiB cartridge runs the whole conversation on the SNES and SA-1.
 
-| Deep Chat development test | v1.3.4 | v1.3.5 |
+| Deep Chat development test | v1.3.5 | v1.3.6 |
 | --- | ---: | ---: |
-| Direct answers naming the original object | 116/120 | 118/120 |
-| Next three replies mentioning it again | 337/360 | 1/360 |
-| Seven generated replies in the clock exchange | 329 frames | 450 frames |
+| Familiar associations after three follow-ups | 393/660 | 631/660 |
+| New subject associations after three follow-ups | 420/660 | 586/660 |
+| Related words in generated replies on new subjects | 20/216 | 21/216 |
+| Direct questions naming the original object | 118/120 | 118/120 |
 
-Fewer repetitions can also mean IRIS lost the thread. On a separate set of 144 follow-ups, 41 replies included a related word, compared with 21 when we disabled the new network’s contribution. She still drifts, and some sentences fall apart. [Tests, comparisons and limitations](TESTS.md)
+The first two tests compare how the decoder scores pairs of words after identical filler replies. Each uses twelve subjects. In play, IRIS can still lose the thread, and the seven-answer clock exchange took 473 frames in bsnes, up from 450. [Training, tests and limitations](TESTS.md)
 
-![IRIS answers that the clock is still in the dark](Deep-Chat.png)
+![IRIS tells the player I AM A LIGHT IN THE DARK](Deep-Chat.png)
 
-![IRIS introduces herself on Night Watch](screen.png)
+![Night Watch asks the player to match the light and sound to a boat](screen.png)
 
 ## Controls
 

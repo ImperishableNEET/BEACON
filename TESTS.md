@@ -2,6 +2,30 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Undertones versus v1.3.5 (8cdd0ac)
+
+Run python bench_recall.py ../Beacon135 --images --drift, then repeat with --novel or --fresh. The C decoder gets a known token, identical forced filler replies and zero or three AND THEN turns. Score paired assignments of related nouns with all vocabulary items competing. The test has 66 pairs times ten phrasings using only twelve subjects. It measures relative preference, not free-form accuracy. The earlier --images protocol used a factual question, which preserves the trace.
+
+| Associations / 660 | Hybrid first | New first | Hybrid after three | New after three |
+|---|---:|---:|---:|---:|
+| Familiar | 651 | 655 | 393 | 631 |
+| Earlier alternate keys | 435 | 445 | 380 | 491 |
+| New keys | 458 | 487 | 420 | 586 |
+
+The new key list was fixed before training. Alternate and new keys were excluded as theme seeds and starting prompts. They can occur in lexical data, earlier networks and sampled responses. Weighting was tuned after inspecting results. This is a development comparison.
+
+Normal generation is a harder test. Run bench_undertones.py ../Beacon135. In 216 replies the target word appeared 20 versus 21 times, with a mismatched control at 4 versus 5. bench_after.py gives 41 versus 44 related hits in 144 replies, with controls rising from 14 to 20. These measures show no clear overall improvement in spontaneous topic adherence. bench_reverie.py gives 118/120 direct hits for both, with 1 versus 0 later mentions in 360 replies.
+
+The bsnes hybrid and memory scripts passed, as did the sanitizer checks. The clock and extra subject transcripts agreed with the host on 20 turns. Clock exchange timing was 473 frames versus 450 in Hybrid, excluding the channel command. Both versions had 401 distinct poetic responses and 178 top-eight openings on 600 turns. All 360 Keeper and 20,000 Free Chat comparisons matched, including 82 confessions. Physical hardware untested.
+
+### Training and layout
+
+Run python undertones.py DATA ../Beacon135 in a training copy with Torch and GCC, using wordnet.zip (WordNet 3.0) and examples.json from prepare.py. It writes the unused portion of chat.bin block 82 from offset 10240, outside the original neural weights. Existing WordNet and conversation notices apply. The normal build uses the included file. Linker and boot DMA now start extended code at 3800 hex. No external data is needed to play.
+
+WordNet glosses, 87,796 question examples and character trigrams contribute to a lexical distribution over 22 themes. A contrastive objective trains eight-channel theme vectors through the frozen projection. The repetition loss samples words from 196 seven-reply host rollouts (1,372 turns, 76,800 resampled training items). This is a smaller training set than 50,000 distinct conversations. The teacher uses handcrafted theme descriptions. It does not backpropagate through complete sampled dialogues.
+
+Each of 3,072 vocabulary keys costs four bytes. A hashed four-letter prefix table and theme codes provide a coarse fallback with collisions, not exact new-word storage. On an indirect read, a second recent subject contributes if its dot product clears a recency threshold. The evolving state carries three quarters of the first read immediately after a subject, then one quarter on later reads. The readout gain was tuned for eligible positions. probe_subjects.py prints host diagnostics.
+
 ## Hybrid memory build
 
 The existing classifier routes event and image questions (actions 5 through 9) to a one-turn pointer with a 940-point candidate bonus. This answer preserves the source trace. The next indirect follow-up uses the learned turn GRU. No forced ban on the noun. Afterimage weights unchanged.

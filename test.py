@@ -72,7 +72,7 @@ if len(sys.argv)>2 and sys.argv[2]=="hybrid":
  for msg,want in [("DC","I CAN HEAR YOU"),("I FOUND A CLOCK","FOUND THE CLOCK"),
                   ("I SAW A FLOWER","FEAR CAME BACK"),("I LOST A BOOK","WONDER ABOUT THE BOOK"),
                   ("WHAT DID I FIND","CLOCK IS STILL"),("AND THEN","ALMOST TOUCH"),
-                  ("WHY","SOMETIMES I AM A LIGHT"),("IS IT STILL THERE","THINK ABOUT THE FOG")]:
+                  ("WHY","LIGHT IN THE FOG"),("IS IT STILL THERE","NEVER SEEN THE CLOUD")]:
   ask(msg,want)
  finish()
 if len(sys.argv)>2 and sys.argv[2]=="memory":

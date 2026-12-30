@@ -76,13 +76,21 @@ def raw(folder,tmp):
             keys="HOUR PAGE PLANE MUSIC WOOD FISH WALL PLANET PET CITY MOUNTAIN BED".split()
         print("OOV",[x for x in keys if x not in vocab])
         neutral=' '.join(str(vocab.index(t)) for t in ['THERE','WAS','A','BOOK','.'])
-        for depth,targets in enumerate(["TIME STORY SKY SOUND GARDEN WATER ROOM NIGHT FRIEND ROAD EARTH HOME","HAND VOICE WIND SONG RAIN SHORE WINDOW DARK HEART WORLD WAVES DOOR"]):
+        groups=["TIME STORY SKY SOUND GARDEN WATER ROOM NIGHT FRIEND ROAD EARTH HOME","HAND VOICE WIND SONG RAIN SHORE WINDOW DARK HEART WORLD WAVES DOOR"]
+        if "--fresh" in sys.argv:
+            assert "--drift" in sys.argv
+            words,groups[0]=Path('unseen-images.txt').read_text().splitlines()
+            keys=words.split()
+        if "--drift" in sys.argv:groups[1]=groups[0]
+        for depth,targets in enumerate(groups):
             for q in ['AND THEN','WHY','IS IT STILL THERE','WHAT NEXT','HOW SO','WHERE IS IT','CAN YOU SEE IT','WHAT ABOUT IT','THEN WHAT','WHY IS THAT']:
                 for x in keys:
                     w=vocab.index(x)
                     for t in targets.split():
                         history=f'5 {w} I FOUND A {x}\n{neutral}\n'
-                        if depth:history+=f'5 0 WHAT DID I FIND\n{neutral}\n'
+                        if depth and "--drift" in sys.argv:
+                            history+=(f'5 0 AND THEN\n{neutral}\n')*3
+                        elif depth:history+=f'5 0 WHAT DID I FIND\n{neutral}\n'
                         batch.append(history+f'-1 {vocab.index(t)} {q}\n')
     data=subprocess.check_output([str(exe)],cwd=folder,input=''.join(batch),text=True)
     h=np.fromstring(data,sep=' ').reshape(-1,4,32)
@@ -90,7 +98,7 @@ def raw(folder,tmp):
     logits=h@out.astype(float).T/128
     targets=np.array([[25,vocab.index(t),3,0] for t in names]*240)
     if "--images" in sys.argv:
-        targets=np.array([[25,vocab.index(t),3,0] for group in ["TIME STORY SKY SOUND GARDEN WATER ROOM NIGHT FRIEND ROAD EARTH HOME","HAND VOICE WIND SONG RAIN SHORE WINDOW DARK HEART WORLD WAVES DOOR"] for _ in range(120) for t in group.split()])
+        targets=np.array([[25,vocab.index(t),3,0] for group in groups for _ in range(120) for t in group.split()])
     logp=np.take_along_axis(logits,targets[:,:,None],2)[:,:,0]-np.log(np.exp(logits).sum(2))
     m=logp.sum(1).reshape(20,12,12)
     for part in (m[:10],m[10:]):
