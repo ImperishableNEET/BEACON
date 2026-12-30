@@ -1,5 +1,9 @@
 # SA-1 release validation
 
+## Browser player
+
+The [hosted player](https://imperishableneet.github.io/BEACON/) and the standalone HTML file on main use the same ROM and controls. On a touch screen, try entering `FC` on the built-in keyboard and tapping Send. Then tap the message field, type `I FOUND A KEY` and use the keyboard's Send or Enter key. Check that each message transmits once and that IRIS acknowledges the key.
+
 ## v1.4.0 · Loud and Clear
 
 Run `python3 bench_events.py ../Beacon139` with a v1.3.9 checkout. Each trial starts fresh. The table counts immediate replies containing the object as a word across 16 objects and three verbs. Direct recall scored 48/48 in all six runs.

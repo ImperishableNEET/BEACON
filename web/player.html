@@ -52,25 +52,35 @@ canvas{cursor:default;outline:none}
 .keys .wide{flex:1;font:600 13px system-ui;color:#96e3d4}
 .keys .space{flex:2}.keys:last-child button:not(.wide){flex-basis:7%}
 #samples button{min-height:38px}
-@media(max-width:550px){#compose{flex-wrap:wrap}#field{flex-basis:100%}#message{font-size:16px}#send{width:100%}.keys{gap:3px}.keys button{height:40px}.keys .wide{font-size:11px}#editor{padding:8px}}
+@media(max-width:550px){#compose{flex-wrap:wrap}#field{flex-basis:100%}#message{font-size:16px}#send{width:100%;min-height:44px}.keys{gap:3px}.keys button{height:40px}.keys .wide{font-size:11px}#editor{padding:8px}}
 .brand{display:flex;align-items:baseline;gap:8px 18px;flex-wrap:wrap}
 .brand span{color:#adcad6;font:13px system-ui;letter-spacing:.025em}
 #status{white-space:nowrap}
 @media(max-width:600px){.brand{flex-direction:column;gap:3px}.brand span{font-size:12px}header{letter-spacing:.04em}}
 .brand a{color:inherit;text-underline-offset:3px}.brand a:hover{color:#ffd08a}
+@media(pointer:coarse){
+ #message{font-size:16px}
+ button{touch-action:manipulation}
+ .keys button{height:44px}
+}
+@media(max-width:380px){
+ footer{flex-wrap:wrap}
+ .keys .wide{font-size:10px}
+ .keys:last-child button:not(.wide){flex-basis:6%}
+}
 </style>
 <main>
 <header><div class="brand"><strong>BEACON &nbsp; / &nbsp; NIGHT WATCH</strong><span>by <a href="https://github.com/ImperishableNEET/BEACON" target="_blank" rel="noopener noreferrer">ImperishableNEET</a></span></div><span id="status" role="status">TUNING...</span></header>
 <section>
 <div id="deck"><div id="display"><canvas width="256" height="224" aria-label="BEACON game display"></canvas></div>
 <div id="editor">
-<div id="compose"><div id="field"><input id="message" aria-label="Message to IRIS" placeholder="Message IRIS..." autocomplete="off" autocapitalize="characters" spellcheck="false" autofocus><span id="count">0/28</span></div><button id="send" disabled aria-describedby="send-feedback">Send</button></div>
+<form id="compose"><div id="field"><input id="message" aria-label="Message to IRIS" placeholder="Message IRIS..." autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" inputmode="text" enterkeyhint="send"><span id="count">0/28</span></div><button id="send" disabled aria-describedby="send-feedback">Send</button></form>
 <div id="send-feedback" role="status">Starting the console</div>
 <div id="keyboard" aria-label="On-screen keyboard"></div>
 </div></div>
 <aside>
 <h1>Night watch</h1>
-<p>Type, paste or tap a key. Enter sends your message. Escape clears it. Use ↑ and ↓ to revisit messages.</p>
+<p>Type, paste or tap a key. Tap the message field to use your phone keyboard. Enter sends your message. Escape clears it. Use ↑ and ↓ to revisit messages.</p>
 <label>PRESETS</label>
 <div class="row"><button id="prev">← Previous</button><button id="next">Next →</button></div>
 <label>QUICK MESSAGES</label><div id="samples"></div>
@@ -109,7 +119,13 @@ function typeChar(ch){
 const input=document.querySelector('#message'),count=document.querySelector('#count');
 const presets=@@PRESETS@@;
 let preset=-1,draft='',symbol=false,historyPos=0,saved='',sent=[],pending=0,base='';
-function focusInput(){input.focus({preventScroll:true})}
+// A tap on the field opens the device keyboard. Deck buttons work on their own.
+let touchInput=matchMedia('(pointer: coarse)').matches;
+addEventListener('pointerdown',e=>{touchInput=e.pointerType==='touch'},true);
+function focusInput(){
+ if(!touchInput)input.focus({preventScroll:true});
+}
+focusInput();
 function edit(value,caret=value.length){
  if(value.length>28){input.value=draft;input.setSelectionRange(Math.min(28,caret-1),Math.min(28,caret-1));count.textContent='Full';return;}
  const clean=t=>t.replace(/[\r\n\t]/g,' ').replace(/[^ -~]/g,'').toUpperCase().slice(0,28);
@@ -157,11 +173,15 @@ input.onpaste=e=>{
   e.preventDefault();count.textContent='Too long';count.style.color='#ffd08a';
  }
 };
-sendButton.onclick=transmit;
+document.querySelector('#compose').onsubmit=e=>{
+ e.preventDefault();
+ transmit();
+};
 document.querySelector('#prev').onclick=()=>cycle(-1);
 document.querySelector('#next').onclick=()=>cycle(1);
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.target!==input && e.key.length===1 && e.key!==' ')touchInput=false;
  if(e.target.matches('button,summary,a[href]') && ['Enter',' '].includes(e.key))return;
  if(e.key==='Enter'){if(!e.repeat)transmit()}
  else if(e.key==='Escape'){edit('');focusInput()}

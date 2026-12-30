@@ -4,7 +4,7 @@ A distress call reaches the lighthouse. The boat’s name is lost in the static.
 
 ![A rotating lighthouse beam sweeps over the harbor as clouds drift past the moon and a fishing boat rocks on the water](Night-Watch.gif)
 
-**[Download the offline player](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.html)** · **[Download the SNES ROM](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.sfc)** · [Latest release](https://github.com/ImperishableNEET/BEACON/releases/latest) · [Test results](TESTS.md)
+**[Play in your browser](https://imperishableneet.github.io/BEACON/)** · [Download the offline player](https://github.com/ImperishableNEET/BEACON/raw/refs/heads/main/Beacon.html) · **[Download the SNES ROM](https://github.com/ImperishableNEET/BEACON/releases/latest/download/Beacon.sfc)** · [Latest release](https://github.com/ImperishableNEET/BEACON/releases/latest) · [Test results](TESTS.md)
 
 BEACON is a Super Nintendo game by **ImperishableNEET** and a small museum of language AI, with designs from 1966 to 2014 running on 1990s hardware.
 
@@ -14,7 +14,11 @@ The game, language models, animated coast and recorded sounds fit on a 4 MiB car
 
 ## Start playing
 
-**In a browser**, download `Beacon.html` and open it in Firefox. Type a message or choose a quick message, then press **Enter** or click **Send**. The whole player fits in that one file.
+**[Play BEACON](https://imperishableneet.github.io/BEACON/)** on a computer or phone. Type a message and press **Enter**, or choose a quick message and press **Send**.
+
+**On a touchscreen**, tap the built-in keys directly or tap the message field to open your device keyboard. Tap **123** for numbers and symbols.
+
+**For offline play**, [download Beacon.html](https://github.com/ImperishableNEET/BEACON/raw/refs/heads/main/Beacon.html) and open it in Firefox. The file includes the emulator and the entire cartridge.
 
 **On a Super Nintendo**, use `Beacon.sfc` with an SA-1-capable flash cartridge, an NTSC console and a controller in port 1. An emulator with SA-1 support also works. Testing covers bsnes Mercury Accuracy and the offline Firefox player. Physical console testing is still pending.
 
@@ -133,7 +137,7 @@ bash build.sh
 python3 player.py
 ```
 
-The outputs are `Beacon.sfc` and `Beacon.html`. To regenerate the artwork, install Pillow and DejaVu fonts and run `RENDER=1 bash build.sh`. Regenerating assets can change the ROM hash.
+The outputs are `Beacon.sfc` and `Beacon.html`. When the player changes on `main`, the [Pages workflow](.github/workflows/player.yml) publishes a copy of `Beacon.html` as `index.html`. Edit `web/player.html` and run `python3 player.py` to update both versions. To regenerate the artwork, install Pillow and DejaVu fonts and run `RENDER=1 bash build.sh`. Regenerating assets can change the ROM hash.
 
 <details>
 <summary>Run the emulator, host and browser tests</summary>
