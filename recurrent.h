@@ -56,7 +56,7 @@ static void encodePrompt(void){
   ch=letter(line[j])?line[j]:32;
   feature=((first*31+second)*31+ch)&8191;
   if(recurrentOnly){
-   features[j]=feature;
+   features[j]=ch==32?feature|0x8000u:feature;
   }else{
    bank=236;
    address=24576+(feature&2047)*4;

@@ -82,11 +82,13 @@ clearChunk:
  dex
  dex
  bpl clearChunk
- lda #7
+ lda #9
  sta $48
 featureLoop:
  ldx $46
  lda $3100,x
+ sta $5c
+ and #$1fff
  inx
  inx
  stx $46
@@ -141,8 +143,19 @@ featureLoop:
  lda $46
  cmp $44
  beq fold
+ ; Prefer boundaries after 5..9 features. Slot four takes the tail.
+ lda $58
+ cmp #48
+ bcs continueChunk
+ lda $48
+ cmp #6
+ bcs decrementChunk
+ lda $5c
+ bmi fold
+decrementChunk:
  dec $48
  beq fold
+continueChunk:
  jmp featureLoop
 fold:
  ldx #0
@@ -233,9 +246,8 @@ outputRow:
  clc
  adc #128
  lsr
- lsr
  sec
- sbc #32
+ sbc #64
  clc
  adc $52
  clc

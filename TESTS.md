@@ -2,6 +2,44 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Joint Deep Chat versus Undertow
+
+Baseline 41630aa. The 4,194,304-byte ROM keeps the original 32-unit GRU architecture and the original sampler. Only eight Deep Chat weight arrays and the format tag differ inside chat.bin. Code changes mark boundaries and adjust prompt history. The first three encoder slots end at a separator after five to nine trigrams or at nine. The fourth takes the rest. Long words can still split.
+
+Training used contrastive prompt pairs, corrections, switches and follow-ups informed by the previous answer. Gradients pass through rounded versions of the eight arrays, including the GRU and output matrix. The original five-bit table stays frozen. A soft target from Undertow helps preserve the voice. Directly imitating the role templates led to 201 distinct poetic replies in 600 turns. The revised run ranks those pairs without directly imitating their reference lines. We compared seven checkpoints and three prompt history strengths. We chose tide1 with twice the original trace contribution at inference. The older tests and synthetic probes informed selection.
+
+### Unrestricted neural scores
+
+Run benchmark_joint.py as described in the README. All 4,096 logits compete, with no follower lists, focus, projected nouns, topic boosts, sampling penalties or other word rules. The host evaluator reads exported integers and divides output dot products by 128 before softmax. For both builds the 3,072 whole-word dot products after THE matched C on 25 prompts. The full-vocabulary comparisons run offline. The ROM uses its normal sampler.
+
+| Measure | Undertow | Joint |
+|---|---:|---:|
+| Correct next tokens, 1,059 complete-word replies | 2,779 / 12,182 | 2,799 / 12,182 |
+| Loss in nats per token, lower is better | 5.18302 | 5.09705 |
+| Loss with shuffled prompts | 5.37309 | 5.28663 |
+| Replies scoring better with the real prompt | 676 / 1,059 | 676 / 1,059 |
+| Correct next tokens, additional 3,668 replies | 11,446 / 65,770 | 11,701 / 65,770 |
+| Additional loss in nats per token | 5.81422 | 5.72093 |
+| Direction of subject preference after THE | 106 / 135 | 122 / 135 |
+| Reversed roles, paired assignment | 106 / 198 | 130 / 198 |
+| Negation | 46 / 48 | 45 / 48 |
+| Follow-up using prior prompt and reply | 45 / 66 | 35 / 66 |
+| Clue in previous reply alone | 21 / 66 | 39 / 66 |
+| Corrections | 37 / 66 | 35 / 66 |
+| Topic switches | 37 / 66 | 42 / 66 |
+
+Next-token scoring supplies the true prefix. The additional split was first evaluated after selection. It uses test replies containing word pieces, deduplicated against training replies and one another, excluding authored originals and sequences longer than 33 tokens including boundary markers. Both losses improve by similar amounts under shuffled prompts and real prompts. General prompt sensitivity looks flat.
+
+The synthetic pairs use twelve nouns outside the new training templates. Each trial compares the sum of two reference reply log probabilities against the swapped assignment. Ties count as misses (three versus two on prior answer, none elsewhere). Many trials share phrasing. Negation checks one stylistic association. These probes measure preferences and cannot establish comprehension.
+
+Greedy generation from cold starts with no rules, capped at 18 tokens on deep-eval.tsv, matched a target word on 2/24 versus 1/24 prompts. Distinct outputs fell from 22 to 19. IRIS still wanders without guidance.
+
+### Playable build
+
+With normal rules, 600 poetic turns gave 419 versus 399 distinct replies and 139 versus 131 distinct three-word openings. The top eight accounted for 174 versus 182 turns. Standard word matches rose from 556 to 569 of 600. Pronoun echoes rose from 82 to 84 of 96. See [24 randomized pairs](DEEP-PAIRS.md) for a subjective check.
+
+bsnes Mercury Accuracy matched the C decoder on 12 standard, nine continuity and 14 additional turns. Standard timing moved from 573 frames (77 words) to 572 (74 words), continuity from 298 to 311. Free Chat took 425 frames in both. Free Chat, Keeper, wake, aliases, stance and echo logs matched exactly. Host comparisons matched 2,300 Free Chat, 120 Keeper and 20,000 AM I REAL replies including 82 confessions. Sanitizer checks passed. Offline Edge reproduced the host replies for the clock, robot, missing someone and three Keeper turns, then returned to Night Watch.
+
 ## Undertow versus v1.2.5
 
 Baseline f9624db. Lossless five-bit packing reduces the prompt table from 256 to 160 KiB. New trigram embeddings use 64 KiB. Matrices, noun flags and a shared noun output vector take part of the remaining 32 KiB. The original GRU, Free Chat and Keeper weights and candidate directories match the baseline byte for byte.

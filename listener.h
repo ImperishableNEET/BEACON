@@ -7,7 +7,7 @@ static int listenerWeight(unsigned offset){
 }
 static void seedDeep(void){
  int state[8]={0},pool[8]={0},next[8],chunk[8];
- int i,j,k,t;
+ int i,j,k,t,group=0;
  memset(slots,0,sizeof(slots));
  memset(promptSum,0,sizeof(promptSum));
  if(!chatting || lastCue==CHAT_KEEPER)memset(dreamMemory,0,sizeof(dreamMemory));
@@ -19,8 +19,8 @@ static void seedDeep(void){
  for(t=0;t<len;){
   int gate;
   memset(chunk,0,sizeof(chunk));
-  for(k=0;k<7 && t<len;k++,t++){
-   unsigned f=features[t];
+  for(k=0;t<len;k++,t++){
+   unsigned f=features[t]&8191;
    const u8 *row=world+107UL*32768+20UL*f;
    for(i=0;i<32;i++){
     int pos=i*5/8;
@@ -28,6 +28,7 @@ static void seedDeep(void){
     promptSum[i]+=((word>>(i*5%8))&31)-16;
    }
    for(i=0;i<8;i++)chunk[i]+=(signed char)world[112UL*32768+8UL*f+i];
+   if(group<3 && (k==8 || (k>=4 && (features[t]&0x8000)))){t++;break;}
   }
   for(i=0;i<8;i++){
    int sum=chunk[i]*32;
@@ -37,15 +38,16 @@ static void seedDeep(void){
   gate=gateValue(next[7],9216);
   for(i=0;i<8;i++){
    state[i]=next[i];
-   slots[(t-1)/7][i]=next[i];
+   slots[group][i]=next[i];
    pool[i]+=(state[i]*gate)>>5;
   }
+  group++;
  }
  for(i=0;i<32;i++){
   int sum=0,q=promptSum[i],m=dreamMemory[i],v;
   for(j=0;j<8;j++)sum+=pool[j]*listenerWeight(640+2*(8*i+j));
   q=q<-32?-32:q>32?32:q;
-  v=q+(m>>2)+(sum>>6);
+  v=q+(m>>1)+(sum>>6);
   gruState[i]=v<-32?-32:v>32?32:v;
   dreamMemory[i]=(q+m)>>1;
  }

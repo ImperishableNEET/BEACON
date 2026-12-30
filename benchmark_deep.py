@@ -1,21 +1,12 @@
 """Measure integer raw next-token scores before sampling on shared original prefixes."""
 from train_recurrent import *
-setup=Path('learn_chat.py').read_text().split('A=torch.nn.Parameter')[0].replace('Path("examples.json")','(ROOT/"examples.json")')
-scope={'ROOT':ROOT}
-exec(setup,scope)
-seen=set()
-data=[]
-for prompt,words in test:
-    line=' '.join(words)
-    if line in seen or line in scope['originals'] or not all(ids.get(w,N)<3072 for w in words):continue
-    seen.add(line)
-    data.append(article(prompt,words))
+from benchmark_rows import data
 def bench(path,deep):
     d=path.read_bytes()
     def read(block,shape,bits=torch.int8,delta=0):
         return torch.frombuffer(bytearray(d),dtype=bits,offset=B*block+delta,count=math.prod(shape)).view(*shape).float()
     table=read(72,(8192,32))
-    adapted=d[79*B+1152:79*B+1156]==b'UT02'
+    adapted=d[79*B+1152:79*B+1156] in (b'UT02',b'JT01')
     if adapted:
         rows=[int.from_bytes(d[a:a+20],'little') for a in range(72*B,77*B,20)]
         table=torch.tensor([[((v>>(5*i))&31)-16 for i in range(32)] for v in rows])
@@ -39,9 +30,11 @@ def bench(path,deep):
         state=torch.zeros(len(data),8)
         pool=torch.zeros_like(state)
         slots=[]
+        from joint_model import segments
+        groups=[segments(f,d[79*B+1152:79*B+1156]==b'JT01')[:len(f)] for f,_ in data]
         for start in range(0,28,7):
-            chunk=torch.stack([emb[f[start:start+7]].sum(0) for f,_ in data])
-            valid=torch.tensor([len(f)>start for f,_ in data])[:,None]
+            chunk=torch.stack([emb[[t for t,g in zip(f,group) if g==start//7]].sum(0) for (f,_),group in zip(data,groups)])
+            valid=torch.tensor([start//7 in group for group in groups])[:,None]
             state=lut[1,((32*chunk+state@R.T)//256).clamp(-128,127).long()%256]
             slots.append(state*valid)
             pool+=valid*((state*lut[0,state[:,7:].long()%256])//32)
