@@ -13,7 +13,7 @@ static u8 cursor,waitingDetail,episodeCount;
 #pragma bss-name(push,"EVENTS")
 #endif
 static char objects[3][29];
-static u8 latest;
+static u8 latest,owned[3];
 #define objectName objects[latest]
 #ifdef __CC65__
 #pragma bss-name(pop)
@@ -22,6 +22,7 @@ static void clearThreads(void){
  memset(episodes,0,sizeof episodes);
  cursor=episodeCount=waitingDetail=0;
  memset(objects,0,sizeof objects);
+ memset(owned,0,sizeof owned);
  latest=0;
  *missing=*detailText=*imageText=0;
 }
@@ -73,6 +74,47 @@ static void keepImage(void){
  }
  imageText[n]=0;
 }
+/* A determiner anchors a noun phrase. Keep the player's wording in
+   history, and strip common time/place adjuncts only from the log. */
+static u8 noteEvent(u8 i,char *p){
+ static const char *const tails[]={" LAST NIGHT"," TODAY"," YESTERDAY"," THIS MORNING"," IN "," AT "," ON "," NEAR "," BY "," UNDER "," WITH "," AND "};
+ u8 j,mine=!strncmp(p,"MY ",3);
+ char *end;
+ const char *article="THE ";
+ if(i==1 && (has("RED") || has("BLUE")) && (has("LAMP") || has("LIGHT") || has("FLASH")))return 0;
+ if(!strncmp(p,"A ",2)){article="A ";p+=2;}
+ else if(!strncmp(p,"AN ",3)){article="AN ";p+=3;}
+ else if(mine){article="YOUR ";p+=3;}
+ else if(!strncmp(p,"THE ",4))p+=4;
+ else{
+  /* Bare nouns such as KEYS are useful. Skip pronouns and clauses. */
+  if(i==1 && has("YOU") && !recurrentOnly && !strchr(p,' ')){
+   say("YOU SAW ME? I ONLY KNOW HOW I LOOK FROM INSIDE.");
+   return 1;
+  }
+  if(strchr(p,' ') || has("OUT") || has("YOU") || has("IT") ||
+     has("HIM") || has("HER") || has("THEM") || has("MYSELF") ||
+     has("RED") || has("BLUE") || has("A") || has("AN") ||
+     has("MY") || has("THE") || has("THAT"))return 0;
+  article="";
+ }
+ detail(p,answer,28);
+ for(j=0;j<sizeof(tails)/sizeof(tails[0]);j++){
+  end=strstr(answer,tails[j]);
+  if(end)*end=0;
+ }
+ if(!*answer)return 0;
+ latest=i;
+ owned[i]=mine;
+ strcpy(objectName,answer);
+ if(recurrentOnly)return 0;
+ if(i==2){
+  join(mine?"YOU LOST YOUR ":"YOU LOST THE ",objectName,". I'M LISTENING.");
+ }else{
+  join(article,objectName,". I'LL PUT IT IN THE LOG.");
+ }
+ return 1;
+}
 /* One last object per verb. Keep the generated Deep reply when it
    names the remembered object as a whole word. */
 static u8 eventReply(void){
@@ -83,15 +125,7 @@ static u8 eventReply(void){
  for(i=0;i<3;i++){
   p=find(past[i]);
   if(p && *p && !strncmp(line,past[i],strlen(past[i]))){
-   if(!strncmp(p,"A ",2))p+=2;
-   else if(!strncmp(p,"AN ",3))p+=3;
-   else if(!strncmp(p,"MY ",3))p+=3;
-   else if(!strncmp(p,"THE ",4))p+=4;
-   if(*p && (i!=1 || (!has("RED") && !has("BLUE")))){
-    latest=i;
-    detail(p,objectName,28);
-   }
-   return 0;
+   return noteEvent(i,p);
   }
   p=find(ask[i]);
   if(p && !*p){
@@ -108,7 +142,7 @@ static u8 eventReply(void){
      }
     }
    }
-   join("YOU TOLD ME ABOUT THE ",p,".");
+   join(owned[i]?"YOU TOLD ME ABOUT YOUR ":"YOU TOLD ME ABOUT THE ",p,".");
    return 1;
   }
  }
@@ -132,17 +166,17 @@ static u8 threadReply(void){
    join("I CAN JUST MAKE OUT YOUR ",objectName,". WHERE DID YOU FIND IT?");
    return 1;
   }
-  if((p=find("NO IT WAS A")) || (p=find("NO I MEANT A")) ||
+  if((p=find("NO IT WAS AN")) || (p=find("NO IT WAS A")) || (p=find("NO I MEANT A")) ||
      (p=find("ACTUALLY IT WAS A")) || (p=find("I MEANT A"))){
    if(*p){
     if(recurrentOnly)resetRecall();
     detail(p,objectName,28);
-    join("A ",objectName,". I HEARD YOU WRONG.");
+    join("",objectName,". I HEARD YOU WRONG.");
     return 1;
    }
   }
   if(same(line,"WHAT WAS IT")||same(line,"WHAT WAS IT?")){
-   join("YOU TOLD ME ABOUT A ",objectName,".");
+   join(owned[latest]?"YOU TOLD ME ABOUT YOUR ":"YOU TOLD ME ABOUT THE ",objectName,".");
    return 1;
   }
  }

@@ -124,10 +124,50 @@ static void keeperReply(void){
  if(topic && topic<=TIME)earlier=topic;
  topic=17;
 }
+/* Rows 40..63 are pairs of exact input alternatives and replies.
+   Match a whole transmission, so an expletive inside a report is harmless. */
+static const unsigned asideRows[128]={
+#include "asides.inc"
+};
+static u8 matchAside(u8 n){
+ unsigned rows=asideRows[(line[0]*7+n)&127];
+ u8 row,old=bank;
+ char *p,*end;
+ for(row=40;rows;row+=2,rows>>=1){
+  if(!(rows&1))continue;
+  bank=227;
+  address=0x6000+128u*row;
+  extract(answer,127);
+  p=answer;
+  while(*p){
+   end=strchr(p,'|');
+   if(!end)end=p+strlen(p);
+   if(end-p==n && !strncmp(line,p,n)){
+    bankReply(row,0);
+    bank=old;
+    return 1;
+   }
+   if(!*end)break;
+   p=end+1;
+  }
+ }
+ bank=old;
+ return 0;
+}
+static u8 radioAside(void){
+ u8 n=len;
+ while(n && (line[n-1]=='?' || line[n-1]=='.' || line[n-1]==' '))--n;
+ if(!n)return 0;
+ if(matchAside(n))return 1;
+ if(n<6 || strncmp(line+n-5," IRIS",5))return 0;
+ n-=5;
+ if(line[n-1]==',')--n;
+ return matchAside(n);
+}
 static void respond(void){
  u8 i,t,more;
  if(ended && !freeChat && same(line,"AGAIN")){
-  focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;rescueLight(0);locked=flags=ended=topic=0;say("NEW WATCH. A FRESH SOS. ASK ABOUT THE SIGNAL.");return;
+  focus=peer=4;engaged=mood=earlier=depth=personal=awaiting=selected=scenario=discussing=0;quick=PRESETS-1;rescueLight(0);locked=flags=ended=topic=0;bankReply(27,1);return;
  }
  if(ended && has("SAFE") && (has("EVERYONE")||has("THEY"))){
   bankReply(22,ended==1);
@@ -147,6 +187,8 @@ static void respond(void){
   return;
  }
  if(!has("KEEPER")){
+  if(radioAside())return;
+  if(!freeChat && has("I LOVE YOU")){bankReply(10,0);return;}
   if(has("GOODBYE")||has("BYE")||has("GOOD NIGHT")||has("GOODNIGHT")){
    join("FAIR WINDS, ",*name?name:"OPERATOR",". I'LL KEEP WATCH.");return;
   }
@@ -174,10 +216,10 @@ static void respond(void){
    say("HOLDING THE CUTTER. NO ORDER SENT.");return;
   }
   if(flags!=3){hint();return;}
-  if(i==4){say("NO ORDER SENT. CHECK THE NAME IN THE FLEET LOG.");return;}
+  if(i==4){bankReply(28,1);return;}
   answer[0]=0;add("RESCUE ");add(boats[i]);
   for(t=0;line[t] && line[t]==answer[t];t++);
-  if(line[t] || answer[t]){say("TO COMMIT THE CUTTER, TYPE RESCUE THEN THE BOAT NAME. ONE CHANCE.");return;}
+  if(line[t] || answer[t]){bankReply(29,1);return;}
   ended=i==target?1:2;sound(i==target?5:6);
   if(i==target){rescueLight(8);join("SIGNAL FOUND! THREE ABOARD ",boats[i],". ALL SAFE. I CAN SEE THEM WAVING.\037TYPE AGAIN TO REPLAY.");}
   else join("EMPTY WATER. THE SOS WAS FROM ",boats[target],". WE LOST THE SIGNAL.\037TYPE AGAIN TO REPLAY.\037THE WIND HAS TAKEN ALL THE NAMES.");
@@ -211,7 +253,7 @@ static void respond(void){
   return;
  }
  if(has("WHAT ELSE") && flags!=3 && flags){
-  say(flags==1?"I CAN CHECK THE MICROPHONE. ASK WHAT I HEARD.":"THE LENS KEPT ONE FRAME. ASK WHAT I SAW.");return;
+  bankReply(34,flags==1);return;
  }
  if(filterLog())return;
  if(scenario && (has("WHY")||has("MORE")||has("LEFT")||has("WHICH"))){listPool();return;}
@@ -237,11 +279,11 @@ static void respond(void){
  discussing=0;
  if(has("HELLO")||has("HI")||has("HEY")){
   join("HELLO, ",*name?name:"OPERATOR",". I'VE GOT A BROKEN SOS. ASK WHAT HAPPENED.");return;}
- if(has("THANKS")||has("THANK")){say("THANK ME WHEN WE COUNT THREE PAIRS OF BOOTS ON THE DOCK.");return;}
+ if(has("THANKS")||has("THANK")){bankReply(30,1);return;}
  if(has("HOW ARE YOU")){
-  say(flags==3?"RELIEVED. WE HAVE BOTH CLUES. NOW WE NEED A NAME.":"MY LENS IS COLD AND MY RELAYS ARE SHAKING. IT HELPS TO HEAR YOUR VOICE.");return;
+  bankReply(36,flags==3);return;
  }
- if(has("JOKE")){say("WHY DID THE BUOY GET A MEDAL? IT HELD ITS POSITION UNDER PIER PRESSURE.");return;}
+ if(has("JOKE")){bankReply(31,1);return;}
 
  if(topic==FEAR && (has("YES")||has("NO")||has("STAY"))){
   say(has("NO")?"THEN LEAVE THE RADIO ON. I CAN STILL HEAR THE ROOM.":"THANK YOU. FOR A SECOND THE STATIC SOUNDED LIKE RAIN ON THE KEEPER'S COAT.");topic=0;return;
@@ -283,12 +325,12 @@ static void respond(void){
  case CREW: if(ended)bankReply(20,ended==1);else bankReply(8,more);break;
  case LOVE: bankReply(10,more);break;
  case STORM: bankReply(12,more);break;
- case HOME:if(*like)join("IF I COULD DREAM, I'D TRY DREAMING ABOUT ",like,".");else say(more?"IN MY DREAM I'M THE BOAT. THE LIGHT WAVES ME IN.":"I DREAM IN CIRCLES. ONCE EVERY SIX SECONDS I SEE HOME.");break;
+ case HOME:if(*like)join("IF I COULD DREAM, I'D TRY DREAMING ABOUT ",like,".");else bankReply(38,more);break;
  case LYING: bankReply(14,more);break;
  case MUSIC: bankReply(16,more);break;
  case FRIEND: bankReply(18,more);break;
- case DEATH:say("I STILL HAVE AN SOS. AS FAR AS I'M CONCERNED THAT MEANS THERE IS HOPE.");break;
- case TIME:say("MIDNIGHT. THE SOS CAME SIX MINUTES AGO. TIME HOLDS STILL WHILE WE TALK.");break;
+ case DEATH:bankReply(32,1);break;
+ case TIME:bankReply(33,1);break;
  }
 }
 static void load(const char *s){

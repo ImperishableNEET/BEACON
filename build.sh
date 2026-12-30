@@ -1,6 +1,7 @@
 set -eu
 if [ "${RENDER:-0}" = 1 ]; then python3 art.py; python3 night.py; fi
 python3 audio.py
+python3 index_asides.py
 cc65 -Os game.c -o game.s
 ca65 game.s
 ca65 boot.s
@@ -89,8 +90,8 @@ notice=cartridge_notice()
 assert len(notice)<=0x2000 and not any(b[offset:offset+len(notice)])
 b[offset:offset+len(notice)]=notice
 extension=Path("extended.bin").read_bytes()
-start=116*32768+0x3800
-assert 0<len(extension)<=18432 and not any(b[start:start+len(extension)])
+start=116*32768+0x3100
+assert 0<len(extension)<=20224 and not any(b[start:start+len(extension)])
 b[start:start+len(extension)]=extension
 s=sum(b)&65535
 b[32732:32736]=struct.pack('<HH',65535-s,s)

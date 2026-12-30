@@ -30,7 +30,7 @@ The radio stays open after either ending. Ask about the crew or keep talking to 
 
 Use `DC` for Deep Chat, `FC` for Free Chat and `NW` for Night Watch.
 
-**New in v1.3.9 · Radio Log** — Tell IRIS `I FOUND A KEY`, `I SAW AN OWL` and `I LOST MY HAT`. Switch channels and ask `WHAT DID I SEE?` She keeps the latest object for each verb until you clear your details with `FORGET ME` or reset the game. Try `HELLO IRIS` and `GOODBYE IRIS`, too.
+**New in v1.4.0 · Loud and Clear** — Try `I FOUND A KEY` in Night Watch. IRIS answers “A key. I'll put it in the log.” Tell her `I SAW AN OWL` and `I LOST MY HAT`. Switch channels and ask `WHAT DID I LOSE?` She keeps the latest object for each verb until you send `FORGET ME` or reset the game.
 
 | Try | Then try |
 | --- | --- |
@@ -49,15 +49,15 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 >
 > **WHAT DID I SEE?** · You told me about the owl.
 >
-> **WHAT DID I LOSE** · You told me about the hat.
+> **WHAT DID I LOSE** · You told me about your hat.
 >
 > **GOODBYE IRIS** · Fair winds, operator. I'll keep watch.
 
-![IRIS remembers the owl and hat after switching from Free Chat to Deep Chat](Deep-Chat.gif)
+![IRIS remembers the owl and your hat after a channel switch](Deep-Chat.gif)
 
-![IRIS remembers the owl in Deep Chat](Deep-Chat.png)
+![IRIS remembers your hat in Deep Chat](Deep-Chat.png)
 
-![Night Watch shows the blue lamp and horn clues](screen.png)
+![Night Watch reveals the two clues from the SOS](screen.png)
 
 ## Controls
 

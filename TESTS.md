@@ -1,5 +1,21 @@
 # SA-1 release validation
 
+## v1.4.0 · Loud and Clear
+
+Run `python3 bench_events.py ../Beacon139` with a v1.3.9 checkout. Each trial starts fresh. The table counts immediate replies containing the object as a word across 16 objects and three verbs. Direct recall scored 48/48 in all six runs.
+
+| Channel | v1.3.9 | v1.4.0 |
+| --- | ---: | ---: |
+| Night Watch | 9/48 | 48/48 |
+| Free Chat | 17/48 | 48/48 |
+| Deep Chat | 26/48 | 26/48 |
+
+Night Watch and Free Chat acknowledge accepted objects with authored lines. Deep Chat generates its own response. In a fresh DC session, `I LOST MY FATHER` followed by `WHAT DID I LOSE` still produces “The father is still here.” A direct reminder now preserves ownership. The log recognizes short noun phrases and trims common time and place expressions. Unusual word order, idioms and longer phrases can still confuse it.
+
+The build regenerates asides.inc using index_asides.py. Regenerate it before host tests if you edit the command table. The host checks 110 inputs per channel, including cases where a word appears inside a longer report. It also checks pronouns, corrections, ownership and forgetting.
+
+A 39-message run in bsnes Mercury Accuracy and offline Firefox matched on 38 replies. The rescue lamp was blue in bsnes and red in Firefox, consistent with the timing-dependent case selection. The memory, Keeper, post-rescue, hybrid and world ROM suites and sanitized host checks passed. All 360 Keeper replies and 20,000 Free Chat AM I REAL replies matched v1.3.9.
+
 ## v1.3.9 · Radio Log
 
 Run `python3 bench_events.py ../Beacon138` with an extracted v1.3.8 tree. The host starts fresh for each of 16 objects and three verbs. A reply passes if it contains the object as a word.

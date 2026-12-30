@@ -157,6 +157,7 @@ static void chat(void){
   while(j<len && letter(line[j]))wordBuf[k++]=line[j++];
   wordBuf[k]=0;
   if(k){
+   if(same(wordBuf,"IRIS") && has("LOVE YOU"))continue;
    if(recurrentOnly)attend();
    r=keyword(wordBuf);
    if(r && !same(wordBuf,"THINK") && !same(wordBuf,"FAVORITE") && !same(wordBuf,"FAVOURITE")){

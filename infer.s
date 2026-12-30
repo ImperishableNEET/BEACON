@@ -124,7 +124,7 @@ modelStart:
  stx $4305
  lda #1
  sta $420b
- ldx #$3800
+ ldx #$3100
  stx $2181
  stz $2183
  stx $4302
