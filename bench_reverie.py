@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp:
     code=path.read_text().replace('factual=readToken && action>=5 && action<=9;', 'factual=0;')
     assert code!=path.read_text()
     for trace in [True,False]:
-        path.write_text(code if trace else code.replace('residual[i]=readToken', 'residual[i]=0'))
+        path.write_text(code if trace else code.replace('residual[i]=readToken', 'residual[i]=0').replace('imageQuery[8]=readToken','imageQuery[8]=0'))
         with tempfile.TemporaryDirectory() as build:
             run=host(dst,build)
             hits=[0]*4

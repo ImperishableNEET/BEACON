@@ -286,6 +286,86 @@ outputBank:
  ldx $13
  lda $2306
  sta $3500,x
+ ; Score the learned image residual only where a noun can follow.
+ lda $70
+ beq imageDone
+ cmp $10
+ beq imageDone
+ lda $10
+ cmp #6
+ bcc imageDone
+ cmp #3072
+ bcs imageDone
+ rep #$10
+ .i16
+ ldx $02
+ lda f:$fa2000,x
+ and #255
+ bne imageScore
+ sep #$10
+ .i8
+imageDone:
+ ldx $13
  sep #$20
  .a8
  jml f:nextScore
+
+; Packed Q3 word codes. $60 holds the recency-adjusted query.
+.a16
+.i16
+imageScore:
+ lda $10
+ asl
+ asl
+ tax
+ sep #$20
+ .a8
+ lda #2
+ sta $2250
+ rep #$20
+ .a16
+ .repeat 8,i
+  lda $60+2*i
+  sta $2251
+  lda f:$fba800+(i/2),x
+  .if i .mod 2
+   .repeat 4
+    lsr
+   .endrepeat
+  .endif
+  and #15
+  eor #8
+  sec
+  sbc #8
+  sta $2253
+ .endrepeat
+ nop
+ nop
+ lda $2306
+ clc
+ adc #512
+ bmi imageLow
+ cmp #2048
+ bcc imageIndex
+ lda #2047
+ bra imageIndex
+imageLow:
+ lda #0
+imageIndex:
+ lsr
+ lsr
+ lsr
+ and #254
+ tax
+ lda f:imageCurve,x
+ sep #$10
+ .i8
+ ldx $13
+ clc
+ adc $3500,x
+ sta $3500,x
+ sep #$20
+ .a8
+ jml f:nextScore
+imageCurve:
+ .incbin "curve.bin"

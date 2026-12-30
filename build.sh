@@ -5,6 +5,15 @@ cc65 -Os game.c -o game.s
 ca65 game.s
 ca65 boot.s
 ca65 infer.s
+python3 - <<'PY'
+from pathlib import Path
+import struct
+scores=list(map(int,Path("resonance.inc").read_text().split(",")))
+assert min(scores)>=-520 and max(scores)<=520
+weights=Path("chat.bin").read_bytes()[84*32768:88*32768]
+assert max(sum(map(abs,row)) for row in struct.iter_unpack("32b",weights))*80+520<32768
+Path("curve.bin").write_bytes(struct.pack("<128h",*scores))
+PY
 ca65 chat.s
 ld65 -C rom.cfg boot.o game.o infer.o chat.o none.lib -o Beacon.sfc -m map.txt
 python3 - <<'PY'

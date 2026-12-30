@@ -2,6 +2,28 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Resonance v1.3.7 versus v1.3.6 (39d50c6)
+
+Use an extracted v1.3.6 checkout as ../Beacon136. Run each Python benchmark with that folder as its first argument. Target and control count replies containing at least one expected word or a word assigned to the next subject, respectively. Each test repeats subjects across several related prompts. These counts measure lexical overlap. Grammar, meaning and poetic quality still require judgment.
+
+| Generated replies | Undertones (v1.3.6) target / control | Resonance target / control |
+|---|---:|---:|
+| bench_after.py, 144 follow-ups after direct recall | 44 / 20 | 67 / 18 |
+| bench_undertones.py, 216 replies | 21 / 5 | 38 / 3 |
+| bench_undertones.py with resonance-test.txt as second argument, 216 replies | 3 / 5 | 7 / 4 |
+
+The first two sets informed development. The third mapping was reserved before training the selector. Words and themes can overlap older training. Some targets are difficult to emit from the restricted lists. Distinct replies were 174 versus 174 on Undertones and 174 versus 171 on the reserved set. In the 144 follow-ups the source noun occurred zero times in both versions. Disabling the new score and memory read together gave 21 related hits in 144.
+
+Run bench_recall.py ../Beacon136 --images --fresh --drift. The all-vocabulary projection before candidate adjustments fell from 487 to 473 of 660 first associations and 586 to 579 after three turns. bench_reverie.py retained 118/120 direct hits and zero subsequent echoes in 360. memory_bench.py matched 360 Keeper and 20,000 Free Chat comparisons including 82 confessions. Both versions produced 401 distinct replies and 178 top-eight openings on the 600-turn poetry sequence.
+
+The seven clock answers took 470 frames in bsnes versus 473. Length varies. test.py CORE hybrid and memory passed, the host and bsnes matched on 20 turns, and offline Firefox produced the sunset exchange shown in the README. The host sanitizer suite passed. Physical hardware remains untested.
+
+### Scoring and reproduction
+
+Run python resonance.py with PyTorch in a training copy. It updates chat.bin and resonance.inc. The standard build uses the supplied files. It reuses the Undertones subject codes, uses four actual Deep-only candidate lists and substitutes three slots across THE, A and MY. A one-input network with eight hidden ReLUs ranks in-theme words against sampled alternatives from the same lists. Training simulates two previous images using sampled candidates. At runtime the last two stored reply images supply those inputs. The 128 signed 16-bit outputs tabulate the network across quantized similarity values. This is an approximation of contextual relevance. Subtracting a global mean topic vector in a separate trial reduced target hits and was dropped.
+
+The decoder clips the grammar activation before adding the memory residual. One dot product therefore preserves both contributions. build.sh checks the output row bound for signed 16-bit scores. The SA-1 adds a learned adjustment for eligible words during indirect reads, excluding the retrieved token itself. Explicit recall keeps its single-answer bonus. The style prior and ordinary random sampling are active.
+
 ## Undertones versus v1.3.5 (8cdd0ac)
 
 Run python bench_recall.py ../Beacon135 --images --drift, then repeat with --novel or --fresh. The C decoder gets a known token, identical forced filler replies and zero or three AND THEN turns. Score paired assignments of related nouns with all vocabulary items competing. The test has 66 pairs times ten phrasings using only twelve subjects. It measures relative preference, not free-form accuracy. The earlier --images protocol used a factual question, which preserves the trace.

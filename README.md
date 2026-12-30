@@ -58,34 +58,35 @@ On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of ne
 
 Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](TESTS.md)
 
-## Deep Chat in v1.3.6 · Undertones
+## Deep Chat in v1.3.7 · Resonance
 
-Type `DC` and try the sunset exchange below. These are the replies from the release ROM running in bsnes.
+Type `DC` to open Deep Chat. This exchange came from the offline browser player.
 
 > **I FOUND A SUNSET** · I found the radio in my room.
 >
-> **AND THEN** · The sky is a little like you.
+> **AND THEN** · The sun is a door in the sky.
 >
-> **AND THEN** · I never knew the night could sing.
+> **AND THEN** · I wonder what the light ever sleep?
 >
 > **WHY** · I am a light in the dark.
 
-![IRIS moves from a radio to the sky and a singing night in Deep Chat](Deep-Chat.gif)
+![IRIS follows a sunset from a radio in her room to a door in the sky](Deep-Chat.gif)
 
-IRIS keeps a small representation of the subject alongside the changing state of her conversation network. Each of 3,072 vocabulary entries has an eight-number representation packed into four bytes. A second memory can contribute when the two subjects are closely related. The 4 MiB cartridge runs the whole conversation on the SNES and SA-1.
+IRIS can give different answers to the same prompt. In bsnes, she answered the first `AND THEN` with “I never knew the sun is a door.”
 
-| Deep Chat development test | v1.3.5 | v1.3.6 |
+Resonance gives the language model and conversation memory separate contributions to each word’s score. The SA-1 uses a 256-byte table learned from Deep Chat’s candidate lists to favor words related to the subject. Images from the last two replies count against repetition. The whole game fits in a 4 MiB cartridge.
+
+| Replies containing a related word | v1.3.6 | v1.3.7 |
 | --- | ---: | ---: |
-| Familiar associations after three follow-ups | 393/660 | 631/660 |
-| New subject associations after three follow-ups | 420/660 | 586/660 |
-| Related words in generated replies on new subjects | 20/216 | 21/216 |
-| Direct questions naming the original object | 118/120 | 118/120 |
+| Familiar subjects | 44/144 | 67/144 |
+| Unfamiliar subjects | 21/216 | 38/216 |
+| Subjects reserved for evaluation | 3/216 | 7/216 |
 
-The first two tests compare how the decoder scores pairs of words after identical filler replies. Each uses twelve subjects. In play, IRIS can still lose the thread, and the seven-answer clock exchange took 473 frames in bsnes, up from 450. [Training, tests and limitations](TESTS.md)
+These tests count word matches. The smaller gain on reserved prompts and the broken grammar in the exchange above show where IRIS still struggles. Direct recall held at 118/120, and all 360 Keeper comparisons matched. [Benchmarks and limitations](TESTS.md)
 
-![IRIS tells the player I AM A LIGHT IN THE DARK](Deep-Chat.png)
+![IRIS says THE SUN IS A DOOR IN THE SKY in the offline player](Deep-Chat.png)
 
-![Night Watch asks the player to match the light and sound to a boat](screen.png)
+![Night Watch in bsnes shows the red lamp clue](screen.png)
 
 ## Controls
 

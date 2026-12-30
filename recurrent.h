@@ -14,11 +14,12 @@ static u8 recurrentOnly, decoder, expanded;
 static signed char activation[32];
 static u8 batchCount;
 static unsigned packedAddress,projectedFocus;
+static int imageAdjustment(token t);
 static int recurrentDot(token t){
  int sum=0,i;
  unsigned long offset=projectedFocus && projectedFocus==t?114UL*32768+12288:119UL*32768+32UL*t;
  for(i=0;i<32;i++)sum+=activation[i]*(signed char)world[offset+i];
- return sum;
+ return sum+imageAdjustment(t);
 }
 #define recurrentScore(index,t) recurrentDot(t)
 #endif

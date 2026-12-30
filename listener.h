@@ -64,8 +64,9 @@ static void readAttention(void){
  for(i=0;i<32;i++){
   int sum=0,v;
   for(j=0;j<8;j++)sum+=(pool[j]>>5)*listenerWeight(1280+2*(8*i+j));
-  v=gruState[i]+(sum>>8)+(world[114UL*32768+8192+lastInput]?residual[i]*3:0);
-  activation[i]=v<-32?-32:v>32?32:v;
+  v=gruState[i]+(sum>>8);
+  v=(v<-32?-32:v>32?32:v)+(world[114UL*32768+8192+lastInput]?residual[i]*3:0);
+  activation[i]=v;
  }
 }
 static void adaptCandidates(token prev){

@@ -109,6 +109,46 @@ static void resetRecall(void){
  writeAt=active=0;
  memset(trace,0,sizeof trace);
 }
+/* SA-1 direct page $60..$71. Subtract recent images from the subject. */
+#ifdef __CC65__
+#define imageQuery ((volatile int*)0x3060)
+#else
+static int imageQuery[9];
+static int imageAdjustment(token t){
+ static const int curve[128]={
+#include "resonance.inc"
+ };
+ int i,s=0;
+ if(!imageQuery[8] || t<6 || t>=3072 || t==imageQuery[8] ||
+    !world[114UL*32768+8192+lastInput])return 0;
+ for(i=0;i<8;i++){
+  int packed=world[117UL*32768+10240+4*t+i/2];
+  int val=(i&1)?packed>>4:packed&15;
+  s+=imageQuery[i]*((val^8)-8);
+ }
+ s=(s>>4)+32;
+ return curve[s<0?0:s>127?127:s];
+}
+#endif
+static void imageKey(void){
+ int j;
+ token w=readToken;
+ imageQuery[8]=readToken && !factual?w:0;
+ if(!imageQuery[8])return;
+ bank=247;
+ for(j=0;j<8;j++)imageQuery[j]=0;
+ for(j=0;j<3;j++){
+  u8 i;
+  if(j)w=imagined[(writeAt-j)&7];
+  if(!w || w>=3072 || (j && w==readToken))continue;
+  for(i=0;i<8;i++){
+   int a=farRead(10240+4*w+i/2);
+   int v=(((i&1?a>>4:a&15)^8)-8);
+   if(!j)imageQuery[i]=4*v;
+   else imageQuery[i]-=j==1?v:v>>1;
+  }
+ }
+}
 static void queryRecall(void){
  int logits[13],best=0,v;
  u8 i,j,k;
@@ -168,6 +208,7 @@ static void queryRecall(void){
 
 
  factual=readToken && action>=5 && action<=9;
+ imageKey();
  if(readToken)memset(deepFocus,0,sizeof deepFocus);
  if(factual)deepFocus[0]=readToken;
  /* Read the oldest key before the ring reuses its slot. */

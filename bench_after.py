@@ -11,7 +11,7 @@ for root in [Path(sys.argv[1]).resolve(),Path.cwd()]:
         if f.suffix in ['.c','.h','.inc','.sh','.bin','.sfc','.txt']:shutil.copy(f,dst)
     if off:
         p=dst/'recall.h'
-        p.write_text(p.read_text().replace('if(readToken)deepFocus[0]=readToken;', 'if(readToken)memset(deepFocus,0,sizeof deepFocus);').replace('residual[i]=readToken', 'residual[i]=0'))
+        p.write_text(p.read_text().replace('if(readToken)deepFocus[0]=readToken;', 'if(readToken)memset(deepFocus,0,sizeof deepFocus);').replace('residual[i]=readToken', 'residual[i]=0').replace('imageQuery[8]=readToken','imageQuery[8]=0'))
     run=host(dst,tmp)
     hits=wrong=copies=0; later=[0,0,0]
     for i,(x,words) in enumerate(pairs):
