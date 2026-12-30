@@ -46,6 +46,13 @@ ready:
 .endmacro
 ; Macro-local labels in lookup.
 gates:
+ lda $07
+ beq resumeGates
+ rep #$30
+ .a16
+ .i16
+ jml f:listen
+resumeGates:
  rep #$30
  .a16
  .i16
@@ -140,6 +147,8 @@ copyHidden:
  iny
  cpy #64
  bne copyHidden
+ jmp readAttention
+selectCandidates:
  sep #$30
  .a8
  .i8
@@ -156,16 +165,80 @@ copyHidden:
  sep #$20
  .a8
  lda f:$fc5002,x
+ sta $0e
+ rep #$20
+ .a16
+ stz $56
+ ldx $40
+ lda f:$fa1000,x
+ and #255
+ beq ordinaryList
+ ldx $02
+ lda f:$fa2000,x
+ and #255
+ beq ordinaryList
+ ; Stage the row in the unused score buffer, preserving every original
+ ; candidate in order unless the list is full and the noun is absent.
+ ldy #0
+ lda [$0c],y
+ sta $3200
+ xba
+ and #255
+ asl
+ sta $54
+ beq appendFocus
+copyList:
+ iny
+ iny
+ lda [$0c],y
+ cmp $40
+ beq ordinaryList
+ sta $3200,y
+ cpy $54
+ bcc copyList
+appendFocus:
+ cpy #254
+ beq replaceTail
+ iny
+ iny
+ sep #$20
+ .a8
+ inc $3201
+ rep #$20
+ .a16
+replaceTail:
+ lda $40
+ sta $56
+ sta $3200,y
+ lda #$3200
+ sta $0c
+ stz $0e
+ordinaryList:
+ sep #$20
+ .a8
+ lda $0e
  jml f:gotPointer
 
 
-; Enter from the worker with 8-bit registers. The hidden state at $3660
-; is already sign extended. Only the packed ROM weights need expansion.
+; Score the attention readout at $3700. The raw GRU state stays at $3660.
 .a8
 .i8
 scoreRecurrent:
  ; Signed 32-element dot product at $FC8000 + 32 * token.
  rep #$20
+ .a16
+ lda $56
+ beq ordinaryOutput
+ cmp $10
+ bne ordinaryOutput
+ ; The inserted noun shares the mean output vector of common nouns.
+ lda #$3000
+ sta $08
+ sep #$20
+ .a8
+ lda #$fa
+ bra outputBank
+ordinaryOutput:
  .a16
  lda $10
  clc
@@ -187,6 +260,7 @@ scoreRecurrent:
  .a8
  clc
  adc #$fc
+outputBank:
  sta $0a
  lda #2
  sta $2250
@@ -194,7 +268,7 @@ scoreRecurrent:
  rep #$20
  .a16
  .repeat 32,i
-  lda $3660+2*i
+  lda $3700+2*i
   sta $2251
   lda [$08],y
   and #$00ff

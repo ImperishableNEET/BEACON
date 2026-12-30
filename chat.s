@@ -210,3 +210,4 @@ _jitter:
  .byte roll / 3
 .endrepeat
 .include "gates.s"
+.include "listener.s"

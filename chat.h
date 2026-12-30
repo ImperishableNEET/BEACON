@@ -24,7 +24,7 @@ static unsigned logit(unsigned t){
 }
 #define scoreBatch(previous) 1
 #define scoreAt(i,t) logit(t)
-#define candidateAt(i,a) pairAt(a)
+#define candidateAt(i,a) ((decoder && projectedFocus && (i)+2==2*batchCount)?projectedFocus:pairAt(a))
 #endif
 static u8 alternate,freeChat,lastCue,chatting,mode;
 static u8 keeperReference;

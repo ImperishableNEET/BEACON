@@ -39,6 +39,7 @@ assert len(b)==4194304
 # Reject a pre-GRU pack before jumping into this bank on the SA-1.
 assert b[119*32768+9216:119*32768+9218]==bytes([16,0])
 assert b[120*32768+20482] in range(243,247)
+assert b[116*32768+1152:116*32768+1156]==b"UT02", "Run pack_undertow.py"
 gates=Path("gates.bin").read_bytes()
 pos=119*32768+0x6000
 assert 0<len(gates)<=8192 and not any(b[pos:pos+len(gates)])

@@ -1,6 +1,10 @@
 /* Quantized GRU. Input and gruState Q5, matrices Q6, gate arguments Q3. */
-static signed char promptState[32], dreamMemory[32];
-static int promptSum[32], stance[4];
+static int stance[4];
+#ifdef __CC65__
+#define features ((volatile token*)0x3100)
+#else
+static token features[28];
+#endif
 static u8 recurrentOnly, decoder, expanded;
 #ifdef __CC65__
 #pragma code-name(push, "DECODER")
@@ -9,11 +13,11 @@ static u8 recurrentOnly, decoder, expanded;
 #else
 static signed char activation[32];
 static u8 batchCount;
-static unsigned packedAddress;
+static unsigned packedAddress,projectedFocus;
 static int recurrentDot(token t){
  int sum=0,i;
- for(i=0;i<32;i++)
-  sum+=activation[i]*(signed char)world[(35+84)*32768UL+32UL*t+i];
+ unsigned long offset=projectedFocus && projectedFocus==t?114UL*32768+12288:119UL*32768+32UL*t;
+ for(i=0;i<32;i++)sum+=activation[i]*(signed char)world[offset+i];
  return sum;
 }
 #define recurrentScore(index,t) recurrentDot(t)
@@ -47,17 +51,12 @@ static void encodePrompt(void){
  carryFocus=recurrentOnly && chatting && (has("IT") || has("THEM"));
  if(!carryFocus)memset(deepFocus,0,sizeof(deepFocus));
  memset(stance,0,sizeof(stance));
- memset(promptSum,0,sizeof(promptSum));
+
  for(j=0;j<len;j++){
   ch=letter(line[j])?line[j]:32;
   feature=((first*31+second)*31+ch)&8191;
   if(recurrentOnly){
-   bank=237+(feature>>10);
-   address=(feature&1023)*32;
-   for(i=0;i<32;i++){
-    int value=(signed char)farRead(address+i);
-    promptSum[i]+=value;
-   }
+   features[j]=feature;
   }else{
    bank=236;
    address=24576+(feature&2047)*4;
@@ -69,13 +68,7 @@ static void encodePrompt(void){
   first=second;
   second=ch;
  }
- if(!recurrentOnly)return;
- for(i=0;i<32;i++){
-  int v=promptSum[i];
-  if(!chatting)dreamMemory[i]=0;
-  v=v<-32?-32:v>32?32:v;
-  promptState[i]=v;
- }
+
 }
 
 /* Keep the ordinary cue unless there is a clear margin over every alternative. */
@@ -99,6 +92,7 @@ static int gateValue(int n,int offset){
  unsigned long a=117UL*32768+offset+2*((n<-128?-128:n>127?127:n)&255);
  return (short)(world[a]+256*world[a+1]);
 }
+static void readAttention(void);
 static void advanceState(token prev){
  int x[48],g[64],i,j;
  unsigned long a=117UL*32768;
@@ -116,19 +110,18 @@ static void advanceState(token prev){
    activation[k]=gruState[k]=n+((g[32+k]*(gruState[k]-n)+16)>>5);
   }
  }
+ readAttention();
 }
 #endif
+#ifdef __CC65__
 static void seedDeep(void){
- u8 i;
- for(i=0;i<32;i++){
-  int q=promptState[i];
-  int m=dreamMemory[i];
-  int v=q+(m+128)/4-32;
-  gruState[i]=v<-32?-32:v>32?32:v;
-  dreamMemory[i]=(q+m+64)/2-32;
- }
+ *(volatile u8*)0x3007=len;
+ *(volatile u8*)0x3042=chatting && lastCue!=CHAT_KEEPER;
+ *(volatile token*)0x3040=deepFocus[0];
 }
-
+#else
+#include "listener.h"
+#endif
 static u8 prepareBatch(token prev){
 #ifdef __CC65__
  *(volatile u8*)0x3004=expanded;
@@ -142,6 +135,7 @@ static u8 prepareBatch(token prev){
  bank=(farRead(a+2)-192)*2+128+(packedAddress>>15);
  packedAddress&=32767;
  batchCount=farRead(packedAddress+expanded);
+ if(decoder)adaptCandidates(prev);
  return 1;
 #endif
 }
@@ -190,7 +184,7 @@ static unsigned dreamScore(u8 index,token t){
   v-=recent[(context[0]*7+t)&63];
   if(t==deepFocus[0] || t==deepFocus[1] || t==deepFocus[2]){
    for(j=0;j<countDeep && sequence[j]!=t;j++);
-   if(j==countDeep)v+=carryFocus?500:405;
+   if(j==countDeep)v+=carryFocus?600:405;
   }
   for(j=0;j<followerCount;j++){
    if(sequence[followers[j]]==t){v-=480;break;}

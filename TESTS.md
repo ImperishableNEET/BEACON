@@ -2,7 +2,41 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
-## Deep Chat inference timing
+## Undertow versus v1.2.5
+
+Baseline f9624db. Lossless five-bit packing reduces the prompt table from 256 to 160 KiB. New trigram embeddings use 64 KiB. Matrices, noun flags and a shared noun output vector take part of the remaining 32 KiB. The original GRU, Free Chat and Keeper weights and candidate directories match the baseline byte for byte.
+
+A bidirectional prompt encoder and 320-unit decoder trained offline for six epochs on the existing mix, voice material and additional relational examples. The student learns a correction to the old prompt. Its eight-unit recurrent encoder reads four groups of up to seven trigrams. A learned projection reads the last GRU state from the previous reply. Synthetic follow-ups train this projection. Each generated token queries the four states through independent sigmoid gates. Order within a group is still lossy. We compared nine student epochs and five attention epochs at two strengths on development prompts. We selected undertow8 and attention3 with half readout strength for varied openings, noun retention and continuity.
+
+| Measure | v1.2.5 | Undertow |
+|---|---:|---:|
+| Frames for 12 Deep Chat prompts | 685 | 573 |
+| Slowest reply in that run | 86 | 70 |
+| Frames for nine continuity prompts | 365 | 298 |
+| Frames for 12 Free Chat prompts | 425 | 425 |
+| Distinct replies on 600 poetic turns | 382 | 419 |
+| Distinct three-word poetic openings | 124 | 139 |
+| Replies using the eight most frequent poetic openings | 219 | 174 |
+| Correct next tokens on 12,182 targets | 2,857 | 2,853 |
+| Correct words on 9,774 targets | 1,180 | 1,186 |
+
+Windows bsnes Mercury Accuracy, test.py deep, carry and chat. The standard Deep Chat run generated 82 versus 77 whitespace-separated words. Timing includes differences in reply length. The ROM matched the host on 12 Deep Chat, nine continuity and 14 additional turns including uncommon nouns, reversals, a 28-character prompt, Keeper and returning to ordinary conversation. Free Chat, stance, Keeper, wake, aliases and echo matched baseline reply text. The host matched 2,300 Free Chat replies, 120 Keeper replies and 20,000 AM I REAL replies, including 82 confessions. An offline Edge run exercised Deep Chat, the Keeper and returning to Night Watch.
+
+Run python3 test_listener.py /path/to/v1.2.5 against an extracted source tree. After the forced prefix THE, swapping nouns shifted the relative raw score toward the new subject on 106 of 135 pairs, versus 98 before. This measures direction even if neither word wins. THE CAT BIT THE BAT and its reversal now differ in 21 of 32 initial dimensions, previously zero. Generated answers still get the roles wrong.
+
+| Configuration | Standard / 600 | Additional / 120 | Less common nouns / 60 | Pronoun / 96 |
+|---|---:|---:|---:|---:|
+| v1.2.5 | 503 | 78 | 1 | 75 |
+| v1.2.5 without focus | 35 | 2 | 0 | 4 |
+| Updated selection rules alone | 521 | 69 | 43 | 83 |
+| New encoder without per-token attention | 564 | 75 | 42 | 83 |
+| Full network with static lists | 523 | 81 | 3 | 82 |
+| Full network without focus or insertion | 32 | 6 | 0 | 2 |
+| Full system | 556 | 77 | 45 | 82 |
+
+Counts measure word reuse. The selector admits one missing concrete noun after selected determiners and scores it using the mean vector of common nouns. The pronoun bonus rose from 500 to 600 after a weaker development result. The less common noun set helped tune selection. Explicit focus and candidate rules account for much of the gain. The neutral benchmark supplies correct prefixes, uses static lists and excludes history and focus bonuses. This reused set shows little change in general prediction. No human preference score is claimed. [Compare the replies](DEEP-PAIRS.md).
+
+## Historical v1.2.5 inference timing
 
 Baseline a38686e rebuilt byte-for-byte with Ubuntu cc65 2.19-1. Each build ran the same 12 neural-prompts.txt messages in order from a fresh boot with test.py deep on Windows x64 bsnes Mercury Accuracy. Counts exclude the two mode commands. Each row adds one change to the preceding build.
 
@@ -25,7 +59,7 @@ The filter only trims an optional second sentence when both endings match for 12
 
 ## Sentence variety versus the pre-retraining build
 
-The baseline uses v1.2.0 model bytes with the local Night Watch return line. [Judge the first 24 pairs](DEEP-PAIRS.md) with the model labels hidden. No independent preference rating is claimed.
+The baseline uses v1.2.0 model bytes with the local Night Watch return line. The v1.2.5 tag preserves the earlier pair file. No independent preference rating is claimed.
 
 Run `python3 voice-bench.py /path/to/baseline` on Linux with GCC. Each stream starts fresh. The noun set repeats 24 prompts 25 times and the poetic set repeats 20 prompts 30 times. Openings are the first three words, ignoring punctuation. Each model has its own eight most frequent openings.
 

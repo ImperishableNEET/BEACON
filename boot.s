@@ -211,6 +211,7 @@ done:
  sta $2229
  stz $3000
  stz $3001
+ stz $3007
  lda #$20
  sta $2200
  lda #<worker

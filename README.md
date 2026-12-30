@@ -45,7 +45,7 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 
 Choose **Deep chat** in Quick Messages and press **Send**, or type `DEEP CHAT`. IRIS writes short, often strange replies from a 4,096-unit vocabulary. Try `WHAT COLOR IS SILENCE` or `I FOUND A FLOWER` followed by `CAN YOU SEE IT`. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
 
-[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. The retrained model uses more varied openings. On 600 poetic prompts, its eight most frequent openings accounted for 36.5% of replies, down from 45.3%. Some phrases still recur, and general word prediction declined. [Results and limitations](TESTS.md)
+[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. The new model can look back at four parts of your message as it speaks. In 600 replies to 20 repeated poetic prompts, the eight most common openings accounted for 29.0% of replies, down from 36.5% in v1.2.5. General next-token accuracy was essentially flat. IRIS still confuses who did what. [Results and limitations](TESTS.md)
 
 The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
 
@@ -62,13 +62,24 @@ Each prediction starts with the correct prefix. We used this set to compare blen
 
 ![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
-In Deep Chat, try **I MISS YOU**. In this session, IRIS replied, "The radio is warm where you were." The player above shows that exchange.
+In **Undertow**, try these three messages in Deep Chat. The player above shows the last reply.
 
-![Typing I MISS YOU in Deep Chat and hearing back from IRIS](Deep-Chat.gif)
+> **I FOUND A CLOCK**<br>
+> I found the clock.
+>
+> **I DREAM OF A ROBOT**<br>
+> I dream of the robot.
+>
+> **I MISS YOU**<br>
+> The radio is quiet when you sleep.
+
+![Three messages in Deep Chat about a clock, a robot and missing someone](Deep-Chat.gif)
+
+![IRIS answers WHAT COLOR IS SILENCE with I CAN HEAR YOUR SILENCE](Deep-Chat.png)
 
 ![Night Watch introduces IRIS and the Keeper](screen.png)
 
-**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait fell from 65.0 to 57.1 frames. All 83 cartridge exchanges and 24,600 host replies matched the previous build. [See the timings and test method](TESTS.md).
+**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait fell from 57.1 frames in v1.2.5 to 47.8 frames. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
 
 
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.
@@ -111,7 +122,7 @@ The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.
 
 - **Night Watch** tracks each boat’s light and sound. Only revealed clues count against a boat. Hypothetical questions use a separate set of possibilities. [Game logic](game.c) · [Reasoning](reasoning.h)
 - **Free Chat** uses the original 1,978,496-parameter four-word network and an 8,192-weight classifier for negation and who misses whom. The SA-1 scores batches of continuations from a 3,072-token vocabulary. In bsnes the 12 standard prompts averaged 35.4 frames per reply, down from 85.5 with the v1.1.0 blend. [Decoder](chat.h) · [SA-1](chat.s)
-- **Deep Chat** runs a [32-unit gated recurrent network](gates.s) on the SA-1. A learned prompt encoder, recent prompt history and up to three content words help steer each reply. The sampler favors short lines and discourages repeated phrases. The training mix includes conversational text, literature and generated examples. Some replies reproduce training lines. See [Deep Chat measurements](TESTS.md).
+- **Deep Chat** runs a [32-unit gated recurrent network](gates.s) on the SA-1. An [eight-unit recurrent encoder](listener.s) reads groups of seven character trigrams in sequence. At each prediction the decoder uses gated attention over those groups. The previous reply’s final hidden state and a fading trace of earlier prompts help seed the next turn. A missing concrete noun from the prompt can enter the candidate list after a determiner. The sampler favors short lines and discourages repeated phrases. The training mix includes conversational text, literature and generated examples. Some replies reproduce training lines. See [Deep Chat measurements](TESTS.md).
 - **Verse** uses a separate 163-token model. It ranks alternatives within 16 sentence frames across six themes. [Verse generator](iris.h) · [Inference](infer.s)
 - **The coast** keeps moving while IRIS answers. A 64-step lighthouse sweep takes about 4.26 seconds. Two cloud layers move at different speeds. A separate fixed-seed generator varies the wind, village lights and shooting stars. Look for the first meteor about 30 seconds after boot. [Artwork](night.py) · [Animation and input](boot.s)
 - **Sound** comes from CC0 recordings played by the SNES audio hardware. [Recordings and credits](audio/README.md)
@@ -170,13 +181,17 @@ git show v1.0.5:chat.bin > pre-neural-chat.bin
 git show v1.1.1:chat.bin > v111.bin
 python3 train_deep.py
 python3 voice.py
-python3 pack_deep.py . varied2 .9
+git show v1.2.5:chat.bin > v125.bin
+python3 undertow.py
+python3 fit_undertow.py
+python3 fit_attention.py
+python3 pack_undertow.py v125.bin undertow8.pt attention3.pt
 python3 benchmark_deep.py
 bash build.sh
 python3 player.py
 ```
 
-Run the commands in Bash from a Git checkout with tags. Work in a separate copy as training overwrites files. For evaluation alone, keep the supplied `chat.bin`, run `prepare.py`, extract `git show v1.0.5:chat.bin > pre-neural-chat.bin` and `git show v1.1.1:chat.bin > v111.bin`, then run `python3 benchmark_deep.py`. The earlier `benchmark_recurrent.py` evaluates v1.1.1 bytes for the historical comparison.
+Run the commands in Bash from a Git checkout with tags. Work in a separate copy as training overwrites files. For evaluation alone, keep the supplied `chat.bin`, run `prepare.py`, extract `git show v1.0.5:chat.bin > pre-neural-chat.bin` and `git show v1.1.1:chat.bin > v111.bin`, extract `git show v1.2.5:chat.bin > v125.bin`, then run `python3 benchmark_deep.py`. The earlier `benchmark_recurrent.py` evaluates v1.1.1 bytes for the historical comparison.
 
 The Deep Chat run used PyTorch 2.2.2 and CUDA offline. The trainer fetches five text files from Project Gutenberg if absent. Check `sha256sum -c literature.sha256` for edition changes. [Training sources](notices/PROVENANCE.txt) and [training-only examples](voice.py) document the inputs. The standard ROM build needs no corpus, checkpoints or GPU.
 
