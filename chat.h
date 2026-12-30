@@ -72,6 +72,7 @@ static void generate(u8 c){
 #ifndef __CC65__
   a=packedAddress+2;
 #endif
+  if(decoder)collectFollowers();
   n=batchCount;best=0;w=0;index=0;
   while(n--){
    t=candidateAt(index,a);

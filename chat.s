@@ -122,8 +122,12 @@ gotPointer:
  bne collectSetup
  jmp batchDone
 collectSetup:
- ; Build an index of nonzero activations once for the whole batch.
+ ; Deep Chat uses dense GRU rows and never reads the sparse index.
  ldx #0
+ lda $06
+ cmp #2
+ beq candidate
+ ; Build an index of nonzero activations once for the whole batch.
  ldy #127
 collect:
  lda $3100,y
@@ -187,57 +191,7 @@ storeScore:
  lda $06
  beq nextScore
 recurrent:
- ; Signed 32-element dot product at $FC8000 + 32 * token.
- rep #$20
- .a16
- lda $10
- clc
- adc #1024
- sta $15
- asl
- asl
- asl
- asl
- asl
- sta $08
- lda $15
- xba
- and #$001f
- lsr
- lsr
- lsr
- sep #$20
- .a8
- clc
- adc #$fc
- sta $0a
- lda #2
- sta $2250
- ldy #31
- rep #$20
- .a16
-recurDot:
- lda $3600,y
- and #$00ff
- cmp #128
- bcc inputPositive
- ora #$ff00
-inputPositive:
- sta $2251
- lda [$08],y
- and #$00ff
- cmp #128
- bcc weightPositive
- ora #$ff00
-weightPositive:
- sta $2253
- dey
- bpl recurDot
- ldx $13
- lda $2306
- sta $3500,x
- sep #$20
- .a8
+ jml f:scoreRecurrent
 nextScore:
  inx
  inx

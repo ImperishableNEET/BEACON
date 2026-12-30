@@ -133,19 +133,12 @@ candidateRow:
  jmp candidateRow
 finishedRows:
  ldy #0
- ldx #0
 copyHidden:
  lda $3700,y
  sta $3660,y
- sep #$20
- .a8
- sta $3600,x
- rep #$20
- .a16
  iny
  iny
- inx
- cpx #32
+ cpy #64
  bne copyHidden
  sep #$30
  .a8
@@ -164,3 +157,57 @@ copyHidden:
  .a8
  lda f:$fc5002,x
  jml f:gotPointer
+
+
+; Enter from the worker with 8-bit registers. The hidden state at $3660
+; is already sign extended. Only the packed ROM weights need expansion.
+.a8
+.i8
+scoreRecurrent:
+ ; Signed 32-element dot product at $FC8000 + 32 * token.
+ rep #$20
+ .a16
+ lda $10
+ clc
+ adc #1024
+ sta $15
+ asl
+ asl
+ asl
+ asl
+ asl
+ sta $08
+ lda $15
+ xba
+ and #$001f
+ lsr
+ lsr
+ lsr
+ sep #$20
+ .a8
+ clc
+ adc #$fc
+ sta $0a
+ lda #2
+ sta $2250
+ ldy #0
+ rep #$20
+ .a16
+ .repeat 32,i
+  lda $3660+2*i
+  sta $2251
+  lda [$08],y
+  and #$00ff
+  cmp #128
+  bcc :+
+  ora #$ff00
+:
+  sta $2253
+  iny
+ .endrepeat
+ ldx $13
+ lda $2306
+ sta $3500,x
+ sep #$20
+ .a8
+ jml f:nextScore

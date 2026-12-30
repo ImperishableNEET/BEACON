@@ -4,7 +4,6 @@ static int promptSum[32], stance[4];
 static u8 recurrentOnly, decoder, expanded;
 #ifdef __CC65__
 #pragma code-name(push, "DECODER")
-#define activation ((volatile signed char*)0x3600)
 #define recurrentScore(index,t) (*(volatile int*)(0x3500u+(index)))
 #define batchCount (*(volatile u8*)0x3005)
 #else
@@ -157,6 +156,21 @@ extern const u8 jitter[256];
 static u8 recent[64];
 static token sequence[28];
 static u8 countDeep;
+/* Cache sequence positions, so even 27 matching followers fit in WRAM. */
+static u8 followers[27], followerCount;
+#ifdef __CC65__
+#pragma code-name(push, "CODE")
+#endif
+static void collectFollowers(void){
+ u8 j;
+ followerCount=0;
+ for(j=1;j<countDeep;j++){
+  if(sequence[j-1]==context[0])followers[followerCount++]=j;
+ }
+}
+#ifdef __CC65__
+#pragma code-name(pop)
+#endif
 static void beginReply(void){
  u8 i;
  for(i=0;i<64;i++)recent[i]=chatting?recent[i]>>1:0;
@@ -178,7 +192,9 @@ static unsigned dreamScore(u8 index,token t){
    for(j=0;j<countDeep && sequence[j]!=t;j++);
    if(j==countDeep)v+=carryFocus?500:405;
   }
-  for(j=1;j<countDeep;j++)if(sequence[j]==t && sequence[j-1]==context[0]){v-=480;break;}
+  for(j=0;j<followerCount;j++){
+   if(sequence[followers[j]]==t){v-=480;break;}
+  }
   if(t==context[0])v-=230;
   if(t==context[1] || t==context[2] || t==context[3])v-=90;
  }

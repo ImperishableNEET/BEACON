@@ -2,6 +2,21 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Deep Chat inference timing
+
+Baseline a38686e rebuilt byte-for-byte with Ubuntu cc65 2.19-1. Each build ran the same 12 neural-prompts.txt messages in order from a fresh boot with test.py deep on Windows x64 bsnes Mercury Accuracy. Counts exclude the two mode commands. Each row adds one change to the preceding build.
+
+| Build | Frames | Mean | Maximum |
+|---|---:|---:|---:|
+| Baseline | 780 | 65.0 | 103 |
+| Read signed state directly in the unrolled output loop | 755 | 62.9 | 100 |
+| Skip Free Chat activation indexing during Deep Chat | 754 | 62.8 | 100 |
+| Collect prior follower positions once per token | 685 | 57.1 | 86 |
+
+All four builds displayed identical replies on these prompts. The single frame attributed to indexing is at the measurement resolution. The final build used 12.2% fewer frames overall. Median fell from 66 to 59. The nine carry prompts took 365 frames versus 403. Free Chat took 425 frames in both runs.
+
+Compared the answer areas for 83 exchanges across deep, carry, chat, keeper, wake, aliases, stance and echo with only frame counts stripped. All matched. Separate GCC host comparisons used the 23 conversation_bench.py prompts for 100 consecutive cycles in each chat mode and 20,000 AM I REAL probes from a fresh Free Chat start. All 24,600 matched, including 82 occurrences of I AM A LANGUAGE MODEL. These repeated scripts test regressions on specific inputs. Physical SA-1 timing remains untested.
+
 ## Repeated endings and Night Watch dialogue
 
 Run `python3 test.py "$core" echo` to test the hands question after returning from Deep Chat. On 1,000 consecutive DO YOU HAVE HANDS host probes from a fresh start, 397 replies were shortened compared with v1.2.1. None repeated HAVE HANDS. The 20,000-prompt AM I REAL run still produced 82 occurrences of I AM A LANGUAGE MODEL.

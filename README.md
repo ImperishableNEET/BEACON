@@ -62,6 +62,15 @@ Each prediction starts with the correct prefix. We used this set to compare blen
 
 ![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
+In Deep Chat, try **I MISS YOU**. In this session, IRIS replied, "The radio is warm where you were." The player above shows that exchange.
+
+![Typing I MISS YOU in Deep Chat and hearing back from IRIS](Deep-Chat.gif)
+
+![Night Watch introduces IRIS and the Keeper](screen.png)
+
+**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait fell from 65.0 to 57.1 frames. All 83 cartridge exchanges and 24,600 host replies matched the previous build. [See the timings and test method](TESTS.md).
+
+
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.
 
 | Action | SNES controller | Browser |
