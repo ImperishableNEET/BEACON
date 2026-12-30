@@ -1,5 +1,30 @@
 # SA-1 release validation
 
+## v1.3.9 · Radio Log
+
+Run `python3 bench_events.py ../Beacon138` with an extracted v1.3.8 tree. The host starts fresh for each of 16 objects and three verbs. A reply passes if it contains the object as a word.
+
+| Channel | v1.3.8 | v1.3.9 |
+| --- | ---: | ---: |
+| Night Watch | 16/48 | 48/48 |
+| Free Chat | 16/48 | 48/48 |
+| Deep Chat | 29/48 | 48/48 |
+
+These results measure the game's explicit recall routes. The game stores one phrase per verb in volatile RAM. Deep Chat can still generate the reply when it names the remembered object. Otherwise IRIS gives a direct reminder. The test also checks corrections, switching channels, clearing memory and saying goodbye. Training data, neural weights and Keeper lists match v1.3.8. The host matched all 360 Keeper replies and 20,000 Free Chat responses to AM I REAL, including 82 confessions.
+
+We ran this sequence in bsnes Mercury Accuracy and offline Firefox on both builds.
+
+```text
+FC / I FOUND A KEY / I SAW AN OWL / I LOST MY HAT
+WHAT DID I FIND / WHAT DID I SEE? / WHAT DID I LOSE
+NW / WHAT DID I SEE / DC / WHAT DID I LOSE
+HELLO IRIS / WHO IS IRIS / GOODBYE IRIS
+WHO IS THE KEEPER / IS HE DEAD / FC / FORGET ME / WHAT DID I FIND
+```
+
+In v1.3.8 only the key came back correctly. The watch gave the current lamp color when asked about the owl, which varied with boot timing. In v1.3.9 the two players agreed on all 19 replies including the five object queries. Host sanitizers and the bsnes memory, hybrid, keeper and post suites passed. Physical SNES testing remains pending.
+
+
 ## Cadence — Deep Chat grammar against v1.3.7
 
 The GRU is frozen. Eight hand-defined contexts select learned preferences among 16 token classes. The cartridge adds a signed score to the GRU prediction before sampling. Three contexts model endings, including whether a comparison still needs LIKE. Nothing forces a sentence to end. The opening adjustment gives question words a small advantage. Four Deep-only candidate lists exchange weaker verb choices for LOOKS, FEELS, MEANS and SAYS without changing the number of random draws per list. WONDER already had several alternatives.
@@ -534,3 +559,35 @@ Offline Firefox tested a burst of four transmissions, a fifth draft retained at 
 ## Standalone license notices
 
 The ROM includes the original-work MIT text in a previously unused bank region. A byte comparison against v1.0.2 confirmed that the only ROM changes are the notice bytes and cartridge checksum. Offline Firefox opened the full notices and transmitted a command. The bsnes topic tests and the 496-score SA-1 comparison with timeout recovery also passed.
+
+## Earlier model comparisons
+
+In bsnes the 12 standard prompts averaged 35.4 frames per reply, down from 85.5 with the v1.1.0 blend.
+
+[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. Deep Chat now listens for breaks between words. After joint training, IRIS matched 130 of 198 pairs of reversed roles, up from 106 in Undertow. With all 4,096 tokens competing and no word-selection rules, next-token accuracy rose from 17.40% to 17.79% on a separate set of replies containing word pieces. She still loses track of the subject. The cartridge keeps its word-selection rules for play. In v1.3.2, a trained memory gate raised the follow-up score from 35 to 49 of 66 pairs with those rules disabled. Role recognition held at 130 of 198. [Results and limitations](#cadence--deep-chat-grammar-against-v137)
+
+The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
+
+On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of next tokens correctly. The original network scored **24.1%** and a bigram table scored **23.6%**.
+
+| Correct predictions | v1.1.0 blend | v1.1.0 recurrent alone | Original | Bigram |
+| --- | ---: | ---: | ---: | ---: |
+| 12,182 tokens | 3,106 | 3,087 | 2,936 | 2,881 |
+| 9,774 words only | 1,430 | 1,439 | 1,323 | 1,236 |
+
+Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](#cadence--deep-chat-grammar-against-v137)
+
+
+### Cadence release comparison
+
+In v1.3.7, the same exchange produced “I wonder what the light ever sleep?” Cadence teaches IRIS which verbs and endings fit a question. The SNES scores each candidate using the last few words and a small table learned from grammatical contrasts. The new data takes 2,594 bytes on the 4 MiB cartridge.
+
+| Across 384 follow-ups | v1.3.7 | v1.3.8 |
+| --- | ---: | ---: |
+| Matches for the targeted grammar errors | 19 | 0 |
+| Replies with a question mark | 28 | 43 |
+| Distinct replies | 297 | 292 |
+
+IRIS still asks incomplete questions and repeats “I wonder what the light looks like?” Topic tracking on reserved prompts slipped from 7 to 6 related replies out of 216. Factual recall held at 118/120. All 360 Keeper comparisons matched.
+
+[Read the benchmarks](TESTS.md) · [Compare 24 exchanges blind](cadence-pairs.txt) · [Reveal the versions](cadence-key.txt)

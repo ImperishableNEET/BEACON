@@ -146,6 +146,15 @@ static void respond(void){
   recurrentOnly=freeChat=chatting=keeperReference=0;
   return;
  }
+ if(!has("KEEPER")){
+  if(has("GOODBYE")||has("BYE")||has("GOOD NIGHT")||has("GOODNIGHT")){
+   join("FAIR WINDS, ",*name?name:"OPERATOR",". I'LL KEEP WATCH.");return;
+  }
+  if(same(line,"IRIS")||same(line,"IRIS?")||has("HELLO IRIS")||has("HI IRIS")){
+   say("IRIS HERE. I CAN HEAR YOU.");return;
+  }
+  if((freeChat && has("WHO IS IRIS"))||has("ARE YOU IRIS")){bankReply(2,0);return;}
+ }
  if(freeChat && (!has("FORGET") || (recurrentOnly && has("I FORGET WHAT") && !has("FORGET ME") && !has("FORGET EVERYTHING"))) && !has("MY NAME") && !has("CALL ME")){chat();return;}
  if(has("TALK")||has("CHAT WITH ME")||has("GENERATE")||
     (chatting && chatFollowup())){chat();return;}
@@ -233,7 +242,7 @@ static void respond(void){
   say(flags==3?"RELIEVED. WE HAVE BOTH CLUES. NOW WE NEED A NAME.":"MY LENS IS COLD AND MY RELAYS ARE SHAKING. IT HELPS TO HEAR YOUR VOICE.");return;
  }
  if(has("JOKE")){say("WHY DID THE BUOY GET A MEDAL? IT HELD ITS POSITION UNDER PIER PRESSURE.");return;}
- if(has("GOODBYE")||has("BYE")){join("FAIR WINDS, ",*name?name:"OPERATOR",". I'LL KEEP WATCH.");return;}
+
  if(topic==FEAR && (has("YES")||has("NO")||has("STAY"))){
   say(has("NO")?"THEN LEAVE THE RADIO ON. I CAN STILL HEAR THE ROOM.":"THANK YOU. FOR A SECOND THE STATIC SOUNDED LIKE RAIN ON THE KEEPER'S COAT.");topic=0;return;
  }

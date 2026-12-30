@@ -3,16 +3,27 @@
 #ifdef __CC65__
 #pragma bss-name(push,"EPISODES")
 #endif
-static char episodes[12][29],objectName[29],missing[29],detailText[29],imageText[57];
+static char episodes[12][29],missing[29],detailText[29],imageText[57];
 static u8 cursor,waitingDetail,episodeCount;
 #ifdef __CC65__
 #pragma bss-name(pop)
 #endif
 
+#ifdef __CC65__
+#pragma bss-name(push,"EVENTS")
+#endif
+static char objects[3][29];
+static u8 latest;
+#define objectName objects[latest]
+#ifdef __CC65__
+#pragma bss-name(pop)
+#endif
 static void clearThreads(void){
  memset(episodes,0,sizeof episodes);
  cursor=episodeCount=waitingDetail=0;
- *objectName=*missing=*detailText=*imageText=0;
+ memset(objects,0,sizeof objects);
+ latest=0;
+ *missing=*detailText=*imageText=0;
 }
 static void storeStatement(void){
  strcpy(episodes[cursor],line);
@@ -62,6 +73,47 @@ static void keepImage(void){
  }
  imageText[n]=0;
 }
+/* One last object per verb. Keep the generated Deep reply when it
+   names the remembered object as a whole word. */
+static u8 eventReply(void){
+ static const char *const past[]={"I FOUND","I SAW","I LOST"};
+ static const char *const ask[]={"WHAT DID I FIND","WHAT DID I SEE","WHAT DID I LOSE"};
+ u8 i;
+ char *p;
+ for(i=0;i<3;i++){
+  p=find(past[i]);
+  if(p && *p && !strncmp(line,past[i],strlen(past[i]))){
+   if(!strncmp(p,"A ",2))p+=2;
+   else if(!strncmp(p,"AN ",3))p+=3;
+   else if(!strncmp(p,"MY ",3))p+=3;
+   else if(!strncmp(p,"THE ",4))p+=4;
+   if(*p && (i!=1 || (!has("RED") && !has("BLUE")))){
+    latest=i;
+    detail(p,objectName,28);
+   }
+   return 0;
+  }
+  p=find(ask[i]);
+  if(p && !*p){
+   p=objects[i];
+   if(!*p && i==1 && !freeChat)return 0;
+   if(!*p){say("I DON'T REMEMBER. WILL YOU TELL ME?");return 1;}
+   if(recurrentOnly && chatting){
+    chat();
+    {
+     char *hit=strstr(answer,p);
+     if(hit && (hit==answer || !letter(hit[-1])) && !letter(hit[strlen(p)])){
+      keepImage();
+      return 1;
+     }
+    }
+   }
+   join("YOU TOLD ME ABOUT THE ",p,".");
+   return 1;
+  }
+ }
+ return 0;
+}
 static u8 threadReply(void){
  char *p;
  if(has("KEEPER") || (keeperReference && (has("HE")||has("HIM"))))return 0;
@@ -74,9 +126,7 @@ static u8 threadReply(void){
  if((p=find("WHAT DID I SAY ABOUT")) && *p)return recallStatement(p);
  if((p=find("BACK TO")) && *p)return recallStatement(p);
  if(waitingDetail && (has("RESCUE")||has("SIGNAL")||has("I FOUND")||has("TALK ABOUT")))waitingDetail=0;
- if((p=find("I FOUND A")) || (p=find("I FOUND AN")) || (p=find("I SAW A"))){
-  if(*p && !has("RED") && !has("BLUE"))detail(p,objectName,28);
- }
+ if(eventReply())return 1;
  if(*objectName){
   if(same(line,"CAN YOU SEE IT") && !recurrentOnly){
    join("I CAN JUST MAKE OUT YOUR ",objectName,". WHERE DID YOU FIND IT?");
@@ -91,7 +141,7 @@ static u8 threadReply(void){
     return 1;
    }
   }
-  if(((!recurrentOnly || !chatting || !memchr(eventKey,1,8)) && same(line,"WHAT DID I FIND"))||same(line,"WHAT WAS IT")||same(line,"WHAT WAS IT?")){
+  if(same(line,"WHAT WAS IT")||same(line,"WHAT WAS IT?")){
    join("YOU TOLD ME ABOUT A ",objectName,".");
    return 1;
   }

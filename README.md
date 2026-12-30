@@ -8,9 +8,9 @@ A distress call reaches the lighthouse. The boat’s name is lost in the static.
 
 BEACON is a Super Nintendo game by **ImperishableNEET** and a small museum of language AI, with designs from 1966 to 2014 running on 1990s hardware.
 
-You can hear the difference by asking IRIS the same question on three channels. **Night Watch** follows rules and clues in the tradition of [ELIZA (1966)](https://doi.org/10.1145/365153.365168). **Free Chat** predicts the next word from a topic and the last four words, drawing on [feedforward language models (2003)](https://www.jmlr.org/papers/v3/bengio03a.html). **Deep Chat** carries a changing memory as it writes, using a [gated recurrent unit (2014)](https://aclanthology.org/D14-1179/).
+IRIS has three channels. **Night Watch** uses rules and clues to guide the rescue. **Free Chat** answers quickly in a voice shaped by the game's writing. **Deep Chat** improvises a word at a time and sometimes loses the thread.
 
-Those dates mark the research behind each design. IRIS also learned through newer techniques such as distillation and quantization-aware training. The 4 MiB cartridge contains the game, language models, animated coast and recorded sounds. The SNES and the cartridge’s SA-1 chip do the work offline.
+The game, language models, animated coast and recorded sounds fit on a 4 MiB cartridge. The SNES and its SA-1 chip do the work offline.
 
 ## Start playing
 
@@ -30,7 +30,7 @@ The radio stays open after either ending. Ask about the crew or keep talking to 
 
 Use `DC` for Deep Chat, `FC` for Free Chat and `NW` for Night Watch.
 
-Send `FREE CHAT` to open the channel. From a fresh boot, press and release **L twice**, then press **Start**. Send `NIGHT WATCH` to return to the rescue. For a single conversation topic during the watch, try `TALK ABOUT MUSIC`.
+**New in v1.3.9 · Radio Log** — Tell IRIS `I FOUND A KEY`, `I SAW AN OWL` and `I LOST MY HAT`. Switch channels and ask `WHAT DID I SEE?` She keeps the latest object for each verb until you clear your details with `FORGET ME` or reset the game. Try `HELLO IRIS` and `GOODBYE IRIS`, too.
 
 | Try | Then try |
 | --- | --- |
@@ -41,52 +41,23 @@ Send `FREE CHAT` to open the channel. From a fresh boot, press and release **L t
 
 Allow a second or two for a reply. The browser queues transmissions while IRIS is working. If the queue fills, the player keeps your draft and tells you when to try again.
 
-## How much does the neural model contribute?
+### Across channels
 
-Choose **Deep chat** in Quick Messages and press **Send**, or type `DEEP CHAT`. IRIS writes short, often strange replies from a 4,096-unit vocabulary. Try `WHAT COLOR IS SILENCE` or `I FOUND A FLOWER` followed by `CAN YOU SEE IT`. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
-
-[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. Deep Chat now listens for breaks between words. After joint training, IRIS matched 130 of 198 pairs of reversed roles, up from 106 in Undertow. With all 4,096 tokens competing and no word-selection rules, next-token accuracy rose from 17.40% to 17.79% on a separate set of replies containing word pieces. She still loses track of the subject. The cartridge keeps its word-selection rules for play. In v1.3.2, a trained memory gate raised the follow-up score from 35 to 49 of 66 pairs with those rules disabled. Role recognition held at 130 of 198. [Results and limitations](TESTS.md)
-
-The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
-
-On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of next tokens correctly. The original network scored **24.1%** and a bigram table scored **23.6%**.
-
-| Correct predictions | v1.1.0 blend | v1.1.0 recurrent alone | Original | Bigram |
-| --- | ---: | ---: | ---: | ---: |
-| 12,182 tokens | 3,106 | 3,087 | 2,936 | 2,881 |
-| 9,774 words only | 1,430 | 1,439 | 1,323 | 1,236 |
-
-Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](TESTS.md)
-
-## Deep Chat in v1.3.8 · Cadence
-
-Type `DC` to open Deep Chat. This exchange came from the offline player.
-
-> **I FOUND A SUNSET** · I found the radio in my room.
+> **FC** · Send `I SAW AN OWL` and then `I LOST MY HAT`.
 >
-> **HOW SO** · The sun is a door in the sky.
+> **DC** · Switch to Deep Chat.
 >
-> **AND THEN** · I wonder what the light sounds like?
+> **WHAT DID I SEE?** · You told me about the owl.
 >
-> **WHY** · I am a light in the dark.
+> **WHAT DID I LOSE** · You told me about the hat.
+>
+> **GOODBYE IRIS** · Fair winds, operator. I'll keep watch.
 
-![IRIS follows a sunset from a radio in her room to a door in the sky](Deep-Chat.gif)
+![IRIS remembers the owl and hat after switching from Free Chat to Deep Chat](Deep-Chat.gif)
 
-In v1.3.7, the same exchange produced “I wonder what the light ever sleep?” Cadence teaches IRIS which verbs and endings fit a question. The SNES scores each candidate using the last few words and a small table learned from grammatical contrasts. The new data takes 2,594 bytes on the 4 MiB cartridge.
+![IRIS remembers the owl in Deep Chat](Deep-Chat.png)
 
-| Across 384 follow-ups | v1.3.7 | v1.3.8 |
-| --- | ---: | ---: |
-| Matches for the targeted grammar errors | 19 | 0 |
-| Replies with a question mark | 28 | 43 |
-| Distinct replies | 297 | 292 |
-
-IRIS still asks incomplete questions and repeats “I wonder what the light looks like?” Topic tracking on reserved prompts slipped from 7 to 6 related replies out of 216. Factual recall held at 118/120. All 360 Keeper comparisons matched.
-
-[Read the benchmarks](TESTS.md) · [Compare 24 exchanges blind](cadence-pairs.txt) · [Reveal the versions](cadence-key.txt)
-
-![IRIS asks what the light sounds like in Deep Chat](Deep-Chat.png)
-
-![Night Watch in bsnes shows the red lamp and horn clues](screen.png)
+![Night Watch shows the blue lamp and horn clues](screen.png)
 
 ## Controls
 
@@ -130,15 +101,27 @@ Use `MY NAME IS ROWAN` and `WHAT IS MY NAME` in any mode. IRIS remembers up to e
 
 The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.0. Each entry uses one selected sense, sometimes shortened. The calculator handles one operation with unsigned operands of up to three digits. Products must fit in 16 bits. Division shows the remainder.
 
-## Inside the cartridge
+## How IRIS finds her words
+
+Night Watch follows rules in the tradition of [ELIZA](https://doi.org/10.1145/365153.365168). Free Chat uses a [feedforward network](https://www.jmlr.org/papers/v3/bengio03a.html) to choose a likely next word from a topic and the last four words. Much of its phrasing comes from authored lines and templates.
+
+Deep Chat uses a [recurrent network](https://aclanthology.org/D14-1179/) with **attention**. It divides your message into up to four groups and saves a short numerical summary of each. As IRIS writes, she weighs those summaries again for every word. A different part of your message can draw her attention halfway through a sentence.
+
+The game also keeps a small written record of things you tell her. That record helps her answer direct questions even when the neural model forgets a detail. She can still repeat herself, invent facts and leave questions unfinished. [Benchmarks and blind comparisons](TESTS.md)
+
+<details>
+<summary>Inside the cartridge</summary>
+
 
 - **Night Watch** tracks each boat’s light and sound. Only revealed clues count against a boat. Hypothetical questions use a separate set of possibilities. [Game logic](game.c) · [Reasoning](reasoning.h)
-- **Free Chat** uses the original 1,978,496-parameter four-word network and an 8,192-weight classifier for negation and who misses whom. The SA-1 scores batches of continuations from a 3,072-token vocabulary. In bsnes the 12 standard prompts averaged 35.4 frames per reply, down from 85.5 with the v1.1.0 blend. [Decoder](chat.h) · [SA-1](chat.s)
+- **Free Chat** uses the original 1,978,496-parameter four-word network and an 8,192-weight classifier for negation and who misses whom. The SA-1 scores batches of continuations from a 3,072-token vocabulary. [Decoder](chat.h) · [SA-1](chat.s)
 - **Deep Chat** runs a [32-unit gated recurrent network](gates.s) on the SA-1. An [eight-unit recurrent encoder](listener.s) reads up to four groups of character trigrams, preferring word boundaries. At each prediction the decoder uses gated attention over those groups. The previous reply’s final hidden state and a fading trace of earlier prompts help seed the next turn. A missing concrete noun from the prompt can enter the candidate list after a determiner. The sampler favors short lines and discourages repeated phrases. The training mix includes conversational text, literature and generated examples. Some replies reproduce training lines. See [Deep Chat measurements](TESTS.md).
 - **Verse** uses a separate 163-token model. It ranks alternatives within 16 sentence frames across six themes. [Verse generator](iris.h) · [Inference](infer.s)
 - **The coast** keeps moving while IRIS answers. A 64-step lighthouse sweep takes about 4.26 seconds. Two cloud layers move at different speeds. A separate fixed-seed generator varies the wind, village lights and shooting stars. Look for the first meteor about 30 seconds after boot. [Artwork](night.py) · [Animation and input](boot.s)
 - **Sound** comes from CC0 recordings played by the SNES audio hardware. [Recordings and credits](audio/README.md)
 - **The browser player** embeds the same ROM and a Snes9x WebAssembly core. It translates typing into controller combinations and displays the conversation above an editable keyboard. [Player source](web/player.html)
+
+</details>
 
 ## Build and test
 
