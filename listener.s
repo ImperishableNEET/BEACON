@@ -358,6 +358,8 @@ readRow:
  lda $2307
  clc
  adc $3660,y
+ clc
+ adc $30a0,y
  clipState
  sta $3700,y
  iny

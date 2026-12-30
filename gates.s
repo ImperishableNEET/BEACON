@@ -169,10 +169,14 @@ selectCandidates:
  rep #$20
  .a16
  stz $56
+ lda $42
+ and #$ff00
+ bne allowPointer
  ldx $40
  lda f:$fa1000,x
  and #255
  beq ordinaryList
+allowPointer:
  ldx $02
  lda f:$fa2000,x
  and #255

@@ -64,14 +64,14 @@ static void readAttention(void){
  for(i=0;i<32;i++){
   int sum=0,v;
   for(j=0;j<8;j++)sum+=(pool[j]>>5)*listenerWeight(1280+2*(8*i+j));
-  v=gruState[i]+(sum>>8);
+  v=gruState[i]+(sum>>8)+residual[i];
   activation[i]=v<-32?-32:v>32?32:v;
  }
 }
 static void adaptCandidates(token prev){
  unsigned i;
  projectedFocus=0;
- if(!deepFocus[0] || !world[114UL*32768+4096+deepFocus[0]] ||
+ if(!deepFocus[0] || (!readToken && !world[114UL*32768+4096+deepFocus[0]]) ||
     !world[114UL*32768+8192+prev])return;
  for(i=0;i<batchCount;i++)if(pairAt(packedAddress+2+2*i)==deepFocus[0])return;
  if(batchCount<127)batchCount++;

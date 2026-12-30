@@ -2,6 +2,29 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Deep Chat episodic retrieval versus v1.3.2
+
+Baseline 532417c. Run python bench_recall.py ../Beacon132 and python memory_bench.py ../Beacon132 against an extracted baseline with GCC and NumPy. To retrain the route and pointer scores use python train_recall.py ../Beacon132 DATA_DIRECTORY with PyTorch and the examples.json from prepare.py. The standard build uses recall.inc.
+
+The 64-unit offline GRU sees synthetic event sequences with sampled v1.3.2 replies grouped by event, corrections, shuffled topics and unrelated OpenAssistant examples. Its 12 action scores train a signed-byte trigram classifier with soft targets and a competing-label loss. Runtime selects the best compatible event in eight Deep Chat turns. Each stores one player token, one IRIS image token and an event category. The learned score margin and age control an additive vector from the existing output embedding and a copy bonus through the existing candidate system. Key matching, recency, thresholds, noun filtering and candidate promotion use code. This is hard attention and bounded vocabulary copying. Selection does not preserve arbitrary names, whole sentences or the full meaning of a dream. Switching channels, forgetting and the Keeper boundary reset neural history.
+
+| Measure | v1.3.2 | New |
+|---|---:|---:|
+| Controlled prompt and reply, paired assignments | 462/660 | 597/660 |
+| Controlled reply alone | 261/660 | 590/660 |
+| Found object after two detours, first three phrasings | 0/36 | 35/36 |
+| WHAT THING DID I FIND | 0/12 | 12/12 |
+| REMIND ME WHAT I FOUND | 0/12 | 0/12 |
+| WHAT DID I LOSE, correct book | 0/12 | 12/12 |
+| Distinct replies on 600 poetic turns | 401 | 401 |
+| Top eight openings | 178 | 178 |
+| 12 standard turns in frames | 592 | 617 |
+| Nine continuity turns in frames | 304 | 328 |
+
+The first two rows use the C encoder and recurrent code with forced previous replies, a supplied whole-word memory value and a reference answer of THE plus the noun and punctuation. NumPy scores all 4096 outputs including end, with no candidate mask or direct copy bonus. The retrieval vector remains active. The same twelve vocabulary nouns recur in 66 pairs across ten phrasings. Four unavailable single-token nouns from the earlier exploratory set were replaced for both versions. These are development measures of association, sensitive to wording and overlapping training forms. They do not measure free conversation accuracy. The remaining language checks use the normal exchange path. Generated text can still be ungrammatical or contradict remembered information.
+
+All 360 Keeper comparisons and 20,000 AM I REAL responses matched including 82 confessions. The 33 standard, continuity and Free Chat turns matched between host and bsnes. Browser playback reproduced the clock and book exchange. The Windows host ran the conversation comparisons. Docker sanitizer checks used a non-PIE test executable after intermittent startup crashes with PIE. Physical hardware remains untested.
+
 ## Shared conversation memory versus v1.3.1
 
 The baseline is abc89f7. The 4 MiB ROM stores 1,536 signed route weights and a code extension. DMA mirrors the main code and loads the extension from block 116 into work RAM at boot. The program runs in bank 7E with data bank 00. The shared conversation state occupies 495 bytes at $0200 through $03EE. The original chat.bin is byte-identical.

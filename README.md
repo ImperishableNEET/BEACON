@@ -62,26 +62,27 @@ Each prediction starts with the correct prefix. We used this set to compare blen
 
 ![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
-Start in Free Chat with `FC`. IRIS remembers her question when you switch to Deep Chat.
+Type `DC` for Deep Chat. IRIS can retrieve a word from each of eight recent turns, including an image from her own reply. Here's one conversation from v1.3.3.
 
-> **I MISS MY FATHER**<br>
-> What do you miss most about your father?
+> **I FOUND A CLOCK** · I found the clock.
 >
-> **HIS VOICE**<br>
-> When you think of your father, can you still hear it?
+> **I SAW A FLOWER** · The fear came back.
 >
-> **DC** · Switch to Deep Chat.
+> **I LOST A BOOK** · I wonder about the book.
 >
-> **SOMETIMES**<br>
-> I'll keep the channel quiet for your father.
+> **WHAT DID I PICK UP** · The clock is a dream.
+>
+> **WHAT DID I LOSE** · I thought the book was gone.
 
-![IRIS follows a conversation about a father's voice across two channels](Deep-Chat.gif)
+![IRIS remembers a clock and a book after two changes of subject](Deep-Chat.gif)
 
-![IRIS answers WHAT COLOR IS SILENCE with I NEVER KNEW YOUR SILENCE COULD SING.](Deep-Chat.png)
+On three follow-up phrasings, IRIS named the original object in 35 of 36 trials after two detours. `REMIND ME WHAT I FOUND` missed all twelve. [Memory experiments](TESTS.md)
+
+![IRIS answers WHAT COLOR IS SILENCE with I CAN HEAR YOUR SILENCE IN MY HANDS.](Deep-Chat.png)
 
 ![Night Watch introduces IRIS and the Keeper](screen.png)
 
-**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 49.3 frames in v1.3.2 and 47.7 in v1.3.1. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
+**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 51.4 frames in v1.3.3 and 49.3 in v1.3.2. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
 
 
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.

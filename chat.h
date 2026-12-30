@@ -45,6 +45,15 @@ static u8 keyword(char *s){
 static unsigned pairAt(unsigned a){return farRead(a)+256u*farRead(a+1);}
 #endif
 #include "recurrent.h"
+static void saveImage(void){
+ u8 i=countDeep;
+ imagined[writeAt]=0;
+ while(i){
+  token w=sequence[--i];
+  if(concrete(w)){imagined[writeAt]=w;break;}
+ }
+ writeAt=(writeAt+1)&7;
+}
 static void generate(u8 c){
  unsigned v,best,w,t;
 #ifndef __CC65__
@@ -115,6 +124,7 @@ static void generate(u8 c){
   for(j=0;j<12 && answer[used-1-j]==answer[extended-1-j];j++);
   if(j==12)used=extended;
  }
+ if(decoder==2)saveImage();
  answer[used]=0;
  say(used?answer:"TELL ME MORE.");
 }
@@ -131,6 +141,7 @@ static void chat(void){
   if(recurrentOnly && carryFocus){
    encodePrompt();
    memoryRoute=1;
+   queryRecall();
    seedDeep();
    generate(lastCue);
    return;
@@ -175,6 +186,7 @@ static void chat(void){
  if(!c){mode=0;c=has("THINK")?CHAT_OPINION:has("WHAT")||has("HOW")?CHAT_QUESTION:CHAT_UNKNOWN;}
  if(recurrentOnly && c!=CHAT_KEEPER){
   memoryRoute=chatting && (has("IT")||has("THEM")||has("THEY")||has("MEANT")||has("THERE")||has("ACTUALLY"))?route():1;
+  queryRecall();
   seedDeep();
  }
  generate(c);

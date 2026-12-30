@@ -30,7 +30,7 @@ static void exchange(void){
   return;
  }
  if(has("FORGET ME")||has("FORGET EVERYTHING")||has("FORGET MY NAME")){
-  eraseHistory();clearThreads();respond();return;
+  eraseHistory();clearThreads();resetRecall();respond();return;
  }
  if(same(line,"WHAT DID YOU SAY") && count){
   memcpy(at(8,0),pages[(head+2)%3],192);

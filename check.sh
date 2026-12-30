@@ -77,5 +77,5 @@ int main(void){
 }
 C
 } >"$temp/check.c"
-gcc -I. -O1 -g -fsanitize=address,undefined "$temp/check.c" -o "$temp/check"
+gcc -no-pie -I. -O1 -g -fsanitize=address,undefined "$temp/check.c" -o "$temp/check"
 "$temp/check"

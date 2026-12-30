@@ -126,10 +126,18 @@ static void advanceState(token prev){
 }
 #endif
 #ifdef __CC65__
+#pragma code-name(push,"EXTENDED")
+#endif
+#include "recall.h"
+#ifdef __CC65__
+#pragma code-name(pop)
+#endif
+#ifdef __CC65__
 static void seedDeep(void){
  *(volatile u8*)0x3007=len;
  *(volatile u8*)0x3042=chatting && lastCue!=CHAT_KEEPER?memoryRoute:0;
  *(volatile token*)0x3040=deepFocus[0];
+ *(volatile u8*)0x3043=readToken!=0;
 }
 #else
 #include "listener.h"
@@ -196,7 +204,7 @@ static unsigned dreamScore(u8 index,token t){
   v-=recent[(context[0]*7+t)&63];
   if(t==deepFocus[0] || t==deepFocus[1] || t==deepFocus[2]){
    for(j=0;j<countDeep && sequence[j]!=t;j++);
-   if(j==countDeep)v+=carryFocus?600:405;
+   if(j==countDeep)v+=t==readToken?405+strength*5:carryFocus?600:405;
   }
   for(j=0;j<followerCount;j++){
    if(sequence[followers[j]]==t){v-=480;break;}
