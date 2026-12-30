@@ -13,7 +13,7 @@ static void eraseHistory(void){
 }
 static void exchange(void){
  u8 i,j;
- if(!ended && (same(line,"REPEAT")||same(line,"OLDER")||same(line,"HISTORY")||
+ if((same(line,"REPEAT")||same(line,"OLDER")||same(line,"HISTORY")||
     same(line,"WHAT DID I SAY")||same(line,"WHAT DID I ASK"))){
   if(!count){say("NO MESSAGES STORED YET.");return;}
   if(same(line,"OLDER")){
@@ -29,10 +29,21 @@ static void exchange(void){
   memcpy(at(8,0),pages[j],192);
   return;
  }
- if(has("FORGET")||ended){eraseHistory();respond();return;}
+ if(has("FORGET ME")||has("FORGET EVERYTHING")||has("FORGET MY NAME")){
+  eraseHistory();clearThreads();respond();return;
+ }
+ if(same(line,"WHAT DID YOU SAY") && count){
+  memcpy(at(8,0),pages[(head+2)%3],192);
+  return;
+ }
  offset=0;
  for(i=0;i<=len;i++)questions[head][i]=line[i];
- respond();
+ if(!threadReply()){
+  respond();
+  if(recurrentOnly && chatting && !has("KEEPER"))keepImage();
+ }
+ if(!has("KEEPER") && !has("BACK TO") && !has("WHAT") && !has("WHO") && !has("WHY") &&
+    !same(line,"DC") && !same(line,"NW") && !same(line,"FC"))storeStatement();
  memcpy(pages[head],at(8,0),192);
  head=(head+1)%3;if(count<3)++count;
 }

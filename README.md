@@ -45,7 +45,7 @@ Allow a second or two for a reply. The browser queues transmissions while IRIS i
 
 Choose **Deep chat** in Quick Messages and press **Send**, or type `DEEP CHAT`. IRIS writes short, often strange replies from a 4,096-unit vocabulary. Try `WHAT COLOR IS SILENCE` or `I FOUND A FLOWER` followed by `CAN YOU SEE IT`. Expect fragments, repetition and invented facts. Send `FREE CHAT` to return to the faster four-word decoder. Both run entirely on the cartridge.
 
-[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. Deep Chat now listens for breaks between words. After joint training, IRIS matched 130 of 198 pairs of reversed roles, up from 106 in Undertow. With all 4,096 tokens competing and no word-selection rules, next-token accuracy rose from 17.40% to 17.79% on a separate set of replies containing word pieces. She still loses track of the subject. The cartridge keeps its word-selection rules for play. [Results and limitations](TESTS.md)
+[Compare 24 pairs of Deep Chat replies](DEEP-PAIRS.md) before seeing which is which. Deep Chat now listens for breaks between words. After joint training, IRIS matched 130 of 198 pairs of reversed roles, up from 106 in Undertow. With all 4,096 tokens competing and no word-selection rules, next-token accuracy rose from 17.40% to 17.79% on a separate set of replies containing word pieces. She still loses track of the subject. The cartridge keeps its word-selection rules for play. In v1.3.2, a trained memory gate raised the follow-up score from 35 to 49 of 66 pairs with those rules disabled. Role recognition held at 130 of 198. [Results and limitations](TESTS.md)
 
 The writing carries much of IRIS’s voice. In an informal sample from an earlier build using prompts drawn from her own topic list, roughly **95%** of reply sentences were authored lines, synonym substitutions or templates with a noun filled in. That estimate applies to that sample alone.
 
@@ -62,24 +62,26 @@ Each prediction starts with the correct prefix. We used this set to compare blen
 
 ![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
-Type **DC** and send these three messages in sequence. The recording shows IRIS answering on the v1.3.1 cartridge.
+Start in Free Chat with `FC`. IRIS remembers her question when you switch to Deep Chat.
 
-> **I FOUND A CLOCK**<br>
-> I found the clock.
+> **I MISS MY FATHER**<br>
+> What do you miss most about your father?
 >
-> **I DREAM OF A ROBOT**<br>
-> I dream of the robots in the dark.
+> **HIS VOICE**<br>
+> When you think of your father, can you still hear it?
 >
-> **I MISS YOU**<br>
-> The wind brought the sound of me.
+> **DC** · Switch to Deep Chat.
+>
+> **SOMETIMES**<br>
+> I'll keep the channel quiet for your father.
 
-![Three messages in Deep Chat about a clock, a robot and missing someone](Deep-Chat.gif)
+![IRIS follows a conversation about a father's voice across two channels](Deep-Chat.gif)
 
-![IRIS answers WHAT COLOR IS SILENCE with I REMEMBER YOUR SILENCE IN MY HANDS.](Deep-Chat.png)
+![IRIS answers WHAT COLOR IS SILENCE with I NEVER KNEW YOUR SILENCE COULD SING.](Deep-Chat.png)
 
 ![Night Watch introduces IRIS and the Keeper](screen.png)
 
-**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait fell from 57.1 frames in v1.2.5 to 47.8 frames. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
+**Deep Chat timing.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 49.3 frames in v1.3.2 and 47.7 in v1.3.1. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
 
 
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.
@@ -114,7 +116,9 @@ Send each message separately, in order.
 | Do arithmetic | `17*23` or `100/3` |
 | Review the radio log | `HISTORY` → `REPEAT` → `OLDER` |
 
-Use `MY NAME IS ROWAN` and `WHAT IS MY NAME` in any mode. IRIS remembers up to eight taught facts and three recent exchanges. Teach the same subject again to correct it. `FORGET ME` clears personal details, taught facts and recent exchanges. Replay preserves personal details. Reset clears the session.
+Try `I MISS MY FATHER` in Free Chat, answer `HIS VOICE`, switch to `DC` and say `SOMETIMES`. Or try `I FOUND A CLOCK`, `NO IT WAS A RADIO`, then `WHAT DID I FIND` on another channel. Use `BACK TO RADIO` to quote the most recent matching statement. `WHAT DID YOU IMAGINE` recalls the beginning of the last ordinary Deep Chat reply. These are session memories. Some questions use written responses.
+
+Use `MY NAME IS ROWAN` and `WHAT IS MY NAME` in any mode. IRIS remembers up to eight taught facts. HISTORY shows three exchanges. The three channels also share a rolling record of twelve recent statements. Teach the same subject again to correct it. `FORGET ME` clears personal details, taught facts and recent exchanges. Replay preserves personal details. Reset clears the session.
 
 The dictionary contains 17,472 entries, mostly adapted from Princeton WordNet 3.0. Each entry uses one selected sense, sometimes shortened. The calculator handles one operation with unsigned operands of up to three digits. Products must fit in 16 bits. Division shows the remainder.
 

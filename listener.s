@@ -54,8 +54,13 @@ clearSums:
  stz $31c0,x
  lda $42
  and #255
+ beq clearBoth
+ cmp #2
  bne keepMemory
+ bra clearReply
+clearBoth:
  stz $3780,x
+clearReply:
  stz $3660,x
 keepMemory:
  dex
@@ -242,7 +247,17 @@ outputRow:
  lda $3200,y
  clipState
  sta $52
+ lda $42
+ and #255
+ cmp #2
  lda $3780,y
+ bcc normalGain
+ clc
+ adc #128
+ lsr
+ sec
+ sbc #64
+normalGain:
  clc
  adc #128
  lsr

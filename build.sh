@@ -75,6 +75,10 @@ offset=100*32768+0x6000
 notice=cartridge_notice()
 assert len(notice)<=0x2000 and not any(b[offset:offset+len(notice)])
 b[offset:offset+len(notice)]=notice
+extension=Path("extended.bin").read_bytes()
+start=116*32768+0x4000
+assert 0<len(extension)<=16384 and not any(b[start:start+len(extension)])
+b[start:start+len(extension)]=extension
 s=sum(b)&65535
 b[32732:32736]=struct.pack('<HH',65535-s,s)
 open(p,'wb').write(b)

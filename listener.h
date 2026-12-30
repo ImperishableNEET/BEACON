@@ -11,7 +11,7 @@ static void seedDeep(void){
  memset(slots,0,sizeof(slots));
  memset(promptSum,0,sizeof(promptSum));
  if(!chatting || lastCue==CHAT_KEEPER)memset(dreamMemory,0,sizeof(dreamMemory));
- else for(i=0;i<8;i++){
+ else if(memoryRoute!=2)for(i=0;i<8;i++){
   int sum=0;
   for(j=0;j<32;j++)sum+=gruState[j]*listenerWeight(2*(i*32+j));
   state[i]=gateValue(sum>>8,9728);
@@ -47,7 +47,7 @@ static void seedDeep(void){
   int sum=0,q=promptSum[i],m=dreamMemory[i],v;
   for(j=0;j<8;j++)sum+=pool[j]*listenerWeight(640+2*(8*i+j));
   q=q<-32?-32:q>32?32:q;
-  v=q+(m>>1)+(sum>>6);
+  v=q+(m>>(memoryRoute>=2?2:1))+(sum>>6);
   gruState[i]=v<-32?-32:v>32?32:v;
   dreamMemory[i]=(q+m)>>1;
  }

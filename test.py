@@ -29,6 +29,9 @@ def finish():
  # which can crash after the final successful frame in this core build.
  sys.stdout.flush()
  sys.stderr.flush()
+ if os.name=="nt":
+  # Avoid the libretro DLL's crashing Windows process-detach handler.
+  c.windll.kernel32.TerminateProcess(P(-1),0)
  os._exit(0)
 def run(n):
  for i in range(n):l.retro_run()
@@ -65,6 +68,16 @@ def ask(s,expected):
  print(show()[256:448])
  assert expected.encode() in show()[256:448]
 run(30)
+if len(sys.argv)>2 and sys.argv[2]=="memory":
+ for msg,want in [
+  ("I FOUND A CLOCK",""),("NO IT WAS A RADIO","RADIO"),("FC","OPEN CHANNEL"),
+  ("WHAT DID I FIND","RADIO"),("I MISS MY FATHER","FATHER"),("HIS VOICE","FATHER"),
+  ("DC","I CAN HEAR YOU"),("SOMETIMES","FATHER"),("WHO DO I MISS","FATHER"),
+  ("THE FOX HEARS THE OWL",""),("I LIKE SNOW","SNOW"),("WHO HEARS THE OWL","FOX"),
+  ("WHO IS THE KEEPER","MAY"),("CAN HE HEAR YOU","RADIO"),("IS HE DEAD","ANSWER"),
+  ("NW","DREAM"),("FORGET ME","CLEARED"),("HISTORY","NO MESSAGES")]:
+  ask(msg,want)
+ finish()
 if len(sys.argv)>2 and sys.argv[2] in ("chat","unseen","deep","stance","carry"):
  ask("DEEP CHAT" if sys.argv[2] in ("deep","carry") else "FREE CHAT","")
  for q in open("dream-memory.txt" if sys.argv[2]=="carry" else "stance-prompts.txt" if sys.argv[2]=="stance" else "unseen.txt" if sys.argv[2]=="unseen" else "neural-prompts.txt").read().splitlines():

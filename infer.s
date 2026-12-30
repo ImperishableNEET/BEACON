@@ -109,12 +109,38 @@ modelStart:
 ; Bank 1 padding. Called once during forced blank with 16-bit X.
 .a8
 .i16
+ ; Run with PBR=$7e, DBR=$00. Mirror near calls and keep hardware
+ ; and constants visible through the original data bank.
+ .import __EXTENDED_SIZE__
+ ; DMA to WRAM port during forced blank.
+ stz $4300
+ lda #$80
+ sta $4301
+ ldx #$8000
+ stx $2181
+ stz $2183
+ stx $4302
+ stz $4304
+ stx $4305
+ lda #1
+ sta $420b
+ ldx #$4000
+ stx $2181
+ stz $2183
+ stx $4302
+ lda #$fa
+ sta $4304
+ ldx #__EXTENDED_SIZE__
+ stx $4305
+ lda #1
+ sta $420b
  ; Load the decoder extension from the gap following the pointer table.
  .import __DECODER_SIZE__
  ldx #0
 copyDecoder:
  lda f:$f2b100,x
  sta $1100,x
+ sta f:$7e1100,x
  inx
  cpx #__DECODER_SIZE__
  bne copyDecoder

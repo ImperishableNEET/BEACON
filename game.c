@@ -113,6 +113,9 @@ static void hint(void){
 static void bankReply(u8 first,u8 more){
  bank=227;address=0x6000+128u*(first+(more?0:1));extract(answer,127);say(answer);
 }
+#ifdef __CC65__
+#pragma code-name(push,"EXTENDED")
+#endif
 #include "chat.h"
 #include "personal.h"
 static void keeperReply(void){
@@ -282,7 +285,11 @@ static void respond(void){
 static void load(const char *s){
  len=0;while(*s)line[len++]=*s++;line[len]=0;
 }
+#include "threads.h"
 #include "history.h"
+#ifdef __CC65__
+#pragma code-name(pop)
+#endif
 static void draw(void){
  u8 i;
  put(at(7,10),recurrentOnly?"DEEP CHAT":freeChat?"FREE CHAT":"VHF 16   ");

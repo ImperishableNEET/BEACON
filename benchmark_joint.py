@@ -37,7 +37,24 @@ def score(rows,previous=None):
     if previous:
         pq,pg,py=encode_batch(previous)
         _,states,base=net(pq,pg,py[:,:-1])
-        memory=(states[torch.arange(len(rows)),(py!=N).sum(1)-2],base//(4 if net.aligned else 8))
+        old=states[torch.arange(len(rows)),(py!=N).sum(1)-2]
+        trace=base//(4 if net.aligned else 8)
+        if routed:
+            weights=torch.tensor([int(x) for x in re.findall(r'-?\d+',Path('routes.inc').read_text().split('=',1)[1])],device=device).view(3,512)
+            scores=(weights[:,q%512]*(q!=8192)).sum(2).T
+            allowed=[]
+            for f,_ in rows:
+                a=b=32
+                text=''
+                for v in f:
+                    c=(v-(31*a+b)*31)&8191
+                    text+=chr(c)
+                    a,b=b,c
+                allowed.append(bool(set(text.split()) & {'IT','THEM','THEY','MEANT','THERE','ACTUALLY'}))
+            route=torch.where(torch.tensor(allowed,device=device),scores.argmax(1),0)[:,None]
+            old=torch.where(route==1,0,old)
+            trace=torch.where(route>0,base//8,trace)
+        memory=(old,trace)
     h=net(q,g,y[:,:-1],memory)[0]
     target=y[:,1:]
     valid=target!=N
@@ -106,6 +123,7 @@ def report():
         print(kind,int((gap>0).sum()),int((gap==0).sum()),len(gap),end=' / ')
     print(flush=True)
 for path in [ROOT/'undertow.bin']+([Path(p) for p in sys.argv[2:]] or [Path('chat.bin')]):
+    routed=path.resolve()==Path('chat.bin').resolve()
     print(path,end=' ')
     net=Joint(bytearray(path.read_bytes())).to(device)
     if (path.parent/'listener.h').exists() and path.name=='chat.bin':

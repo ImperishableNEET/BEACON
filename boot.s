@@ -219,7 +219,7 @@ done:
  lda #>worker
  sta $2204
  stz $2200
- jsr _game
+ jml $7e0000+_game
 halt: bra halt
 _frame:
  stz $2115

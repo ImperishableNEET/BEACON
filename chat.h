@@ -128,6 +128,13 @@ static void chat(void){
  if(recurrentOnly)beginReply();
  if(chatting && chatFollowup()){
   if(lastCue==CHAT_KEEPER){mode=mode==2?0:mode+1;generate(lastCue);return;}
+  if(recurrentOnly && carryFocus){
+   encodePrompt();
+   memoryRoute=1;
+   seedDeep();
+   generate(lastCue);
+   return;
+  }
   if(mode==1){mode=0;generate(CHAT_MORE);}else{mode=1;generate(lastCue);}return;
  }
  encodePrompt();
@@ -166,6 +173,9 @@ static void chat(void){
  if(!*noun)strcpy(noun,"THAT");
  if(!c && chatting && (has("THAT")||has("IT")||has("THEM")))c=lastCue;
  if(!c){mode=0;c=has("THINK")?CHAT_OPINION:has("WHAT")||has("HOW")?CHAT_QUESTION:CHAT_UNKNOWN;}
- if(recurrentOnly && c!=CHAT_KEEPER)seedDeep();
+ if(recurrentOnly && c!=CHAT_KEEPER){
+  memoryRoute=chatting && (has("IT")||has("THEM")||has("THEY")||has("MEANT")||has("THERE")||has("ACTUALLY"))?route():1;
+  seedDeep();
+ }
  generate(c);
 }

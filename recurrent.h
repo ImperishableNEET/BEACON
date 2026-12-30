@@ -23,6 +23,18 @@ static int recurrentDot(token t){
 #define recurrentScore(index,t) recurrentDot(t)
 #endif
 
+#include "routes.inc"
+static u8 memoryRoute;
+static u8 route(void){
+ int scores[3];
+ u8 i,j,best=0;
+ for(i=0;i<3;i++){
+  scores[i]=0;
+  for(j=0;j<len;j++)scores[i]+=routes[i][features[j]&511];
+  if(scores[i]>scores[best])best=i;
+ }
+ return best+1;
+}
 static u8 carryFocus;
 static token deepFocus[3];
 static void attend(void){
@@ -116,7 +128,7 @@ static void advanceState(token prev){
 #ifdef __CC65__
 static void seedDeep(void){
  *(volatile u8*)0x3007=len;
- *(volatile u8*)0x3042=chatting && lastCue!=CHAT_KEEPER;
+ *(volatile u8*)0x3042=chatting && lastCue!=CHAT_KEEPER?memoryRoute:0;
  *(volatile token*)0x3040=deepFocus[0];
 }
 #else

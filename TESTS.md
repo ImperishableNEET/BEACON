@@ -2,6 +2,36 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Shared conversation memory versus v1.3.1
+
+The baseline is abc89f7. The 4 MiB ROM stores 1,536 signed route weights and a code extension. DMA mirrors the main code and loads the extension from block 116 into work RAM at boot. The program runs in bank 7E with data bank 00. The shared conversation state occupies 495 bytes at $0200 through $03EE. The original chat.bin is byte-identical.
+
+The 48-unit training GRU reads synthetic dialogue sequences and samples of the old decoder's replies. A three-way integer perceptron learns its decisions from the current line. On selected Deep Chat follow-ups, the gate uses the usual mix, a weaker player trace without the last reply, or a weaker trace with the reply. The word encoder and generation weights stay frozen. The gate learns routing only. Dialogue training uses repetitive structures and the larger network's labels converged to the synthetic teacher labels. The scripted probes influenced development.
+
+The shared layer quotes recent statements and handles specific corrections, simple actor questions, personal preferences, a pending question about someone missed, and a short recalled image. It can confuse stale references and misses paraphrases. The independent game state and the dedicated Keeper path retain priority in their own interactions. Generated text can still wander.
+
+| Test | v1.3.1 | Shared |
+|---|---:|---:|
+| Raw reversed roles / 198 | 130 | 130 |
+| Raw previous prompt and answer / 66 | 35 | 49 |
+| Raw previous answer only / 66 | 39 | 39 |
+| Raw corrections / 66 | 35 | 40 |
+| Raw topic switches / 66 | 42 | 42 |
+| Raw negation / 48 | 45 | 45 |
+| Distinct poetic replies / 600 | 397 | 401 |
+| Top eight openings / 600 | 183 | 178 |
+| Generated pronoun echoes / 96 | 84 | 84 |
+| Deep Chat frames / 12 prompts | 572 | 592 |
+| Continuity frames / nine turns | 311 | 304 |
+
+The first six rows compare paired likelihoods without word-selection rules. Both checkpoints predict 2,799/12,182 and 11,701/65,770 next tokens. The poetry test enters through exchange() in both builds, including game commands. This differs from the old direct chat() score of 399. Variety is a proxy for voice.
+
+The host ran 240 scripted conversations using two families of prompts in each mode. Each of 40 correction, short-answer, personal recall, return, history, mode-switch, detail and actor checks per mode matched its target. The tests check phrases and quoted statements, with substantial overlap with written handlers. Cross-mode corrected object recall rose from 4/40, 0/40 and 4/40 to 40/40 each in Night Watch, Free Chat and Deep Chat. Returning to a noun rose from 28, 24 and 22. All 360 Keeper responses and 20,000 Free Chat AM I REAL outputs matched, including 82 confessions.
+
+The emulator and offline Edge player passed the correction, switch, personal question, Keeper and forgetting sequence. The 21 standard and continuity ROM replies matched the host. On Windows the test harness exits after flushing successful checks to avoid a libretro process-detach crash.
+
+Use an extracted v1.3.1 tree in ../Beacon131. Run python memory_bench.py ../Beacon131, python train_routes.py ../Beacon131 and python test.py CORE memory. For the neural benchmark use the existing data preparation below, then python benchmark_joint.py DATA_DIRECTORY ../Beacon131/chat.bin chat.bin from this directory. Only the working build uses the new route weights.
+
 ## Joint Deep Chat versus Undertow
 
 Baseline 41630aa. The 4,194,304-byte ROM keeps the original 32-unit GRU architecture and the original sampler. Only eight Deep Chat weight arrays and the format tag differ inside chat.bin. Code changes mark boundaries and adjust prompt history. The first three encoder slots end at a separator after five to nine trigrams or at nine. The fourth takes the rest. Long words can still split.
