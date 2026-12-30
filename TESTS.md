@@ -2,6 +2,49 @@
 
 This cartridge requires SA-1 support. The main CPU runs the game and computes Free Chat activations. The SA-1 also computes the Deep Chat GRU. chat.s transfers activations and output row indices through shared I-RAM and waits for the cartridge CPU to complete its multiply-accumulate loop. No host language processing runs during play. Physical hardware remains untested.
 
+## Hybrid memory build
+
+The existing classifier routes event and image questions (actions 5 through 9) to a one-turn pointer with a 940-point candidate bonus. This answer preserves the source trace. The next indirect follow-up uses the learned turn GRU. No forced ban on the noun. Afterimage weights unchanged.
+
+| Development measure | Reverie | Afterimage | Hybrid |
+|---|---:|---:|---:|
+| Direct mentions in 120 found-object trials | 116 | 0 | 118 |
+| Original noun in 360 subsequent replies | 337 | 2 | 1 |
+| Related word on 144 follow-ups | 10 | 37 | 41 |
+| Control word on those follow-ups | 9 | 18 | 14 |
+| Alternate subject paired associations, first / second of 660 | 461 / 384 | 435 / 481 | 435 / 476 |
+| Seven clock exchange answers in frames | 329 | 480 | 450 |
+
+Use bench_reverie.py, bench_after.py, memory_bench.py and bench_recall.py --images (also --novel), with the baseline directory as first argument. Run test.py CORE hybrid and test.py CORE memory for bsnes. The hybrid scored 651 and 658 on the two familiar-topic association tests. Turning off just the neural read reduced related-word hits to 21 of 144. These word checks do not establish semantic continuity. Different outputs affect frame counts. The eight clock turns matched the host. Host sanitizer checks passed. Keeper, AM I REAL and both poetic diversity counts matched v1.3.4. Physical hardware untested.
+
+## Afterimage development experiment versus v1.3.4 (910eefb)
+
+Run python afterimage.py with PyTorch to regenerate after.inc before build.sh. The 8-unit turn GRU uses 960 signed-byte weights and 256 readout weights at the end of block 119. The 16-bit sums are bounded by 40 x 32 x 14. The main CPU updates the state after a Deep Chat reply. The SA-1 receives a small seed adjustment and a larger read at positions where nouns can follow. Existing event selection remains. On retrieval the focus list is cleared. There is no memory-token bonus or forced candidate. Current prompt focus remains for ordinary turns.
+
+Training uses the frozen word model to encode 4,096 synthetic four-turn examples from 16 hand-defined association families. These are templated sequences, not natural conversations. Three predicted images, mismatched-history contrast, noise and an initiating-word penalty train the turn GRU. Inference uses the actual previous decoder state. The benchmark informed tuning.
+
+Run python bench_recall.py ../Beacon134 --images and repeat with --novel. The forced C history supplies a known token and identical filler replies. All 4,096 outputs compete without the sampler. Score the correct assignment of two associated nouns to swapped histories over 66 pairs and ten phrasings. These comparisons reuse the same nouns.
+
+| Neural association, out of 660 | Reverie | Afterimage |
+|---|---:|---:|
+| Training themes, first image | 480 | 651 |
+| Training themes, second image | 378 | 651 |
+| Alternate subjects, first image | 461 | 435 |
+| Alternate subjects, second image | 384 | 481 |
+
+Alternate subjects are absent as initial keys in the turn corpus. They are in vocabulary and may be known from other training. This is a development probe, not a blind test.
+
+Run python bench_after.py ../Beacon134. Last three counts cover 8 subjects x 6 question sequences x 3 subsequent generated replies, excluding the repeated first query. Related means at least one word from a small list. Control uses the next subject's list. Word matches can be accidental.
+
+| Follow-ups, out of 144 | Related | Control | Original noun |
+|---|---:|---:|---:|
+| Reverie | 10 | 9 | 137 |
+| Reverie without pointer | 20 | 15 | 5 |
+| Afterimage | 37 | 18 | 0 |
+| Afterimage without neural read | 22 | 20 | 2 |
+
+Direct recall suffers. In bsnes the clock question returned THE SHIP IS A LITTLE LIKE YOU. All eight afterimage turns matched the host. The seven generated answers took 480 frames versus 329 on the same Reverie inputs including changed reply lengths. The memory script and sanitizer checks passed. Run python memory_bench.py ../Beacon134 for the 360 Keeper and 20,000 AM I REAL comparisons, all identical including 82 confessions. Both had 401 distinct replies and 178 top-eight openings in 600 poetic turns. These counts do not measure literary quality.
+
 ## Reverie versus v1.3.3 f22cd93
 
 Run bench_reverie.py, bench_recall.py, bench_recall.py with --chain and memory_bench.py with the baseline folder first. Train as below using v1.3.3 for sampling.

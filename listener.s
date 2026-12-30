@@ -267,6 +267,14 @@ normalGain:
  adc $52
  clc
  adc $50
+ sta $54
+ lda $30a0,y
+ .repeat 3
+  cmp #$8000
+  ror
+ .endrepeat
+ clc
+ adc $54
  clipState
  sta $3660,y
  lda $3780,y
@@ -358,8 +366,18 @@ readRow:
  lda $2307
  clc
  adc $3660,y
+ sta $54
+ stx $5a
+ ldx $02
+ lda f:$fa2000,x
+ and #255
+ beq noImage
+ lda $30a0,y
+ asl
+noImage:
+ ldx $5a
  clc
- adc $30a0,y
+ adc $54
  clipState
  sta $3700,y
  iny

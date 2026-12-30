@@ -47,7 +47,7 @@ static void seedDeep(void){
   int sum=0,q=promptSum[i],m=dreamMemory[i],v;
   for(j=0;j<8;j++)sum+=pool[j]*listenerWeight(640+2*(8*i+j));
   q=q<-32?-32:q>32?32:q;
-  v=q+(m>>(memoryRoute>=2?2:1))+(sum>>6);
+  v=(residual[i]>>3)+q+(m>>(memoryRoute>=2?2:1))+(sum>>6);
   gruState[i]=v<-32?-32:v>32?32:v;
   dreamMemory[i]=(q+m)>>1;
  }
@@ -64,7 +64,7 @@ static void readAttention(void){
  for(i=0;i<32;i++){
   int sum=0,v;
   for(j=0;j<8;j++)sum+=(pool[j]>>5)*listenerWeight(1280+2*(8*i+j));
-  v=gruState[i]+(sum>>8)+residual[i];
+  v=gruState[i]+(sum>>8)+(world[114UL*32768+8192+lastInput]?residual[i]*2:0);
   activation[i]=v<-32?-32:v>32?32:v;
  }
 }

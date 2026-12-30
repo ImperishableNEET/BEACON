@@ -58,13 +58,9 @@ On 1,059 held-out sentences the v1.1.0 Free Chat blend predicted **25.5%** of ne
 
 Each prediction starts with the correct prefix. We used this set to compare blend weights. In actual conversation the blend was slower and reused more authored lines. The recurrent decoder alone produced many new sentences, often incoherent. [Conversation results, limitations and timing](TESTS.md)
 
-## Controls
+## Deep Chat in v1.3.5 · Hybrid
 
-![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
-
-### Reverie · v1.3.4
-
-Type `DC` for Deep Chat. Tell IRIS about three things, then ask about the first one. Here’s what happened on the cartridge in bsnes.
+Type `DC` and tell IRIS about three different things. Ask her to remember the first one, then give her room to wander. This exchange came from the release ROM running in bsnes.
 
 > **I FOUND A CLOCK** · I found the clock.
 >
@@ -72,26 +68,33 @@ Type `DC` for Deep Chat. Tell IRIS about three things, then ask about the first 
 >
 > **I LOST A BOOK** · I wonder about the book.
 >
-> **WHAT DID I FIND** · The clock is still, a little like you.
+> **WHAT DID I FIND** · The clock is still in the dark.
 >
-> **AND THEN** · The clock is in the dream.
+> **AND THEN** · I think I can almost touch the earth.
 >
-> **WHY** · I am a clock on the sea.
+> **WHY** · Sometimes I am a light in the sky.
 >
-> **IS IT STILL THERE** · I can hear the clock.
+> **IS IT STILL THERE** · I think about the fog.
 
-![Deep Chat follows the clock through three more questions](Deep-Chat.gif)
+![IRIS remembers a clock after two distractions, then turns to the earth, sky and fog](Deep-Chat.gif)
 
-IRIS keeps eight turns of memory. Each can hold a word from you, an image from her reply and a compressed trace of what she said. A retrained classifier helps her decide when to follow an earlier thought.
+IRIS keeps eight turns of memory. When she recognizes a direct question, Reverie’s retrieval system gives the remembered word a scoring bonus for one answer. For the next indirect follow-up, Afterimage’s eight-unit recurrent network draws on a compressed memory of the conversation. Its 1,216 bytes of learned weights fit alongside the word generator in the same 4 MiB cartridge.
 
-Across ten ways of asking about twelve objects, IRIS named the right object **116 times in 120**, up from 71 in Recall. Three replies later she still mentioned it 111 times, up from two. She can get stuck repeating a noun. These tests count mentions, some questions overlap training, and much of the gain depends on giving the remembered word a bonus. [Neural tests and limitations](TESTS.md)
+| Deep Chat development test | v1.3.4 | v1.3.5 |
+| --- | ---: | ---: |
+| Direct answers naming the original object | 116/120 | 118/120 |
+| Next three replies mentioning it again | 337/360 | 1/360 |
+| Seven generated replies in the clock exchange | 329 frames | 450 frames |
 
-![IRIS answers WHAT DID I FIND with THE CLOCK IS STILL, A LITTLE LIKE YOU.](Deep-Chat.png)
+Fewer repetitions can also mean IRIS lost the thread. On a separate set of 144 follow-ups, 41 replies included a related word, compared with 21 when we disabled the new network’s contribution. She still drifts, and some sentences fall apart. [Tests, comparisons and limitations](TESTS.md)
 
-![IRIS explains how to identify the boat that sent the SOS](screen.png)
+![IRIS answers that the clock is still in the dark](Deep-Chat.png)
 
-**Earlier Deep Chat timings.** Across 12 prompts in bsnes Mercury Accuracy, the average wait was 51.4 frames in v1.3.3 and 49.3 in v1.3.2. Replies vary in length. The ROM and host decoder agreed on all 12 replies. [See the timings and test method](TESTS.md).
+![IRIS introduces herself on Night Watch](screen.png)
 
+## Controls
+
+![BEACON running in the offline player with a message field, QWERTY keyboard and radio presets](player-preview.png)
 
 Each message holds **28 characters**. The cartridge supports uppercase letters, digits, spaces and printable ASCII punctuation. The browser converts lowercase letters to uppercase.
 

@@ -104,6 +104,7 @@ static int gateValue(int n,int offset){
  unsigned long a=117UL*32768+offset+2*((n<-128?-128:n>127?127:n)&255);
  return (short)(world[a]+256*world[a+1]);
 }
+static token lastInput;
 static void readAttention(void);
 static void advanceState(token prev){
  int x[48],g[64],i,j;
@@ -122,7 +123,7 @@ static void advanceState(token prev){
    activation[k]=gruState[k]=n+((g[32+k]*(gruState[k]-n)+16)>>5);
   }
  }
- readAttention();
+ lastInput=prev;readAttention();
 }
 #endif
 #ifdef __CC65__
@@ -137,7 +138,7 @@ static void seedDeep(void){
  *(volatile u8*)0x3007=len;
  *(volatile u8*)0x3042=chatting && lastCue!=CHAT_KEEPER?memoryRoute:0;
  *(volatile token*)0x3040=deepFocus[0];
- *(volatile u8*)0x3043=readToken!=0;
+ *(volatile u8*)0x3043=factual;
 }
 #else
 #include "listener.h"
@@ -204,7 +205,7 @@ static unsigned dreamScore(u8 index,token t){
   v-=recent[(context[0]*7+t)&63];
   if(t==deepFocus[0] || t==deepFocus[1] || t==deepFocus[2]){
    for(j=0;j<countDeep && sequence[j]!=t;j++);
-   if(j==countDeep)v+=t==readToken?405+strength*5:carryFocus?600:405;
+   if(j==countDeep)v+=factual?940:carryFocus?600:405;
   }
   for(j=0;j<followerCount;j++){
    if(sequence[followers[j]]==t){v-=480;break;}

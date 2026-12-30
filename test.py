@@ -68,9 +68,12 @@ def ask(s,expected):
  print(show()[256:448])
  assert expected.encode() in show()[256:448]
 run(30)
-if len(sys.argv)>2 and sys.argv[2]=="reverie":
- for msg in ["DC","I FOUND A CLOCK","I SAW A FLOWER","I LOST A BOOK","WHAT DID I FIND","AND THEN","WHY","IS IT STILL THERE"]:
-  ask(msg,"CLOCK" if msg in ("WHAT DID I FIND","AND THEN","WHY","IS IT STILL THERE") else "")
+if len(sys.argv)>2 and sys.argv[2]=="hybrid":
+ for msg,want in [("DC","I CAN HEAR YOU"),("I FOUND A CLOCK","FOUND THE CLOCK"),
+                  ("I SAW A FLOWER","FEAR CAME BACK"),("I LOST A BOOK","WONDER ABOUT THE BOOK"),
+                  ("WHAT DID I FIND","CLOCK IS STILL"),("AND THEN","ALMOST TOUCH"),
+                  ("WHY","SOMETIMES I AM A LIGHT"),("IS IT STILL THERE","THINK ABOUT THE FOG")]:
+  ask(msg,want)
  finish()
 if len(sys.argv)>2 and sys.argv[2]=="memory":
  for msg,want in [

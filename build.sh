@@ -44,6 +44,10 @@ gates=Path("gates.bin").read_bytes()
 pos=119*32768+0x6000
 assert 0<len(gates)<=8192 and not any(b[pos:pos+len(gates)])
 b[pos:pos+len(gates)]=gates
+after=bytes(int(x)&255 for x in Path("after.inc").read_text().split(","))
+assert len(after)==1216 and len(gates)+len(after)<=8192
+assert not any(b[pos+6976:pos+8192])
+b[pos+6976:pos+8192]=after
 decoder=Path("decoder.bin").read_bytes()
 start=101*32768+0x3100
 assert 0<len(decoder)<=0xa00 and not any(b[start:start+len(decoder)])

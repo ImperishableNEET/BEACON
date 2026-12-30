@@ -3,24 +3,59 @@
 #include "recall.inc"
 static token said[8],imagined[8],readToken;
 static u8 eventKey[8],writeAt,action;
-static int strength;
-/* Recurrent turn layer. Eight signed channels pool the final decoder
-   state; the learned continuation margin gates a diagonal recurrence. */
+/* Signed Q5 turn GRU. All 40-term sums bounded by 40*32*14. */
 static signed char trace[8][8];
-static u8 source,active;
-static int mix;
-static void finishThought(void){
+static u8 source,active,factual;
+#ifndef __CC65__
+static const signed char afterWeights[]={
+#include "after.inc"
+};
+#define param(i) afterWeights[i]
+#else
+#define param(i) ((signed char)farRead(31552u+(i)))
+#endif
+static int bound(int x,int limit){
+ return x>limit?limit:x< -limit?-limit:x;
+}
+static int project(int *x,unsigned offset,u8 n){
+ int s=0;
  u8 j;
- for(j=0;j<8;j++){
-  int v=(gruState[j]+gruState[j+8]+gruState[j+16]+gruState[j+24])>>2;
-  trace[writeAt][j]=v+(((trace[source][j]-v)*mix)>>5);
+ bank=247;
+ for(j=0;j<n;j++){
+  /* cc65 needs an explicit signed widening before multiplication. */
+  int a=param(offset+j);
+  s+=x[j]*a;
  }
- if(readToken && source!=writeAt){
+ return s;
+}
+static void finishThought(void){
+ int x[40],z[8],r[8],h[8];
+ u8 j;
+ token w=said[writeAt]?said[writeAt]:imagined[writeAt];
+ /* Naming the fact leaves its first association available for the next turn. */
+ if(factual){
   active=source;
-  /* Keep a running summary as the conversation develops. */
-  memcpy(trace[source],trace[writeAt],8);
+  if(source!=writeAt)memcpy(trace[writeAt],trace[source],8);
+  memset(deepFocus,0,sizeof deepFocus);
+  return;
  }
- else active=writeAt;
+ if(readToken)w=0;
+ bank=249+(w>>10);
+ for(j=0;j<32;j++){
+  int e=w?(signed char)farRead((w&1023)*32+j):0;
+  x[j]=bound(e*3+(gruState[j]>>4),32);
+ }
+ for(j=0;j<8;j++)x[32+j]=h[j]=readToken?trace[source][j]:0;
+ for(j=0;j<8;j++){
+  r[j]=16+bound(project(x,40*j,40)>>6,16);
+  z[j]=16+bound(project(x,320+40*j,40)>>6,16);
+ }
+ for(j=0;j<8;j++)x[32+j]=(h[j]*r[j])>>5;
+ active=readToken?source:writeAt;
+ for(j=0;j<8;j++){
+  int n=bound(project(x,640+40*j,40)>>5,32);
+  trace[active][j]=trace[writeAt][j]=n+(((h[j]-n)*z[j])>>5);
+ }
 }
 #ifdef __CC65__
 #define residual ((volatile int*)0x30a0)
@@ -53,7 +88,7 @@ static void queryRecall(void){
  for(i=1;i<13;i++)if(logits[i]>logits[action])action=i;
  readToken=0;
  source=active;
- mix=0;
+
  for(i=0;i<3;i++)if(concrete(deepFocus[i])){w=deepFocus[i];break;}
  if(!w && ((action>=1 && action<=4) || action==11))w=deepFocus[0];
  if(action==11 && w){
@@ -95,14 +130,11 @@ static void queryRecall(void){
  /* Weak image queries frequently mean a fresh topic. */
  if(action==9 && best<60 && !has("WHAT"))best=0;
  if(best<5)readToken=0;
- else mix=best>96?24:best>>2;
- strength=best>100?100:best;
  said[writeAt]=(action<=4 && !carryFocus)?w:0;
  eventKey[writeAt]=action<=4?action:0;
- if(readToken)deepFocus[0]=readToken;
- bank=249+(readToken>>10);
- for(i=0;i<32;i++){
-  int weight=readToken?(signed char)farRead((readToken&1023)*32+i):0;
-  residual[i]=((weight*strength)>>8)+((trace[source][i&7]*mix)>>7);
- }
+ factual=readToken && action>=5 && action<=9;
+ if(readToken)memset(deepFocus,0,sizeof deepFocus);
+ if(factual)deepFocus[0]=readToken;
+ for(i=0;i<8;i++)logits[i]=trace[source][i];
+ for(i=0;i<32;i++)residual[i]=readToken && !factual?bound(project(logits,960+8*i,8)>>6,16):0;
 }

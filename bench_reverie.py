@@ -21,9 +21,10 @@ with tempfile.TemporaryDirectory() as tmp:
         if f.is_file() and f.suffix in ['.c','.h','.inc','.sh','.bin','.sfc','.txt']:
             shutil.copy(f,dst)
     path=dst/'recall.h'
-    code=path.read_text().replace('if(readToken)deepFocus[0]=readToken;', 'if(readToken)memset(deepFocus,0,sizeof deepFocus);')
+    code=path.read_text().replace('factual=readToken && action>=5 && action<=9;', 'factual=0;')
+    assert code!=path.read_text()
     for trace in [True,False]:
-        path.write_text(code if trace else code.replace('((trace[source][i&7]*mix)>>7)','0'))
+        path.write_text(code if trace else code.replace('residual[i]=readToken', 'residual[i]=0'))
         with tempfile.TemporaryDirectory() as build:
             run=host(dst,build)
             hits=[0]*4
